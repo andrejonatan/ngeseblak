@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 5.9%;
+    --foreground: 0 0% 96.1%;
+    --card: 0 0% 10.2%;
+    --card-foreground: 0 0% 96.1%;
+    --popover: 0 0% 6.3%;
+    --popover-foreground: 0 0% 96.1%;
+    --primary: 45 65% 52%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 16.5%;
+    --secondary-foreground: 0 0% 96.1%;
+    --muted: 0 0% 16.5%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 45 65% 52%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 16.5%;
+    --input: 0 0% 16.5%;
+    --ring: 45 65% 52%;
+    --chart-1: 45 65% 52%;
+    --chart-2: 25 95% 53%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-luxury-dark text-luxury-light font-inter;
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-playfair;
+  }
+
+  ::selection {
+    @apply bg-luxury-gold/30 text-luxury-light;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-luxury-gray;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-luxury-gold rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-luxury-gold-light;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { useCartStore } from '@/lib/cart/store';
 import { validateCoupon } from '@/lib/coupons';
+import { cn } from '@/lib/utils';
 
 function formatInr(v: number) {
   return `₹${v.toFixed(0)}`;
@@ -30,9 +31,15 @@ export default function CartPage() {
   const [code, setCode] = useState(couponCode ?? '');
   const [msg, setMsg] = useState<string | null>(null);
 
-  const deliveryFee = useMemo(() => (subtotal >= 999 ? 0 : subtotal > 0 ? 49 : 0), [subtotal]);
-  const tax = useMemo(() => Math.floor(((subtotal - discountInr) * 5) / 100), [subtotal, discountInr]);
-  const total = Math.max(0, subtotal - discountInr + tax + deliveryFee);
+  const [orderType, setOrderType] = useState<'delivery' | 'takeaway' | 'dine-in'>('delivery');
+
+  const deliveryFee = useMemo(() => {
+    if (orderType !== 'delivery') return 0;
+    if (subtotal === 0) return 0;
+    return subtotal < 500 ? 100 : 0;
+  }, [orderType, subtotal]);
+
+  const total = Math.max(0, subtotal - discountInr + deliveryFee);
 
   return (
     <div className="px-4 pb-16">
@@ -120,6 +127,27 @@ export default function CartPage() {
 
           <aside className="space-y-3">
             <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
+              <div className="text-sm font-semibold">Order type</div>
+              <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
+                {(['delivery', 'takeaway', 'dine-in'] as const).map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => setOrderType(type)}
+                    className={cn(
+                      'min-h-touch rounded-xl border px-3 py-2 capitalize',
+                      orderType === type
+                        ? 'border-luxury-gold bg-luxury-gray/60 text-luxury-gold'
+                        : 'border-luxury-gray-light bg-luxury-dark/30 text-luxury-light'
+                    )}
+                  >
+                    {type === 'delivery' ? 'Delivery' : type === 'takeaway' ? 'Takeaway' : 'Dine-in'}
+                  </button>
+                ))}
+              </div>
+            </Card>
+
+            <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
               <div className="text-sm font-semibold">Coupon</div>
               <div className="mt-3 flex gap-2">
                 <Input
@@ -159,11 +187,9 @@ export default function CartPage() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-luxury-light/80">Tax (5%)</span>
-                  <span>{formatInr(tax)}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-luxury-light/80">Delivery fee</span>
+                  <span className="text-luxury-light/80">
+                    Delivery fee {orderType === 'delivery' ? '(10–16 km radius)' : ''}
+                  </span>
                   <span>{formatInr(deliveryFee)}</span>
                 </div>
                 <Separator className="my-2 bg-luxury-gray-light" />
@@ -182,7 +208,7 @@ export default function CartPage() {
                 </Button>
               </Link>
               <div className="mt-2 text-xs text-luxury-light/60">
-                Free delivery above ₹999.
+                Free delivery on orders above ₹500. ₹100 charge below ₹500. Delivery radius 10–16 km.
               </div>
             </Card>
           </aside>

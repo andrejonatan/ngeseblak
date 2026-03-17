@@ -32,6 +32,10 @@ export default function ReservationPage() {
 
   const receipt = useMemo(() => `res_${Date.now()}`, []);
 
+  const nameValid = name.trim().length >= 2;
+  const phoneValid = /^\+?91[-\s]?([6-9]\d{9})$/.test(`+91${phone.replace(/[^0-9]/g, '')}`) && phone.replace(/[^0-9]/g, '').length === 10;
+  const canSubmit = !busy && !!date && !!slot && guests >= 1 && nameValid && phoneValid;
+
   async function payDeposit() {
     setBusy(true);
     try {
@@ -136,23 +140,47 @@ export default function ReservationPage() {
 
             <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
               <div className="text-sm font-semibold">Contact details</div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <div className="grid gap-2">
-                  <Label>Name</Label>
-                  <Input className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light" value={name} onChange={(e) => setName(e.target.value)} />
-                </div>
-                <div className="grid gap-2">
-                  <Label>Phone</Label>
-                  <Input className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light" value={phone} onChange={(e) => setPhone(e.target.value)} />
-                </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-2">
+                <Label>Name</Label>
+                <Input
+                  className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+                {!nameValid && name.trim().length > 0 && (
+                  <p className="text-xs text-red-400">Name must be at least 2 characters.</p>
+                )}
               </div>
+              <div className="grid gap-2">
+                <Label>Phone</Label>
+                <Input
+                  className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="10-digit Indian mobile"
+                />
+                {phone.length > 0 && !phoneValid && (
+                  <p className="text-xs text-red-400">
+                    Enter a valid Indian number starting with 6–9 (10 digits).
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="relative mt-4">
               <Button
-                className="mt-4 min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light"
+                className="min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light disabled:cursor-not-allowed disabled:bg-luxury-gray/60 disabled:text-luxury-light/60"
                 onClick={payDeposit}
-                disabled={busy || !date || !slot || guests < 1}
+                disabled={!canSubmit}
               >
                 {busy ? 'Processing…' : `Pay deposit ₹${depositInr}`}
               </Button>
+              {!canSubmit && (
+                <div className="pointer-events-none absolute inset-x-0 top-full mt-1 text-center text-[11px] text-luxury-light/70">
+                  Fill required fields
+                </div>
+              )}
+            </div>
               <div className="mt-2 text-xs text-luxury-light/60">
                 Deposit is adjusted in the final bill.
               </div>

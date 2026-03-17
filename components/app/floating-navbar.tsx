@@ -37,9 +37,18 @@ export function FloatingNavbar() {
       className="fixed left-0 right-0 top-3 z-50 px-3"
     >
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 rounded-2xl border border-luxury-gray-light/80 bg-luxury-dark/70 px-3 py-3 backdrop-blur">
-        <Link href="/" className="flex items-baseline gap-2">
-          <span className="font-playfair text-lg tracking-wide">Blossom</span>
-          <span className="text-sm text-luxury-gold">Cafe</span>
+        <Link href="/" className="flex items-center gap-3">
+          <div className="flex items-baseline gap-1">
+            <span className="font-playfair text-lg tracking-wide">Blossom</span>
+            <span className="text-sm text-luxury-gold">Cafe</span>
+          </div>
+          <div className="hidden items-center gap-1 rounded-full border border-emerald-500/40 bg-black/60 px-2.5 py-1 text-[10px] font-medium text-emerald-200 sm:inline-flex">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            </span>
+            100% Veg
+          </div>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">

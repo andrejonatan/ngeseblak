@@ -48,36 +48,86 @@ export default function ContactPage() {
           </Card>
 
           <div className="space-y-3">
-            <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-6">
-              <div className="text-sm font-semibold">Call / WhatsApp</div>
-              <div className="mt-3 space-y-2 text-sm text-luxury-light/80">
-                <div>Phone: +91 90000 00000</div>
-                <div>WhatsApp: +91 90000 00000</div>
-              </div>
-              <div className="mt-4 flex gap-2">
-                <Link href="tel:+919000000000" className="w-full">
-                  <Button variant="outline" className="min-h-touch w-full border-luxury-gray-light bg-luxury-dark/30 hover:border-luxury-gold">
-                    Call
-                  </Button>
-                </Link>
-                <Link href="https://wa.me/919000000000" target="_blank" rel="noreferrer" className="w-full">
-                  <Button className="min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light">
-                    WhatsApp
-                  </Button>
+          <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-6">
+            <div className="text-sm font-semibold">Visit & contact</div>
+            <div className="mt-3 space-y-2 text-sm text-luxury-light/80">
+              <div>Blossom Cafe (100% Veg)</div>
+              <div>Valmiky Chowk, Paonta Sahib, Himachal Pradesh</div>
+              <div>Hours: 9:00 AM – 11:00 PM, Monday to Sunday</div>
+              <div className="pt-2">
+                Phone 1:{' '}
+                <Link href="tel:+918894254818" className="font-medium text-luxury-gold hover:underline">
+                  +91 8894254818
                 </Link>
               </div>
-            </Card>
+              <div>
+                Phone 2:{' '}
+                <Link href="tel:+918894644818" className="font-medium text-luxury-gold hover:underline">
+                  +91 8894644818
+                </Link>
+              </div>
+              <div>
+                WhatsApp:{' '}
+                <Link
+                  href="https://wa.me/918894254818"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-luxury-gold hover:underline"
+                >
+                  +91 8894254818
+                </Link>
+              </div>
+              <div>
+                Email:{' '}
+                <Link
+                  href="mailto:blossomcafe@email.com"
+                  className="font-medium text-luxury-gold hover:underline"
+                >
+                  blossomcafe@email.com
+                </Link>
+              </div>
+            </div>
+            <div className="mt-4 flex gap-2">
+              <Link href="tel:+918894254818" className="w-full">
+                <Button
+                  variant="outline"
+                  className="min-h-touch w-full border-luxury-gray-light bg-luxury-dark/30 hover:border-luxury-gold"
+                >
+                  Call
+                </Button>
+              </Link>
+              <Link
+                href="https://wa.me/918894254818"
+                target="_blank"
+                rel="noreferrer"
+                className="w-full"
+              >
+                <Button className="min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light">
+                  WhatsApp
+                </Button>
+              </Link>
+            </div>
+          </Card>
 
             <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-2">
-              <div className="relative overflow-hidden rounded-2xl border border-luxury-gray-light">
+              <button
+                type="button"
+                onClick={() =>
+                  window.open(
+                    'https://www.google.com/maps/search/?api=1&query=Blossom+Cafe+Valmiky+Chowk+Paonta+Sahib',
+                    '_blank'
+                  )
+                }
+                className="relative block w-full overflow-hidden rounded-2xl border border-luxury-gray-light text-left"
+              >
                 <iframe
                   title="Blossom Cafe map"
                   className="h-72 w-full"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  src="https://www.google.com/maps?q=Blossom%20Cafe&output=embed"
+                  src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d3434.088429150454!2d77.6244!3d30.4356!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390f1a9e8f3b0b7f%3A0x0!2sPaonta%20Sahib!5e0!3m2!1sen!2sin!4v1700000000000"
                 />
-              </div>
+              </button>
             </Card>
           </div>
         </div>

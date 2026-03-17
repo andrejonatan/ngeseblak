@@ -1,11 +1,21 @@
 export type FoodCategory =
-  | 'Starters'
   | 'Pizza'
-  | 'Burgers'
+  | 'Burger'
   | 'Pasta'
-  | 'Sushi'
-  | 'Indian'
-  | 'Desserts'
+  | 'Chinese'
+  | 'Sides'
+  | 'Wrap'
+  | 'Fries'
+  | 'Salad'
+  | 'Shake'
+  | 'Drinks'
+  | 'Lassi'
+  | 'Coffee'
+  | 'Tacos'
+  | 'Stubs'
+  | 'Maggie'
+  | 'Parcel'
+  | 'Kullar Chai'
   | 'Beverages';
 
 export type Dietary = 'veg' | 'non-veg';
@@ -21,6 +31,7 @@ export interface MenuItem {
   spicy?: 0 | 1 | 2 | 3;
   available: boolean;
   featured?: boolean;
+  badge?: 'NEW';
 }
 
 export type OrderStatus =

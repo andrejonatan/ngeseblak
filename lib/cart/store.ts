@@ -11,6 +11,11 @@ export type CartLine = {
   qty: number;
   imageUrl?: string;
   dietary?: MenuItem['dietary'];
+  meta?: {
+    variantLabel?: string;
+    toppingsLabel?: string;
+    specialInstructions?: string;
+  };
 };
 
 type CartState = {

@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, Star } from 'lucide-react';
+import { ArrowRight, Star, Pizza, Coffee, UtensilsCrossed, GlassWater } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Carousel,
@@ -33,26 +33,44 @@ function GoldHoverCard({ className, ...props }: React.ComponentProps<typeof Card
 export default function HomePage() {
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 600], [0, 140]);
-  const opacity = useTransform(scrollY, [0, 300], [1, 0.6]);
+  const bgY = useTransform(scrollY, [0, 600], [0, 80]);
+  const opacity = useTransform(scrollY, [0, 300], [1, 0.9]);
 
   return (
     <div className="bg-luxury-dark">
       <section className="relative min-h-[calc(100dvh-5rem)] overflow-hidden px-4 pt-6">
         <motion.div
-          style={{ y, opacity }}
+          style={{ y: bgY, opacity }}
           className="pointer-events-none absolute inset-0"
         >
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(212,175,55,0.15),transparent_35%),radial-gradient(circle_at_80%_30%,rgba(232,212,146,0.10),transparent_40%)]" />
-          <div className="absolute inset-0 opacity-40">
-            <Image
-              src="https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?auto=format&fit=crop&w=2400&q=70"
-              alt="Blossom Cafe ambience"
-              fill
-              priority
-              className="object-cover"
+          <Image
+            src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1920&q=80"
+            alt="Fresh pizza baking at Blossom Cafe"
+            fill
+            priority
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-black/60" />
+          <motion.div
+            aria-hidden
+            className="absolute inset-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.9 }}
+            transition={{ duration: 1 }}
+          >
+            <motion.div
+              className="absolute -left-10 top-16 h-28 w-28 rounded-full border border-luxury-gold/25 bg-luxury-gray/30"
+              animate={{ y: [0, -12, 0] }}
+              transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
             />
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/70 to-luxury-dark" />
+            <motion.div
+              className="absolute bottom-16 right-12 flex h-16 w-16 items-center justify-center rounded-full border border-luxury-gold/35 bg-black/40 text-luxury-gold"
+              animate={{ y: [-6, 8, -6] }}
+              transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <Coffee className="h-6 w-6" />
+            </motion.div>
+          </motion.div>
         </motion.div>
 
         <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-10 pb-16 pt-10">
@@ -62,23 +80,30 @@ export default function HomePage() {
             transition={{ duration: 0.5 }}
             className="max-w-xl"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-luxury-gold/40 bg-black/30 px-4 py-2 text-xs text-luxury-light/90 backdrop-blur">
-              <Star className="h-3.5 w-3.5 text-luxury-gold" />
-              Premium multi-cuisine dining experience
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-black/40 px-4 py-2 text-xs text-emerald-200 backdrop-blur">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              100% Pure Vegetarian · Dine-in & Takeaway
             </div>
 
-            <h1 className="mt-4 text-4xl leading-tight tracking-tight sm:text-5xl">
-              A modern luxury table for every mood.
+            <h1 className="mt-4 font-playfair text-[2.75rem] leading-tight tracking-tight text-luxury-gold sm:text-5xl md:text-6xl lg:text-[5.5rem]">
+              Blossom Cafe
             </h1>
+            <p className="mt-3 text-sm font-medium uppercase tracking-[0.25em] text-luxury-light/70 sm:text-xs">
+              Pure Vegetarian • Multi-Cuisine Experience
+            </p>
             <p className="mt-4 text-base text-luxury-light/80">
-              Discover signature flavours — curated plates, warm ambience, and
-              gold-accent moments. Order online or book a table in seconds.
+              Blossom Cafe is Paonta Sahib&apos;s premium 100% vegetarian multi-cuisine cafe. From
+              wood-fired pizzas to authentic Chinese, refreshing beverages to indulgent desserts,
+              every dish is crafted with love.
             </p>
 
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link href="/order">
                 <Button className="min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light sm:w-auto">
-                  Order online <ArrowRight className="ml-2 h-4 w-4" />
+                  Order takeaway <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
               <Link href="/reservation">
@@ -87,6 +112,14 @@ export default function HomePage() {
                   className="min-h-touch w-full border-luxury-gold/50 bg-black/20 text-luxury-light hover:border-luxury-gold sm:w-auto"
                 >
                   Book a table
+                </Button>
+              </Link>
+              <Link href="/menu">
+                <Button
+                  variant="ghost"
+                  className="min-h-touch w-full border border-transparent bg-transparent text-luxury-light hover:border-luxury-gold/60 hover:bg-luxury-gray/30 sm:w-auto"
+                >
+                  View full menu
                 </Button>
               </Link>
             </div>
@@ -99,9 +132,9 @@ export default function HomePage() {
             className="grid gap-3 sm:grid-cols-3"
           >
             {[
-              { kpi: '25+', label: 'Signature dishes' },
-              { kpi: '4.8', label: 'Average rating' },
-              { kpi: '12 min', label: 'Avg. pickup ready' },
+              { kpi: '100+', label: 'Menu items' },
+              { kpi: '8', label: 'Tables (indoor)' },
+              { kpi: '2025', label: 'Est. Paonta Sahib · Open 7 days' },
             ].map((s) => (
               <GoldHoverCard key={s.label} className="p-4">
                 <div className="text-2xl font-semibold text-luxury-gold">{s.kpi}</div>
@@ -122,9 +155,9 @@ export default function HomePage() {
             className="flex items-end justify-between gap-4"
           >
             <div>
-              <h2 className="text-2xl sm:text-3xl">Featured dishes</h2>
+              <h2 className="text-2xl sm:text-3xl">Featured categories</h2>
               <p className="mt-1 text-sm text-luxury-light/75">
-                Crowd-favourites with Blossom’s gold touch.
+                Explore our most-loved sections from the 100% vegetarian menu.
               </p>
             </div>
             <Link href="/menu" className="hidden sm:block">
@@ -140,31 +173,54 @@ export default function HomePage() {
           <div className="mt-6">
             <Carousel opts={{ align: 'start' }} className="w-full">
               <CarouselContent>
-                {featured.map((item) => (
-                  <CarouselItem key={item.id} className="basis-[86%] sm:basis-1/2 lg:basis-1/3">
-                    <GoldHoverCard className="overflow-hidden">
-                      <div className="relative h-44 w-full">
-                        <Image
-                          src={item.imageUrl || ''}
-                          alt={item.name}
-                          fill
-                          className="object-cover"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                        <div className="absolute bottom-3 left-3 right-3">
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="text-base font-semibold">{item.name}</div>
-                            <div className="text-sm font-medium text-luxury-gold">₹{item.price}</div>
+                {[
+                  {
+                    id: 'feat-pizza',
+                    icon: <Pizza className="h-8 w-8 text-luxury-gold" />,
+                    label: 'Pizza',
+                    description: 'From classic Margherita to Tandoori Paneer and loaded veg specials.',
+                    items: '16+ items',
+                  },
+                  {
+                    id: 'feat-burger',
+                    icon: <UtensilsCrossed className="h-8 w-8 text-luxury-gold" />,
+                    label: 'Burger',
+                    description: 'Stacked veg patties, paneer specials, and indulgent Maharaja burgers.',
+                    items: '6+ items',
+                  },
+                  {
+                    id: 'feat-chinese',
+                    icon: <GlassWater className="h-8 w-8 text-luxury-gold" />,
+                    label: 'Chinese',
+                    description: 'Momos, Manchurian, noodles, and crunchy Honey Chilli Potato.',
+                    items: '13+ items',
+                  },
+                  {
+                    id: 'feat-beverages',
+                    icon: <Coffee className="h-8 w-8 text-luxury-gold" />,
+                    label: 'Beverages & Shakes',
+                    description: 'Signature coffees, mocktails, shakes, lassi, and kullar chai.',
+                    items: '20+ items',
+                  },
+                ].map((card) => (
+                  <CarouselItem key={card.id} className="basis-[86%] sm:basis-1/2 lg:basis-1/3">
+                    <GoldHoverCard className="flex h-full flex-col justify-between overflow-hidden p-5">
+                      <div>
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-11 w-11 items-center justify-center rounded-full border border-luxury-gold/40 bg-black/40">
+                            {card.icon}
                           </div>
-                          <div className="mt-1 line-clamp-2 text-xs text-luxury-light/80">
-                            {item.description}
+                          <div>
+                            <div className="text-base font-semibold">{card.label}</div>
+                            <div className="text-xs text-luxury-light/70">{card.items}</div>
                           </div>
                         </div>
+                        <p className="mt-3 text-sm text-luxury-light/80">{card.description}</p>
                       </div>
-                      <div className="p-4">
-                        <Link href="/order">
+                      <div className="mt-4">
+                        <Link href="/menu">
                           <Button className="min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light">
-                            Order now
+                            Explore {card.label.toLowerCase()}
                           </Button>
                         </Link>
                       </div>
@@ -192,14 +248,15 @@ export default function HomePage() {
           >
             <h2 className="text-2xl sm:text-3xl">About Blossom Cafe</h2>
             <p className="text-sm leading-relaxed text-luxury-light/80">
-              Blossom Cafe blends comfort and celebration — handcrafted recipes,
-              world flavours, and an ambience that feels premium yet personal.
+              Blossom Cafe is a 100% vegetarian, family-friendly cafe founded in 2025 at Valmiky Chowk,
+              Paonta Sahib. We bring together wood-fired pizzas, loaded burgers, Chinese favourites,
+              coffees, shakes, and kullar chai — all in a cozy, gold-accented space.
             </p>
             <div className="grid grid-cols-3 gap-3">
               {[
-                { kpi: '7', label: 'Cuisine styles' },
-                { kpi: '60+', label: 'Menu items' },
-                { kpi: '150+', label: 'Seats' },
+                { kpi: '100+', label: 'Menu items' },
+                { kpi: '8', label: 'Tables (indoor)' },
+                { kpi: '2025', label: 'Est. in Paonta Sahib' },
               ].map((s) => (
                 <GoldHoverCard key={s.label} className="p-4 text-center">
                   <div className="text-xl font-semibold text-luxury-gold">{s.kpi}</div>
@@ -286,7 +343,7 @@ export default function HomePage() {
             <div>
               <div className="text-lg font-semibold">Ready to order?</div>
               <div className="mt-1 text-sm text-luxury-light/75">
-                Get your favourites delivered or ready for pickup.
+                Get your favourites freshly prepared for takeaway or dine-in.
               </div>
             </div>
             <Link href="/order">

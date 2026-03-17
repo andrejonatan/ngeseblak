@@ -41,7 +41,7 @@ export default function CheckoutPage() {
   const couponCode = useCartStore((s) => s.couponCode);
   const clear = useCartStore((s) => s.clear);
 
-  const [orderType, setOrderType] = useState<'delivery' | 'pickup'>('delivery');
+  const [orderType, setOrderType] = useState<'delivery' | 'takeaway' | 'dine-in'>('delivery');
   const [form, setForm] = useState({
     name: '',
     phone: '',
@@ -49,13 +49,17 @@ export default function CheckoutPage() {
     line2: '',
     city: '',
     pincode: '',
+    tablePreference: '',
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const deliveryFee = useMemo(() => (orderType === 'pickup' ? 0 : subtotal >= 999 ? 0 : subtotal > 0 ? 49 : 0), [orderType, subtotal]);
-  const tax = useMemo(() => Math.floor(((subtotal - discountInr) * 5) / 100), [subtotal, discountInr]);
-  const total = Math.max(0, subtotal - discountInr + tax + deliveryFee);
+  const deliveryFee = useMemo(() => {
+    if (orderType !== 'delivery') return 0;
+    if (subtotal === 0) return 0;
+    return subtotal < 500 ? 100 : 0;
+  }, [orderType, subtotal]);
+  const total = Math.max(0, subtotal - discountInr + deliveryFee);
 
   async function pay() {
     setError(null);
@@ -145,12 +149,15 @@ export default function CheckoutPage() {
             <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
               <div className="text-sm font-semibold">Order type</div>
               <Tabs value={orderType} onValueChange={(v) => setOrderType(v as any)} className="mt-3">
-                <TabsList className="grid w-full grid-cols-2 bg-transparent p-0">
+                <TabsList className="grid w-full grid-cols-3 bg-transparent p-0">
                   <TabsTrigger className="min-h-touch rounded-xl border border-luxury-gray-light bg-luxury-dark/30 text-luxury-light data-[state=active]:border-luxury-gold data-[state=active]:bg-luxury-gray/50" value="delivery">
                     Delivery
                   </TabsTrigger>
-                  <TabsTrigger className="min-h-touch rounded-xl border border-luxury-gray-light bg-luxury-dark/30 text-luxury-light data-[state=active]:border-luxury-gold data-[state=active]:bg-luxury-gray/50" value="pickup">
-                    Pickup
+                  <TabsTrigger className="min-h-touch rounded-xl border border-luxury-gray-light bg-luxury-dark/30 text-luxury-light data-[state=active]:border-luxury-gold data-[state=active]:bg-luxury-gray/50" value="takeaway">
+                    Takeaway
+                  </TabsTrigger>
+                  <TabsTrigger className="min-h-touch rounded-xl border border-luxury-gray-light bg-luxury-dark/30 text-luxury-light data-[state=active]:border-luxury-gold data-[state=active]:bg-luxury-gray/50" value="dine-in">
+                    Dine-in
                   </TabsTrigger>
                 </TabsList>
               </Tabs>
@@ -188,12 +195,58 @@ export default function CheckoutPage() {
                   </div>
                 </div>
               </Card>
+            ) : orderType === 'takeaway' ? (
+              <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
+                <div className="text-sm font-semibold">Takeaway details</div>
+                <div className="mt-4 grid gap-3">
+                  <div className="grid gap-2">
+                    <Label>Name</Label>
+                    <Input
+                      className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light"
+                      value={form.name}
+                      onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label>Phone</Label>
+                    <Input
+                      className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light"
+                      value={form.phone}
+                      onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+                    />
+                  </div>
+                </div>
+              </Card>
             ) : (
               <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
-                <div className="text-sm font-semibold">Pickup details</div>
-                <p className="mt-2 text-sm text-luxury-light/75">
-                  Your order will be ready at the counter. You can pay online now.
-                </p>
+                <div className="text-sm font-semibold">Dine-in details</div>
+                <div className="mt-4 grid gap-3">
+                  <div className="grid gap-2">
+                    <Label>Name</Label>
+                    <Input
+                      className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light"
+                      value={form.name}
+                      onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label>Phone</Label>
+                    <Input
+                      className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light"
+                      value={form.phone}
+                      onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label>Table preference</Label>
+                    <Input
+                      placeholder="e.g. Window side, 2-seater"
+                      className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light"
+                      value={form.tablePreference}
+                      onChange={(e) => setForm((p) => ({ ...p, tablePreference: e.target.value }))}
+                    />
+                  </div>
+                </div>
               </Card>
             )}
 
@@ -222,11 +275,9 @@ export default function CheckoutPage() {
                   <span className={discountInr > 0 ? 'text-emerald-300' : ''}>-{formatInr(discountInr)}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-luxury-light/80">Tax</span>
-                  <span>{formatInr(tax)}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-luxury-light/80">Delivery fee</span>
+                  <span className="text-luxury-light/80">
+                    Delivery fee {orderType === 'delivery' ? '(10–16 km radius)' : ''}
+                  </span>
                   <span>{formatInr(deliveryFee)}</span>
                 </div>
                 <Separator className="my-2 bg-luxury-gray-light" />

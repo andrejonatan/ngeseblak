@@ -224,26 +224,26 @@ export const SIMPLE_MENU_ITEMS: SimpleMenuItemDefinition[] = [
   { id: 'salad-crispy', name: 'Crispy Salad', price: 110, category: 'Salad' },
 
   // Shakes
-  { id: 'shake-butter', name: 'Butter Shake', price: 90, category: 'Shake' },
-  { id: 'shake-vanilla', name: 'Vanilla Shake', price: 80, category: 'Shake' },
-  { id: 'shake-chocolate', name: 'Chocolate Shake', price: 90, category: 'Shake' },
-  { id: 'shake-mango', name: 'Mango Shake', price: 90, category: 'Shake' },
-  { id: 'shake-strawberry', name: 'Strawberry Shake', price: 90, category: 'Shake' },
-  { id: 'shake-oreo', name: 'Oreo Shake', price: 90, category: 'Shake' },
-  { id: 'shake-kitkat', name: 'KitKat Shake', price: 100, category: 'Shake' },
+  { id: 'shake-butter', name: 'Butter Shake', price: 90, category: 'Beverages' },
+  { id: 'shake-vanilla', name: 'Vanilla Shake', price: 80, category: 'Beverages' },
+  { id: 'shake-chocolate', name: 'Chocolate Shake', price: 90, category: 'Beverages' },
+  { id: 'shake-mango', name: 'Mango Shake', price: 90, category: 'Beverages' },
+  { id: 'shake-strawberry', name: 'Strawberry Shake', price: 90, category: 'Beverages' },
+  { id: 'shake-oreo', name: 'Oreo Shake', price: 90, category: 'Beverages' },
+  { id: 'shake-kitkat', name: 'KitKat Shake', price: 100, category: 'Beverages' },
 
   // Drinks
-  { id: 'drink-fresh-lime', name: 'Fresh Lime', price: 60, category: 'Drinks' },
-  { id: 'drink-mint-mojito', name: 'Mint Mojito', price: 70, category: 'Drinks' },
-  { id: 'drink-watermelon', name: 'Watermelon Cooler', price: 90, category: 'Drinks' },
-  { id: 'drink-green-apple', name: 'Green Apple Cooler', price: 90, category: 'Drinks' },
-  { id: 'drink-blue-curacao', name: 'Blue Curacao Cooler', price: 90, category: 'Drinks' },
-  { id: 'drink-coke', name: 'Coke', price: 50, category: 'Drinks' },
-  { id: 'drink-sprite', name: 'Sprite', price: 50, category: 'Drinks' },
+  { id: 'drink-fresh-lime', name: 'Fresh Lime', price: 60, category: 'Beverages' },
+  { id: 'drink-mint-mojito', name: 'Mint Mojito', price: 70, category: 'Beverages' },
+  { id: 'drink-watermelon', name: 'Watermelon Cooler', price: 90, category: 'Beverages' },
+  { id: 'drink-green-apple', name: 'Green Apple Cooler', price: 90, category: 'Beverages' },
+  { id: 'drink-blue-curacao', name: 'Blue Curacao Cooler', price: 90, category: 'Beverages' },
+  { id: 'drink-coke', name: 'Coke', price: 50, category: 'Beverages' },
+  { id: 'drink-sprite', name: 'Sprite', price: 50, category: 'Beverages' },
 
   // Lassi
-  { id: 'lassi-meethi', name: 'Meethi Lassi', price: 60, category: 'Lassi' },
-  { id: 'lassi-namkeen', name: 'Namkeen Lassi', price: 50, category: 'Lassi' },
+  { id: 'lassi-meethi', name: 'Meethi Lassi', price: 60, category: 'Beverages' },
+  { id: 'lassi-namkeen', name: 'Namkeen Lassi', price: 50, category: 'Beverages' },
 
   // Tacos
   { id: 'tacos-cheese-paneer', name: 'Cheese & Paneer Taco', price: 130, category: 'Tacos' },
@@ -266,9 +266,9 @@ export const SIMPLE_MENU_ITEMS: SimpleMenuItemDefinition[] = [
   { id: 'parcel-spicy-paneer', name: 'Spicy Paneer Parcel', price: 80, category: 'Sides' },
 
   // Kullar Chai
-  { id: 'kullar-chai-simple', name: 'Simple Kullar Chai', price: 30, category: 'Kullar Chai' },
-  { id: 'kullar-chai-elaichi', name: 'Elaichi Kullar Chai', price: 50, category: 'Kullar Chai' },
-  { id: 'kullar-chai-adrak', name: 'Adrak Kullar Chai', price: 50, category: 'Kullar Chai' },
+  { id: 'kullar-chai-simple', name: 'Simple Kullar Chai', price: 30, category: 'Beverages' },
+  { id: 'kullar-chai-elaichi', name: 'Elaichi Kullar Chai', price: 50, category: 'Beverages' },
+  { id: 'kullar-chai-adrak', name: 'Adrak Kullar Chai', price: 50, category: 'Beverages' },
 ];
 
 export const MENU_CATEGORY_ORDER: FoodCategory[] = [

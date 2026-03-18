@@ -128,12 +128,12 @@ export const menuItemsSeed: MenuItem[] = [
       case 'Salad':
         imageUrl = SALAD_IMAGE_DEFAULT;
         break;
-      case 'Shake':
+      case 'Beverages':
         imageUrl = SHAKE_IMAGE_DEFAULT;
         break;
-      case 'Drinks':
-      case 'Lassi':
-      case 'Kullar Chai':
+      case 'Beverages':
+      case 'Beverages':
+      case 'Beverages':
         imageUrl =
           'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&auto=format&fit=crop&q=80';
         break;

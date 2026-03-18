@@ -10,13 +10,16 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { MENU_CATEGORIES, menuItemsSeed } from '@/lib/menu/data';
+import { MENU_CATEGORIES, menuItemsSeed as menuItemsLocal } from '@/lib/menu/data';
+import { useMenuItems } from '@/lib/hooks/use-menu-items';
 import { PIZZA_ITEMS, COFFEE_ITEMS, CHINESE_ITEMS, type PizzaSize } from '@/lib/menu-data';
 import { cn } from '@/lib/utils';
 import { useCartStore } from '@/lib/cart/store';
 import type { FoodCategory } from '@/lib/types';
 
 export default function MenuPage() {
+  const menuItemsSeed = useMenuItems();
+  const menuItemsLocal = useMenuItems();
   const [category, setCategory] = useState<FoodCategory | 'All'>('All');
   const [query, setQuery] = useState('');
   const add = useCartStore((s) => s.add);
@@ -49,7 +52,7 @@ export default function MenuPage() {
           ? true
           : `${m.name} ${m.description}`.toLowerCase().includes(q)
       );
-  }, [category, query]);
+  }, [category, query, menuItemsSeed]);
 
   return (
     <div className="px-4 pb-16">
@@ -189,7 +192,7 @@ function PizzaDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const add = useCartStore((s) => s.add);
-  const item = state.itemId ? menuItemsSeed.find((m) => m.id === state.itemId) : undefined;
+  const item = state.itemId ? menuItemsLocal.find((m) => m.id === state.itemId) : undefined;
   const def = state.itemId ? PIZZA_ITEMS.find((p) => p.id === state.itemId) : undefined;
   const [size, setSize] = useState<PizzaSize>('Regular');
   const [qty, setQty] = useState(1);
@@ -370,7 +373,7 @@ function CoffeeDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const add = useCartStore((s) => s.add);
-  const item = state.itemId ? menuItemsSeed.find((m) => m.id === state.itemId) : undefined;
+  const item = state.itemId ? menuItemsLocal.find((m) => m.id === state.itemId) : undefined;
   const def = state.itemId ? COFFEE_ITEMS.find((c) => c.id === state.itemId) : undefined;
   const [variant, setVariant] = useState<'hot' | 'cold'>('hot');
 
@@ -437,7 +440,7 @@ function ChineseDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const add = useCartStore((s) => s.add);
-  const item = state.itemId ? menuItemsSeed.find((m) => m.id === state.itemId) : undefined;
+  const item = state.itemId ? menuItemsLocal.find((m) => m.id === state.itemId) : undefined;
   const def = state.itemId ? CHINESE_ITEMS.find((c) => c.id === state.itemId) : undefined;
   const [portion, setPortion] = useState<'half' | 'full'>('full');
 

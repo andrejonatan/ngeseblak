@@ -13,7 +13,8 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { MENU_CATEGORIES, menuItemsSeed } from '@/lib/menu/data';
+import { MENU_CATEGORIES, menuItemsSeed as menuItemsLocal } from '@/lib/menu/data';
+import { useMenuItems } from '@/lib/hooks/use-menu-items';
 import { PIZZA_ITEMS, COFFEE_ITEMS, CHINESE_ITEMS } from '@/lib/menu-data';
 import { useCartStore } from '@/lib/cart/store';
 import type { FoodCategory } from '@/lib/types';
@@ -35,7 +36,7 @@ function PizzaDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const add = useCartStore((s) => s.add);
-  const item = state.itemId ? menuItemsSeed.find((m) => m.id === state.itemId) : undefined;
+  const item = state.itemId ? menuItemsLocal.find((m) => m.id === state.itemId) : undefined;
   const def = state.itemId ? PIZZA_ITEMS.find((p) => p.id === state.itemId) : undefined;
   const [size, setSize] = useState<PizzaSize>('Regular');
   const [qty, setQty] = useState(1);
@@ -191,7 +192,7 @@ function CoffeeDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const add = useCartStore((s) => s.add);
-  const item = state.itemId ? menuItemsSeed.find((m) => m.id === state.itemId) : undefined;
+  const item = state.itemId ? menuItemsLocal.find((m) => m.id === state.itemId) : undefined;
   const def = state.itemId ? COFFEE_ITEMS.find((c) => c.id === state.itemId) : undefined;
   const [variant, setVariant] = useState<'hot' | 'cold'>('hot');
 
@@ -253,7 +254,7 @@ function ChineseDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const add = useCartStore((s) => s.add);
-  const item = state.itemId ? menuItemsSeed.find((m) => m.id === state.itemId) : undefined;
+  const item = state.itemId ? menuItemsLocal.find((m) => m.id === state.itemId) : undefined;
   const def = state.itemId ? CHINESE_ITEMS.find((c) => c.id === state.itemId) : undefined;
   const [portion, setPortion] = useState<'half' | 'full'>('full');
 
@@ -386,6 +387,7 @@ function CartContents({ onClose }: { onClose?: () => void }) {
 
 // ─── Order Page ──────────────────────────────────────────────────────────────
 export default function OrderPage() {
+  const menuItemsSeed = useMenuItems();
   const [category, setCategory] = useState<FoodCategory | 'All'>('All');
   const [query, setQuery] = useState('');
   const add = useCartStore((s) => s.add);
@@ -398,10 +400,9 @@ export default function OrderPage() {
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
     return menuItemsSeed
-      .filter((m) => m.available)
       .filter((m) => (category === 'All' ? true : m.category === category))
       .filter((m) => (q ? `${m.name} ${m.description}`.toLowerCase().includes(q) : true));
-  }, [category, query]);
+  }, [category, query, menuItemsSeed]);
 
   return (
     <div className="px-4 pb-24">
@@ -472,6 +473,11 @@ export default function OrderPage() {
                           NEW
                         </div>
                       )}
+                      {!item.available ? (
+                        <span className="ml-auto rounded-full bg-red-500/20 px-3 py-1.5 text-xs font-semibold text-red-400">
+                          Unavailable
+                        </span>
+                      ) : (
                       <Button
                         onClick={() => {
                           if (item.category === 'Pizza') {
@@ -488,6 +494,7 @@ export default function OrderPage() {
                       >
                         Add
                       </Button>
+                      )}
                     </div>
                   </div>
                 </div>

@@ -1,25 +1,111 @@
 'use client';
 
 import Image from 'next/image';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search } from 'lucide-react';
+import { Search, RefreshCw, Wifi, WifiOff, ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MENU_CATEGORIES, menuItemsSeed } from '@/lib/menu/data';
+import { supabase } from '@/lib/supabase/client';
 import type { MenuItem } from '@/lib/types';
 import type { FoodCategory } from '@/lib/types';
 
 export function AdminMenuEditor() {
-  const [items, setItems] = useState<MenuItem[]>(menuItemsSeed);
+  const [items, setItems] = useState<MenuItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [synced, setSynced] = useState(false);
   const [category, setCategory] = useState<FoodCategory | 'All'>('All');
   const [query, setQuery] = useState('');
   const [editingPrice, setEditingPrice] = useState<string | null>(null);
   const [priceInput, setPriceInput] = useState('');
   const [saved, setSaved] = useState<string | null>(null);
+  const [saving, setSaving] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  // Load items from Supabase on mount
+  useEffect(() => {
+    loadItems();
+  }, []);
+
+  async function loadItems() {
+    setLoading(true);
+    setError(null);
+    try {
+      const { data, error: sbError } = await supabase
+        .from('menu_items')
+        .select('*')
+        .order('category')
+        .order('sort_order');
+
+      if (sbError) throw sbError;
+
+      if (data && data.length > 0) {
+        // Map Supabase data to MenuItem format
+        const mapped: MenuItem[] = data.map((row: any) => ({
+          id: row.id,
+          name: row.name,
+          price: Number(row.price),
+          category: row.category as FoodCategory,
+          imageUrl: row.image_url || '',
+          available: row.is_available ?? true,
+          description: row.description || '',
+          tags: row.tags || [],
+          dietary: row.dietary || undefined,
+        }));
+        setItems(mapped);
+        setSynced(true);
+      } else {
+        // Supabase table is empty — seed it with local data
+        await seedSupabase();
+      }
+    } catch (err) {
+      console.error('Failed to load from Supabase:', err);
+      // Fallback to local data
+      setItems(menuItemsSeed);
+      setSynced(false);
+      setError('Using local data — Supabase connection failed');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function seedSupabase() {
+    try {
+      const toInsert = menuItemsSeed.map((item) => ({
+        id: item.id,
+        name: item.name,
+        slug: item.id,
+        price: item.price,
+        category: item.category,
+        image_url: item.imageUrl || null,
+        is_available: item.available ?? true,
+        is_veg: true,
+        is_featured: false,
+        sort_order: 0,
+        description: '',
+        tags: [],
+        customizations: null,
+      }));
+
+      const { error: insertError } = await supabase
+        .from('menu_items')
+        .upsert(toInsert, { onConflict: 'id' });
+
+      if (insertError) throw insertError;
+
+      setItems(menuItemsSeed);
+      setSynced(true);
+    } catch (err) {
+      console.error('Seed failed:', err);
+      setItems(menuItemsSeed);
+      setSynced(false);
+    }
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -30,10 +116,38 @@ export function AdminMenuEditor() {
 
   const unavailableCount = items.filter((i) => !i.available).length;
 
-  function toggleAvailable(id: string) {
-    setItems((prev) => prev.map((x) => (x.id === id ? { ...x, available: !x.available } : x)));
-    setSaved(id);
-    setTimeout(() => setSaved(null), 1500);
+  async function toggleAvailable(id: string) {
+    const item = items.find((x) => x.id === id);
+    if (!item) return;
+
+    const newValue = !item.available;
+
+    // Optimistic update
+    setItems((prev) =>
+      prev.map((x) => (x.id === id ? { ...x, available: newValue } : x))
+    );
+    setSaving(id);
+
+    try {
+      const { error: sbError } = await supabase
+        .from('menu_items')
+        .update({ is_available: newValue, updated_at: new Date().toISOString() })
+        .eq('id', id);
+
+      if (sbError) throw sbError;
+
+      setSaved(id);
+      setTimeout(() => setSaved(null), 2000);
+    } catch (err) {
+      // Revert on failure
+      setItems((prev) =>
+        prev.map((x) => (x.id === id ? { ...x, available: !newValue } : x))
+      );
+      setError('Failed to save — check your connection');
+      setTimeout(() => setError(null), 3000);
+    } finally {
+      setSaving(null);
+    }
   }
 
   function startEditPrice(item: MenuItem) {
@@ -41,25 +155,103 @@ export function AdminMenuEditor() {
     setPriceInput(String(item.price));
   }
 
-  function savePrice(id: string) {
+  async function savePrice(id: string) {
     const newPrice = Number(priceInput);
-    if (!isNaN(newPrice) && newPrice > 0) {
-      setItems((prev) => prev.map((x) => (x.id === id ? { ...x, price: newPrice } : x)));
-      setSaved(id);
-      setTimeout(() => setSaved(null), 1500);
+    if (isNaN(newPrice) || newPrice <= 0) {
+      setEditingPrice(null);
+      return;
     }
+
+    // Optimistic update
+    setItems((prev) =>
+      prev.map((x) => (x.id === id ? { ...x, price: newPrice } : x))
+    );
     setEditingPrice(null);
+    setSaving(id);
+
+    try {
+      const { error: sbError } = await supabase
+        .from('menu_items')
+        .update({ price: newPrice, updated_at: new Date().toISOString() })
+        .eq('id', id);
+
+      if (sbError) throw sbError;
+
+      setSaved(id);
+      setTimeout(() => setSaved(null), 2000);
+    } catch (err) {
+      setError('Failed to save price — check your connection');
+      setTimeout(() => setError(null), 3000);
+    } finally {
+      setSaving(null);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="text-center">
+          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-2 border-luxury-gold border-t-transparent" />
+          <p className="text-sm text-luxury-light/60">Loading menu from Supabase...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="px-4 pb-16">
       <div className="mx-auto w-full max-w-6xl pt-6">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-          <h1 className="text-3xl sm:text-4xl">Menu Editor</h1>
-          <p className="mt-2 text-sm text-luxury-light/75">
-            Toggle item availability and update prices.
-          </p>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+            <Link href="/admin/dashboard" className="flex h-9 w-9 items-center justify-center rounded-xl border border-luxury-gray-light bg-luxury-dark/30 text-luxury-light/70 hover:border-luxury-gold hover:text-luxury-gold transition-colors">
+              <ArrowLeft className="h-4 w-4"/>
+            </Link>
+            <div>
+              <h1 className="text-3xl sm:text-4xl">Menu Editor</h1>
+              <p className="mt-2 text-sm text-luxury-light/75">
+                Toggle availability and update prices — changes save to website instantly.
+              </p>
+            </div>
+            </div>
+            <div className="flex items-center gap-2">
+              {/* Sync status */}
+              <div
+                className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs ${
+                  synced
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                    : 'border-red-500/30 bg-red-500/10 text-red-400'
+                }`}
+              >
+                {synced ? (
+                  <Wifi className="h-3 w-3" />
+                ) : (
+                  <WifiOff className="h-3 w-3" />
+                )}
+                {synced ? 'Live' : 'Offline'}
+              </div>
+              {/* Refresh button */}
+              <button
+                onClick={loadItems}
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-luxury-gray-light bg-luxury-dark/30 text-luxury-light/60 transition-colors hover:border-luxury-gold hover:text-luxury-gold"
+                title="Refresh from Supabase"
+              >
+                <RefreshCw className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
         </motion.div>
+
+        {/* Error banner */}
+        {error && (
+          <div className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400">
+            ⚠️ {error}
+          </div>
+        )}
 
         {/* Stats bar */}
         <div className="mt-4 flex flex-wrap gap-3">
@@ -69,12 +261,20 @@ export function AdminMenuEditor() {
           </div>
           <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm">
             <span className="text-luxury-light/60">Available: </span>
-            <span className="font-semibold text-emerald-400">{items.length - unavailableCount}</span>
+            <span className="font-semibold text-emerald-400">
+              {items.length - unavailableCount}
+            </span>
           </div>
           {unavailableCount > 0 && (
             <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm">
               <span className="text-luxury-light/60">Unavailable: </span>
               <span className="font-semibold text-red-400">{unavailableCount}</span>
+            </div>
+          )}
+          {synced && (
+            <div className="rounded-xl border border-luxury-gold/20 bg-luxury-gold/5 px-4 py-2 text-sm">
+              <span className="text-luxury-light/60">Source: </span>
+              <span className="font-semibold text-luxury-gold">Supabase ✓</span>
             </div>
           )}
         </div>
@@ -133,7 +333,9 @@ export function AdminMenuEditor() {
                   {item.imageUrl ? (
                     <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-lg">🍽️</div>
+                    <div className="flex h-full w-full items-center justify-center text-lg">
+                      🍽️
+                    </div>
                   )}
                 </div>
 
@@ -147,9 +349,14 @@ export function AdminMenuEditor() {
                         UNAVAILABLE
                       </span>
                     )}
-                    {saved === item.id && (
+                    {saving === item.id && (
+                      <span className="rounded-full bg-luxury-gold/20 px-2 py-0.5 text-[10px] font-semibold text-luxury-gold">
+                        Saving...
+                      </span>
+                    )}
+                    {saved === item.id && saving !== item.id && (
                       <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
-                        ✓ Saved
+                        ✓ Saved to website
                       </span>
                     )}
                   </div>
@@ -207,6 +414,7 @@ export function AdminMenuEditor() {
                   <Switch
                     checked={item.available}
                     onCheckedChange={() => toggleAvailable(item.id)}
+                    disabled={saving === item.id}
                     className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-red-500/50"
                   />
                 </div>

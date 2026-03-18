@@ -1,4 +1,5 @@
 'use client';
+import { SplineBackground } from '@/components/admin/spline-background';
 
 import Link from 'next/link';
 import Image from 'next/image';
@@ -260,10 +261,12 @@ function AdminNavbar({ activeTab, setActiveTab, onToggleCafe, cafeStatus }: {
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setProfileOpen(false);
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setProfileOpen(false);
+      }
     }
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
+    document.addEventListener('click', handleClick);
+    return () => document.removeEventListener('click', handleClick);
   }, []);
 
   const tabs = [
@@ -276,9 +279,9 @@ function AdminNavbar({ activeTab, setActiveTab, onToggleCafe, cafeStatus }: {
   ];
 
   return (
-    <div className="sticky top-4 z-50 px-4">
-      <div className="mx-auto max-w-7xl">
-        <div className="flex items-center gap-2 rounded-2xl border border-luxury-gray-light/50 bg-luxury-dark/90 px-4 py-2.5 shadow-2xl backdrop-blur-xl">
+    <div className="sticky top-4 z-[100] px-4">
+      <div className="mx-auto max-w-7xl overflow-visible relative">
+        <div className="flex items-center gap-2 rounded-2xl px-4 py-2.5 shadow-2xl overflow-visible" style={{background: "linear-gradient(135deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.65) 100%)", backdropFilter: "blur(40px) saturate(200%)", WebkitBackdropFilter: "blur(40px) saturate(200%)", border: "1px solid rgba(255,255,255,0.15)", boxShadow: "0 8px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1)"}}>
           {/* Home button */}
           <Link href="/" className="mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-luxury-gray-light bg-luxury-gray/40 text-luxury-light/70 transition-colors hover:border-luxury-gold hover:text-luxury-gold">
             <Home className="h-4 w-4" />
@@ -314,73 +317,54 @@ function AdminNavbar({ activeTab, setActiveTab, onToggleCafe, cafeStatus }: {
             <span className="hidden sm:inline">{cafeStatus ? 'Open' : 'Closed'}</span>
           </button>
 
-          {/* Profile dropdown */}
-          <div className="relative ml-2 shrink-0" ref={ref}>
+          {/* Profile — inline expand */}
+          {profileOpen ? (
+            <div className="flex shrink-0 items-center gap-1.5 ml-2">
+              {/* Dashboard button */}
+              <button
+                onClick={() => { setActiveTab('dashboard'); setProfileOpen(false); }}
+                className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-all ${activeTab !== 'print' ? 'bg-luxury-gold text-black' : 'border border-luxury-gray-light text-luxury-light/70 hover:border-luxury-gold hover:text-luxury-gold'}`}
+              >
+                <LayoutDashboard className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Dashboard</span>
+              </button>
+              {/* Kitchen button */}
+              <button
+                onClick={() => { setActiveTab('print'); setProfileOpen(false); }}
+                className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-all ${activeTab === 'print' ? 'bg-luxury-gold text-black' : 'border border-luxury-gray-light text-luxury-light/70 hover:border-luxury-gold hover:text-luxury-gold'}`}
+              >
+                <ChefHat className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Kitchen</span>
+              </button>
+              {/* Sign out */}
+              <form method="POST" action="/api/admin/logout">
+                <button
+                  type="submit"
+                  className="flex items-center gap-1.5 rounded-xl border border-red-500/40 px-3 py-2 text-xs font-medium text-red-400 transition-all hover:bg-red-500/10"
+                >
+                  <span className="hidden sm:inline">Sign Out</span>
+                  <span className="sm:hidden">↩</span>
+                </button>
+              </form>
+              {/* Close */}
+              <button
+                onClick={() => setProfileOpen(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-luxury-gray-light text-luxury-light/50 hover:border-luxury-gold hover:text-luxury-gold"
+              >
+                ✕
+              </button>
+            </div>
+          ) : (
             <button
-              onClick={() => setProfileOpen((p) => !p)}
-              className="flex items-center gap-1.5 rounded-xl border border-luxury-gray-light bg-luxury-gray/40 px-3 py-2 text-xs font-medium text-luxury-light/80 transition-colors hover:border-luxury-gold"
+              onClick={() => setProfileOpen(true)}
+              className="ml-2 flex shrink-0 items-center gap-1.5 rounded-xl border border-luxury-gray-light bg-luxury-gray/40 px-3 py-2 text-xs font-medium text-luxury-light/80 transition-colors hover:border-luxury-gold"
             >
               <div className="flex h-6 w-6 items-center justify-center rounded-full bg-luxury-gold text-[10px] font-bold text-black">
                 A
               </div>
-              <ChevronDown className={`h-3 w-3 transition-transform ${profileOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown className="h-3 w-3" />
             </button>
-
-            <AnimatePresence>
-              {profileOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: -8, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -8, scale: 0.95 }}
-                  transition={{ duration: 0.15 }}
-                  className="absolute right-0 top-full mt-2 w-52 overflow-hidden rounded-2xl border border-luxury-gray-light bg-luxury-dark shadow-2xl"
-                >
-                  <div className="p-1">
-                    <button
-                      onClick={() => { setActiveTab('dashboard'); setProfileOpen(false); }}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm transition-colors ${
-                        activeTab !== 'print'
-                          ? 'bg-luxury-gold/10 text-luxury-gold'
-                          : 'text-luxury-light/70 hover:bg-luxury-gray/40 hover:text-luxury-light'
-                      }`}
-                    >
-                      <LayoutDashboard className="h-4 w-4" />
-                      <div className="text-left">
-                        <div className="font-medium">Admin Dashboard</div>
-                        <div className="text-[10px] opacity-60">Full management access</div>
-                      </div>
-                      {activeTab !== 'print' && <div className="ml-auto h-2 w-2 rounded-full bg-luxury-gold" />}
-                    </button>
-                    <button
-                      onClick={() => { setActiveTab('print'); setProfileOpen(false); }}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm transition-colors ${
-                        activeTab === 'print'
-                          ? 'bg-luxury-gold/10 text-luxury-gold'
-                          : 'text-luxury-light/70 hover:bg-luxury-gray/40 hover:text-luxury-light'
-                      }`}
-                    >
-                      <ChefHat className="h-4 w-4" />
-                      <div className="text-left">
-                        <div className="font-medium">Print Dashboard</div>
-                        <div className="text-[10px] opacity-60">Walk-in order & print bill</div>
-                      </div>
-                      {activeTab === 'print' && <div className="ml-auto h-2 w-2 rounded-full bg-luxury-gold" />}
-                    </button>
-                  </div>
-                  <div className="border-t border-luxury-gray-light p-1">
-                    <form method="POST" action="/api/admin/logout">
-                      <button
-                        type="submit"
-                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-red-400 transition-colors hover:bg-red-500/10"
-                      >
-                        <span>Sign Out</span>
-                      </button>
-                    </form>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          )}
         </div>
       </div>
     </div>
@@ -558,7 +542,7 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
           { label: 'Event Queries', value: String(s.eventQueries), icon: Users, color: 'text-purple-400' },
         ].map((k, i) => (
           <motion.div key={k.label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-            <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4 transition-all hover:border-luxury-gold">
+            <Card className="p-4 transition-all hover:border-luxury-gold shadow-2xl" style={{background: "linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.55) 100%)", backdropFilter: "blur(24px) saturate(180%)", WebkitBackdropFilter: "blur(24px) saturate(180%)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "16px", boxShadow: "0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)"}}>
               <div className="flex items-start justify-between">
                 <div className="text-xs text-luxury-light/60">{k.label}</div>
                 <k.icon className={`h-4 w-4 ${k.color}`} />
@@ -571,7 +555,7 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
 
       {/* Revenue Chart + Clock */}
       <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
-        <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
+        <Card className="p-4 shadow-2xl" style={{background: "linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.55) 100%)", backdropFilter: "blur(24px) saturate(180%)", WebkitBackdropFilter: "blur(24px) saturate(180%)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "16px", boxShadow: "0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)"}}>
           <div className="flex items-center justify-between">
             <div>
               <div className="text-sm font-semibold">Revenue — Last 7 Days</div>
@@ -598,14 +582,14 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
           </div>
         </Card>
 
-        <Card className="flex items-center justify-center border border-luxury-gray-light bg-luxury-gray/40 p-4">
+        <Card className="flex items-center justify-center p-4 shadow-2xl" style={{background: "linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.55) 100%)", backdropFilter: "blur(24px) saturate(180%)", WebkitBackdropFilter: "blur(24px) saturate(180%)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "16px", boxShadow: "0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)"}}>
           <MechanicalClock />
         </Card>
       </div>
 
       {/* Pie + Map + Quick Stats */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
+        <Card className="p-4 shadow-2xl" style={{background: "linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.55) 100%)", backdropFilter: "blur(24px) saturate(180%)", WebkitBackdropFilter: "blur(24px) saturate(180%)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "16px", boxShadow: "0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)"}}>
           <div className="text-sm font-semibold">Order Status Today</div>
           {s.orderBreakdown.every((o) => o.value === 0) ? (
             <div className="flex h-48 items-center justify-center text-sm text-luxury-light/40">No orders yet today</div>
@@ -626,7 +610,7 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
           )}
         </Card>
 
-        <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
+        <Card className="p-4 shadow-2xl" style={{background: "linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.55) 100%)", backdropFilter: "blur(24px) saturate(180%)", WebkitBackdropFilter: "blur(24px) saturate(180%)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "16px", boxShadow: "0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)"}}>
           <div className="mb-3 text-sm font-semibold">
             <MapPin className="mr-1.5 inline h-4 w-4 text-luxury-gold" />
             Location — Paonta Sahib
@@ -634,7 +618,7 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
           <WorldMap3D />
         </Card>
 
-        <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
+        <Card className="p-4 shadow-2xl" style={{background: "linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.55) 100%)", backdropFilter: "blur(24px) saturate(180%)", WebkitBackdropFilter: "blur(24px) saturate(180%)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "16px", boxShadow: "0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)"}}>
           <div className="text-sm font-semibold">Quick Stats</div>
           <div className="mt-3 space-y-2">
             {[
@@ -646,7 +630,7 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
               { label: 'Unavailable Items', value: String(s.menuUnavailable), icon: '❌' },
 
             ].map((stat) => (
-              <div key={stat.label} className="flex items-center justify-between rounded-xl border border-luxury-gray-light bg-luxury-dark/20 px-3 py-2">
+              <div key={stat.label} className="flex items-center justify-between px-3 py-2" style={{background: "rgba(0,0,0,0.6)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.4)"}}>
                 <div className="flex items-center gap-2">
                   <span>{stat.icon}</span>
                   <span className="text-xs text-luxury-light/60">{stat.label}</span>
@@ -655,7 +639,7 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
               </div>
             ))}
             {/* Cafe Status — read only display */}
-            <div className="flex items-center justify-between rounded-xl border border-luxury-gray-light bg-luxury-dark/20 px-3 py-2">
+            <div className="flex items-center justify-between px-3 py-2" style={{background: "rgba(0,0,0,0.6)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.4)"}}>
               <div className="flex items-center gap-2">
                 <span>{s.cafeOpen ? '🟢' : '🔴'}</span>
                 <span className="text-xs text-luxury-light/60">Cafe Status</span>
@@ -669,14 +653,14 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
       </div>
 
       {/* Recent Orders */}
-      <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
+      <Card className="p-4 shadow-2xl" style={{background: "linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.55) 100%)", backdropFilter: "blur(24px) saturate(180%)", WebkitBackdropFilter: "blur(24px) saturate(180%)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "16px", boxShadow: "0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)"}}>
         <div className="mb-3 text-sm font-semibold">Recent Orders — Live</div>
         {s.recentOrders.length === 0 ? (
           <div className="py-8 text-center text-sm text-luxury-light/40">No orders today yet</div>
         ) : (
           <div className="space-y-2">
             {s.recentOrders.map((o) => (
-              <div key={o.id} className="flex items-center justify-between rounded-xl border border-luxury-gray-light bg-luxury-dark/20 px-3 py-3 transition-colors hover:border-luxury-gold">
+              <div key={o.id} className="flex items-center justify-between px-3 py-3 transition-all hover:scale-[1.01]" style={{background: "rgba(0,0,0,0.6)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.4)"}}>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">{o.orderNumber}</span>
@@ -825,11 +809,12 @@ export function AdminDashboardClient() {
 
 
   return (
-    <div className="min-h-screen bg-luxury-dark text-luxury-light">
-      <div className="pt-4">
+    <div className="relative min-h-screen bg-luxury-dark text-luxury-light">
+      <SplineBackground visible={activeTab === 'dashboard'} />
+      <div className="relative z-10 pt-4">
         <AdminNavbar activeTab={activeTab} setActiveTab={setActiveTab} onToggleCafe={toggleCafeStatus} cafeStatus={cafeOpen} />
       </div>
-      <div className="mx-auto max-w-7xl px-4 py-6">
+      <div className="relative z-[10] mx-auto max-w-7xl px-4 py-6">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}

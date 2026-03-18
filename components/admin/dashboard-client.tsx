@@ -1,5 +1,6 @@
 'use client';
 import { SplineBackground } from '@/components/admin/spline-background';
+import { WorldGlobe } from '@/components/admin/world-globe';
 
 import Link from 'next/link';
 import Image from 'next/image';
@@ -615,7 +616,7 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
             <MapPin className="mr-1.5 inline h-4 w-4 text-luxury-gold" />
             Location — Paonta Sahib
           </div>
-          <WorldMap3D />
+          <WorldGlobe />
         </Card>
 
         <Card className="p-4 shadow-2xl" style={{background: "linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.55) 100%)", backdropFilter: "blur(24px) saturate(180%)", WebkitBackdropFilter: "blur(24px) saturate(180%)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "16px", boxShadow: "0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)"}}>

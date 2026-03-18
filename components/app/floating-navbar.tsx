@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { useCartStore } from '@/lib/cart/store';
+import { useCafeStatus } from '@/lib/hooks/use-cafe-status';
 
 const navItems = [
   { href: '/', label: 'Home' },
@@ -29,6 +30,7 @@ const navItems = [
 export function FloatingNavbar() {
   const pathname = usePathname();
   const cartCount = useCartStore((s) => s.totalItems());
+  const cafeOpen = useCafeStatus();
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => setMounted(true), []);
 
@@ -52,6 +54,15 @@ export function FloatingNavbar() {
             </span>
             100% Veg
           </div>
+          {cafeOpen !== null && (
+            <div className={`hidden items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-medium sm:inline-flex ${cafeOpen ? 'border-emerald-500/40 bg-black/60 text-emerald-200' : 'border-red-500/40 bg-black/60 text-red-300'}`}>
+              <span className={`relative flex h-1.5 w-1.5`}>
+                {cafeOpen && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />}
+                <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${cafeOpen ? 'bg-emerald-400' : 'bg-red-400'}`} />
+              </span>
+              {cafeOpen ? 'Open' : 'Closed'}
+            </div>
+          )}
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">

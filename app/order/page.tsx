@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Textarea } from '@/components/ui/textarea';
 import { MENU_CATEGORIES, menuItemsSeed as menuItemsLocal } from '@/lib/menu/data';
 import { useMenuItems } from '@/lib/hooks/use-menu-items';
+import { useCafeStatus } from '@/lib/hooks/use-cafe-status';
 import { PIZZA_ITEMS, COFFEE_ITEMS, CHINESE_ITEMS } from '@/lib/menu-data';
 import { useCartStore } from '@/lib/cart/store';
 import type { FoodCategory } from '@/lib/types';
@@ -388,6 +389,7 @@ function CartContents({ onClose }: { onClose?: () => void }) {
 // ─── Order Page ──────────────────────────────────────────────────────────────
 export default function OrderPage() {
   const menuItemsSeed = useMenuItems();
+  const cafeOpen = useCafeStatus();
   const [category, setCategory] = useState<FoodCategory | 'All'>('All');
   const [query, setQuery] = useState('');
   const add = useCartStore((s) => s.add);
@@ -409,7 +411,16 @@ export default function OrderPage() {
       <div className="mx-auto grid w-full max-w-6xl gap-6 pt-6 lg:grid-cols-[1fr_380px]">
         <div>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-            <h1 className="text-3xl sm:text-4xl">Order online</h1>
+            {cafeOpen === false && (
+            <div className="mb-6 flex items-center gap-3 rounded-2xl border border-red-500/40 bg-red-500/10 px-5 py-4">
+              <span className="text-2xl">🔴</span>
+              <div>
+                <div className="font-semibold text-red-400">Restaurant is Currently Closed</div>
+                <div className="text-xs text-luxury-light/60 mt-0.5">We are not accepting orders right now. Please check back later.</div>
+              </div>
+            </div>
+          )}
+          <h1 className="text-3xl sm:text-4xl">Order online</h1>
             <p className="mt-2 text-sm text-luxury-light/75">Browse the menu and build your cart.</p>
           </motion.div>
 
@@ -473,9 +484,9 @@ export default function OrderPage() {
                           NEW
                         </div>
                       )}
-                      {!item.available ? (
+                      {(!item.available || cafeOpen === false) ? (
                         <span className="ml-auto rounded-full bg-red-500/20 px-3 py-1.5 text-xs font-semibold text-red-400">
-                          Unavailable
+                          {cafeOpen === false ? 'Cafe Closed' : 'Unavailable'}
                         </span>
                       ) : (
                       <Button

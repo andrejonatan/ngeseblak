@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Textarea } from '@/components/ui/textarea';
 import { MENU_CATEGORIES, menuItemsSeed as menuItemsLocal } from '@/lib/menu/data';
 import { useMenuItems } from '@/lib/hooks/use-menu-items';
+import { useCafeStatus } from '@/lib/hooks/use-cafe-status';
 import { PIZZA_ITEMS, COFFEE_ITEMS, CHINESE_ITEMS, type PizzaSize } from '@/lib/menu-data';
 import { cn } from '@/lib/utils';
 import { useCartStore } from '@/lib/cart/store';
@@ -19,6 +20,7 @@ import type { FoodCategory } from '@/lib/types';
 
 export default function MenuPage() {
   const menuItemsSeed = useMenuItems();
+  const cafeOpen = useCafeStatus();
   const menuItemsLocal = useMenuItems();
   const [category, setCategory] = useState<FoodCategory | 'All'>('All');
   const [query, setQuery] = useState('');

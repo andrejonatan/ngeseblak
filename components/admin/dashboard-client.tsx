@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
+import { useCafeStatus } from '@/lib/hooks/use-cafe-status';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -30,6 +31,9 @@ type DashboardStats = {
   pendingOrders: number;
   tableBookings: number;
   eventQueries: number;
+  menuAvailable: number;
+  menuUnavailable: number;
+  cafeOpen: boolean;
   weekRevenue: { day: string; amount: number }[];
   orderBreakdown: { name: string; value: number; color: string }[];
   recentOrders: {
@@ -64,6 +68,7 @@ function MechanicalClock() {
   const sDeg = s * 6;
   const mDeg = m * 6 + s * 0.1;
   const hDeg = h * 30 + m * 0.5;
+
 
   return (
     <div className="flex flex-col items-center gap-4">
@@ -164,87 +169,91 @@ function MechanicalClock() {
   );
 }
 
-// ── 3D World Map ──────────────────────────────────────────────────────────────
+// ── Network Globe World Map ──────────────────────────────────────────────────
 function WorldMap3D() {
   return (
-    <div className="relative h-48 overflow-hidden rounded-2xl bg-[#0D1B2A]">
-      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet">
+    <div className="relative h-56 overflow-hidden rounded-2xl bg-[#020B18]">
+      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid meet">
         <defs>
-          <radialGradient id="globeGrad" cx="40%" cy="35%" r="60%">
-            <stop offset="0%" stopColor="#1a3a5c" />
-            <stop offset="100%" stopColor="#0D1B2A" />
+          <radialGradient id="bgGrad" cx="50%" cy="50%" r="70%">
+            <stop offset="0%" stopColor="#0A2540" />
+            <stop offset="100%" stopColor="#020B18" />
           </radialGradient>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="2" result="coloredBlur" />
+          <radialGradient id="globeGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#00AAFF" stopOpacity="0.15" />
+            <stop offset="100%" stopColor="#00AAFF" stopOpacity="0" />
+          </radialGradient>
+          <filter id="nodeGlow">
+            <feGaussianBlur stdDeviation="2.5" result="coloredBlur" />
+            <feMerge><feMergeNode in="coloredBlur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <filter id="indiaGlow">
+            <feGaussianBlur stdDeviation="4" result="coloredBlur" />
             <feMerge><feMergeNode in="coloredBlur" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
         </defs>
-
-        {/* Ocean background */}
-        <rect width="800" height="400" fill="url(#globeGrad)" />
-
-        {/* Grid lines - parallels */}
-        {[-60,-30,0,30,60].map(lat => {
-          const y = (90 - lat) * (400 / 180);
-          return <line key={lat} x1="0" y1={y} x2="800" y2={y} stroke="#1E3A5F" strokeWidth="0.5" />;
-        })}
-        {/* Grid lines - meridians */}
-        {[0,60,120,180,240,300,360].map(lon => {
-          const x = lon * (800 / 360);
-          return <line key={lon} x1={x} y1="0" x2={x} y2="400" stroke="#1E3A5F" strokeWidth="0.5" />;
-        })}
-
-        {/* Continents - simplified SVG paths */}
-        {/* North America */}
-        <path d="M 80 80 L 160 60 L 200 100 L 220 160 L 180 200 L 140 220 L 100 200 L 70 150 Z"
-          fill="#2D4A1E" stroke="#3D6A2E" strokeWidth="1" />
-        {/* South America */}
-        <path d="M 150 240 L 190 220 L 210 260 L 220 320 L 190 360 L 160 350 L 140 300 Z"
-          fill="#2D4A1E" stroke="#3D6A2E" strokeWidth="1" />
-        {/* Europe */}
-        <path d="M 360 60 L 420 50 L 450 80 L 440 120 L 400 130 L 370 110 Z"
-          fill="#2D4A1E" stroke="#3D6A2E" strokeWidth="1" />
-        {/* Africa */}
-        <path d="M 370 140 L 430 130 L 460 160 L 460 260 L 430 310 L 390 320 L 360 280 L 350 200 Z"
-          fill="#2D4A1E" stroke="#3D6A2E" strokeWidth="1" />
-        {/* Asia */}
-        <path d="M 460 40 L 620 30 L 680 80 L 700 140 L 660 160 L 600 150 L 540 120 L 480 100 Z"
-          fill="#2D4A1E" stroke="#3D6A2E" strokeWidth="1" />
-        {/* India */}
-        <path d="M 570 140 L 610 130 L 630 180 L 600 220 L 570 200 Z"
-          fill="#3D6A2E" stroke="#4D8A3E" strokeWidth="1.5" />
-        {/* Australia */}
-        <path d="M 620 240 L 700 220 L 730 260 L 720 310 L 680 330 L 640 310 L 610 270 Z"
-          fill="#2D4A1E" stroke="#3D6A2E" strokeWidth="1" />
-
-        {/* India location pin */}
-        <g transform="translate(592, 155)" filter="url(#glow)">
-          <circle r="12" fill="#D4AF37" opacity="0.2">
-            <animate attributeName="r" values="8;16;8" dur="2s" repeatCount="indefinite" />
-            <animate attributeName="opacity" values="0.4;0;0.4" dur="2s" repeatCount="indefinite" />
+        <rect width="800" height="420" fill="url(#bgGrad)" />
+        <ellipse cx="400" cy="210" rx="280" ry="200" fill="url(#globeGlow)" />
+        {[60,90,120,150,180,210,240,270,300,330,360].map((y) => (
+          <line key={y} x1="60" y1={y} x2="740" y2={y} stroke="#0A3A6A" strokeWidth="0.4" opacity="0.6" />
+        ))}
+        {[100,160,220,280,340,400,460,520,580,640,700].map((x) => (
+          <line key={x} x1={x} y1="20" x2={x} y2="400" stroke="#0A3A6A" strokeWidth="0.4" opacity="0.6" />
+        ))}
+        <polyline points="90,80 100,90 120,95 140,100 160,105 140,115 120,120 100,115 85,105 95,100 110,85 130,90 150,95" fill="none" stroke="#0055AA" strokeWidth="0.8" opacity="0.5" />
+        <polyline points="155,200 165,210 170,225 165,240 155,255 145,260 140,245 145,230 150,215 155,200" fill="none" stroke="#0055AA" strokeWidth="0.8" opacity="0.5" />
+        <polyline points="365,70 380,65 395,60 410,65 420,75 415,90 400,95 385,90 370,85 365,70" fill="none" stroke="#0077BB" strokeWidth="0.8" opacity="0.6" />
+        <polyline points="375,120 395,115 415,125 430,145 435,175 430,205 415,230 395,240 375,230 360,205 358,175 365,145 375,120" fill="none" stroke="#0055AA" strokeWidth="0.8" opacity="0.5" />
+        <polyline points="455,60 480,50 510,45 545,50 580,55 615,60 645,70 665,90 670,115 655,135 630,145 600,140 570,130 540,120 510,115 480,110 460,95 455,75 455,60" fill="none" stroke="#0077BB" strokeWidth="0.8" opacity="0.6" />
+        <polyline points="625,250 650,240 675,245 690,265 685,290 665,305 640,300 620,280 618,260 625,250" fill="none" stroke="#0055AA" strokeWidth="0.8" opacity="0.5" />
+        <line x1="160" y1="105" x2="365" y2="75" stroke="#00AAFF" strokeWidth="0.6" opacity="0.35" strokeDasharray="4,3" />
+        <line x1="420" y1="75" x2="460" y2="75" stroke="#00AAFF" strokeWidth="0.6" opacity="0.35" strokeDasharray="4,3" />
+        <line x1="395" y1="175" x2="560" y2="148" stroke="#00AAFF" strokeWidth="1" opacity="0.6" strokeDasharray="3,2" />
+        <line x1="665" y1="100" x2="650" y2="240" stroke="#00AAFF" strokeWidth="0.5" opacity="0.3" strokeDasharray="4,3" />
+        {[[160,105],[395,72],[155,210],[415,175],[665,100],[650,250],[480,80]].map(([x,y],i) => (
+          <g key={`city${i}`}>
+            <circle cx={x} cy={y} r="3" fill="#00AAFF" opacity="0.5" />
+            <circle cx={x} cy={y} r="1.5" fill="#00CCFF" opacity="0.9" />
+          </g>
+        ))}
+        <g filter="url(#indiaGlow)">
+          <circle cx="560" cy="148" r="18" fill="#D4AF37" opacity="0.08">
+            <animate attributeName="r" values="12;22;12" dur="2.5s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="0.15;0;0.15" dur="2.5s" repeatCount="indefinite" />
           </circle>
-          <circle r="5" fill="#D4AF37" />
-          <circle r="2.5" fill="#0A0A0A" />
+          <circle cx="560" cy="148" r="10" fill="#D4AF37" opacity="0.15">
+            <animate attributeName="r" values="7;14;7" dur="2.5s" repeatCount="indefinite" begin="0.3s" />
+            <animate attributeName="opacity" values="0.2;0;0.2" dur="2.5s" repeatCount="indefinite" begin="0.3s" />
+          </circle>
+          <circle cx="560" cy="148" r="5" fill="#D4AF37" opacity="0.95" />
+          <circle cx="560" cy="148" r="2.5" fill="#FFF8E7" />
         </g>
-
-        {/* Label */}
-        <rect x="610" y="145" width="80" height="18" rx="9" fill="#D4AF37" />
-        <text x="650" y="157" textAnchor="middle" fontSize="8" fill="#0A0A0A" fontWeight="700">Paonta Sahib</text>
+        <text x="572" y="144" fontSize="9" fill="#D4AF37" fontWeight="bold" opacity="0.95">Paonta Sahib</text>
+        <text x="572" y="155" fontSize="7.5" fill="#D4AF37" opacity="0.7">Himachal Pradesh</text>
+        {[[200,150],[350,200],[500,100],[650,180],[300,300],[450,320],[700,130]].map(([x,y],i) => (
+          <circle key={`p${i}`} cx={x} cy={y} r="1" fill="#00AAFF" opacity="0.4">
+            <animate attributeName="opacity" values="0.2;0.7;0.2" dur={`${2+i*0.4}s`} repeatCount="indefinite" />
+          </circle>
+        ))}
       </svg>
-
-      {/* Overlay gradient */}
-      <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-luxury-gray/40 to-transparent" />
-      <div className="absolute bottom-2 left-3 text-[10px] font-medium tracking-widest text-luxury-gold/60 uppercase">
-        📍 Blossom Cafe · HP, India
+      <div className="absolute bottom-3 left-4 flex items-center gap-2">
+        <div className="h-2 w-2 rounded-full bg-luxury-gold animate-pulse" />
+        <span className="text-xs font-medium text-luxury-gold">Blossom Cafe · Paonta Sahib, HP</span>
+      </div>
+      <div className="absolute top-3 right-4">
+        <span className="text-[10px] text-blue-400/60 font-mono">LIVE NETWORK</span>
       </div>
     </div>
   );
 }
 
+
 // ── Floating Admin Navbar ─────────────────────────────────────────────────────
-function AdminNavbar({ activeTab, setActiveTab }: {
+function AdminNavbar({ activeTab, setActiveTab, onToggleCafe, cafeStatus }: {
   activeTab: string;
   setActiveTab: (tab: string) => void;
+  onToggleCafe: () => void;
+  cafeStatus: boolean | null;
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -292,6 +301,18 @@ function AdminNavbar({ activeTab, setActiveTab }: {
               </button>
             ))}
           </div>
+
+          {/* Cafe Open/Closed Toggle */}
+          <button
+            onClick={onToggleCafe}
+            className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-all ${cafeStatus ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20' : 'border-red-500/40 bg-red-500/10 text-red-400 hover:bg-red-500/20'}`}
+          >
+            <span className="relative flex h-1.5 w-1.5">
+              {cafeStatus && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />}
+              <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${cafeStatus ? 'bg-emerald-400' : 'bg-red-400'}`} />
+            </span>
+            <span className="hidden sm:inline">{cafeStatus ? 'Open' : 'Closed'}</span>
+          </button>
 
           {/* Profile dropdown */}
           <div className="relative ml-2 shrink-0" ref={ref}>
@@ -367,7 +388,7 @@ function AdminNavbar({ activeTab, setActiveTab }: {
 }
 
 // ── Dashboard Tab ─────────────────────────────────────────────────────────────
-function DashboardTab() {
+function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null }) {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -396,6 +417,21 @@ function DashboardTab() {
         .from('event_bookings')
         .select('id', { count: 'exact', head: true })
         .gte('created_at', todayStart);
+
+      // Menu items count
+      const { data: menuData } = await supabase
+        .from('menu_items')
+        .select('is_available');
+      const menuAvailable = (menuData || []).filter((m: any) => m.is_available).length;
+      const menuUnavailable = (menuData || []).filter((m: any) => !m.is_available).length;
+
+      // Cafe status
+      const { data: cafeStatus } = await supabase
+        .from('settings')
+        .select('value')
+        .eq('key', 'cafe_open')
+        .single();
+      const cafeOpen = cafeStatus?.value !== 'false';
 
       // Week revenue - last 7 days
       const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
@@ -454,6 +490,9 @@ function DashboardTab() {
         pendingOrders,
         tableBookings: bookingsCount || 0,
         eventQueries: eventsCount || 0,
+        menuAvailable,
+        menuUnavailable,
+        cafeOpen,
         weekRevenue,
         orderBreakdown,
         recentOrders,
@@ -477,6 +516,16 @@ function DashboardTab() {
   }
 
   const s = stats!;
+
+  async function toggleCafeStatus() {
+    if (!stats) return;
+    const newVal = !stats.cafeOpen;
+    try {
+      await supabase.from('settings').upsert({ key: 'cafe_open', value: String(newVal), updated_at: new Date().toISOString() });
+      setStats(prev => prev ? { ...prev, cafeOpen: newVal } : prev);
+    } catch(err) { console.error(err); }
+  }
+
 
   return (
     <div className="space-y-6">
@@ -593,8 +642,9 @@ function DashboardTab() {
               { label: 'Pending Right Now', value: String(s.pendingOrders), icon: '⏳' },
               { label: 'Table Bookings', value: String(s.tableBookings), icon: '🪑' },
               { label: 'Event Queries', value: String(s.eventQueries), icon: '🎪' },
-              { label: 'Menu Items', value: '94', icon: '📋' },
-              { label: 'Cafe Status', value: 'Open', icon: '🟢' },
+              { label: 'Available Items', value: String(s.menuAvailable), icon: '✅' },
+              { label: 'Unavailable Items', value: String(s.menuUnavailable), icon: '❌' },
+
             ].map((stat) => (
               <div key={stat.label} className="flex items-center justify-between rounded-xl border border-luxury-gray-light bg-luxury-dark/20 px-3 py-2">
                 <div className="flex items-center gap-2">
@@ -604,6 +654,16 @@ function DashboardTab() {
                 <span className="text-sm font-semibold text-luxury-gold">{stat.value}</span>
               </div>
             ))}
+            {/* Cafe Status — read only display */}
+            <div className="flex items-center justify-between rounded-xl border border-luxury-gray-light bg-luxury-dark/20 px-3 py-2">
+              <div className="flex items-center gap-2">
+                <span>{s.cafeOpen ? '🟢' : '🔴'}</span>
+                <span className="text-xs text-luxury-light/60">Cafe Status</span>
+              </div>
+              <span className={`text-sm font-semibold ${(cafeOpenOverride ?? s.cafeOpen) ? 'text-emerald-400' : 'text-red-400'}`}>
+                {(cafeOpenOverride ?? s.cafeOpen) ? 'Open' : 'Closed'}
+              </span>
+            </div>
           </div>
         </Card>
       </div>
@@ -684,10 +744,47 @@ function PrintTab({ back }: { back: () => void }) {
 // ── Main Component ────────────────────────────────────────────────────────────
 export function AdminDashboardClient() {
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [cafeOpen, setCafeOpen] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    // Load initial status
+    supabase.from('settings').select('value').eq('key', 'cafe_open').single()
+      .then(({ data }) => setCafeOpen(data?.value !== 'false'));
+
+    // Auto open at 9am, auto close at 10pm — check every minute
+    async function checkAutoHours() {
+      const now = new Date();
+      const hour = now.getHours();
+      const isBusinessHours = hour >= 9 && hour < 22; // 9am to 10pm
+
+      const { data } = await supabase.from('settings').select('value').eq('key', 'cafe_open').single();
+      const currentlyOpen = data?.value !== 'false';
+
+      if (isBusinessHours && !currentlyOpen) {
+        // Auto open at 9am
+        await supabase.from('settings').upsert({ key: 'cafe_open', value: 'true', updated_at: new Date().toISOString() });
+        setCafeOpen(true);
+      } else if (!isBusinessHours && currentlyOpen) {
+        // Auto close at 10pm
+        await supabase.from('settings').upsert({ key: 'cafe_open', value: 'false', updated_at: new Date().toISOString() });
+        setCafeOpen(false);
+      }
+    }
+
+    checkAutoHours(); // Run immediately on load
+    const interval = setInterval(checkAutoHours, 60 * 1000); // Check every minute
+    return () => clearInterval(interval);
+  }, []);
+
+  async function toggleCafeStatus() {
+    const newVal = !(cafeOpen ?? true);
+    await supabase.from('settings').upsert({ key: 'cafe_open', value: String(newVal), updated_at: new Date().toISOString() });
+    setCafeOpen(newVal);
+  }
 
   function renderTab() {
     switch (activeTab) {
-      case 'dashboard': return <DashboardTab />;
+      case 'dashboard': return <DashboardTab cafeOpenOverride={cafeOpen} />;
       case 'bookings': return <PlaceholderTab title="Table Bookings" back={() => setActiveTab('dashboard')} />;
       case 'events': return <PlaceholderTab title="Event Queries" back={() => setActiveTab('dashboard')} />;
       case 'analytics': return <PlaceholderTab title="Analytics" back={() => setActiveTab('dashboard')} />;
@@ -726,10 +823,11 @@ export function AdminDashboardClient() {
     }
   }
 
+
   return (
     <div className="min-h-screen bg-luxury-dark text-luxury-light">
       <div className="pt-4">
-        <AdminNavbar activeTab={activeTab} setActiveTab={setActiveTab} />
+        <AdminNavbar activeTab={activeTab} setActiveTab={setActiveTab} onToggleCafe={toggleCafeStatus} cafeStatus={cafeOpen} />
       </div>
       <div className="mx-auto max-w-7xl px-4 py-6">
         <AnimatePresence mode="wait">

@@ -47,7 +47,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
-      <body className={`${inter.className} bg-luxury-dark text-luxury-light antialiased`}>
+      <body suppressHydrationWarning className={`${inter.className} bg-luxury-dark text-luxury-light antialiased`}>
         <AppShell>{children}</AppShell>
       </body>
     </html>

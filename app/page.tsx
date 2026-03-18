@@ -37,7 +37,7 @@ export default function HomePage() {
   const opacity = useTransform(scrollY, [0, 300], [1, 0.9]);
 
   return (
-    <div className="bg-luxury-dark">
+    <div suppressHydrationWarning><div className="bg-luxury-dark">
       <section className="relative min-h-[calc(100dvh-5rem)] overflow-hidden px-4 pt-6">
         <motion.div
           style={{ y: bgY, opacity }}
@@ -355,5 +355,6 @@ export default function HomePage() {
         </div>
       </section>
     </div>
+  </div>
   );
 }

@@ -1,4 +1,5 @@
 'use client';
+import React from 'react';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -28,6 +29,8 @@ const navItems = [
 export function FloatingNavbar() {
   const pathname = usePathname();
   const cartCount = useCartStore((s) => s.totalItems());
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
 
   return (
     <motion.header
@@ -77,7 +80,7 @@ export function FloatingNavbar() {
             >
               <ShoppingCart className="h-4 w-4" />
               <span className="ml-2 hidden sm:inline">Cart</span>
-              {cartCount > 0 && (
+              {mounted && cartCount > 0 && (
                 <span className="ml-2 rounded-full bg-luxury-gold px-2 py-0.5 text-xs font-medium text-black">
                   {cartCount}
                 </span>

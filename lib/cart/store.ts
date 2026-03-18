@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import type { MenuItem } from '@/lib/types';
 
 export type CartLine = {
@@ -34,6 +34,8 @@ type CartState = {
 
 export const useCartStore = create<CartState>()(
   persist(
+    // @ts-ignore
+    
     (set, get) => ({
       lines: [],
       couponCode: null,

@@ -693,6 +693,7 @@ function TableBookingsTab() {
   const [filter, setFilter] = useState<'today'|'tomorrow'|'upcoming'|'all'>('today');
   const [search, setSearch] = useState('');
   const [updating, setUpdating] = useState<string | null>(null);
+  const [allBookings, setAllBookings] = useState<any[]>([]);
 
   async function loadBookings() {
     setLoading(true);
@@ -700,6 +701,15 @@ function TableBookingsTab() {
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const tomorrow = addDays(today, 1);
+      const sevenDaysLater = addDays(today, 7);
+
+      // Always load all 7-day bookings for stats
+      const { data: allData } = await supabase
+        .from('reservations')
+        .select('*')
+        .gte('date', format(today, 'yyyy-MM-dd'))
+        .lte('date', format(sevenDaysLater, 'yyyy-MM-dd'));
+      setAllBookings(allData || []);
 
       let query = supabase
         .from('reservations')
@@ -742,10 +752,10 @@ function TableBookingsTab() {
   });
 
   const counts = {
-    pending: bookings.filter(b => b.status === 'pending').length,
-    confirmed: bookings.filter(b => b.status === 'confirmed').length,
-    completed: bookings.filter(b => b.status === 'completed').length,
-    cancelled: bookings.filter(b => b.status === 'cancelled').length,
+    pending: allBookings.filter(b => b.status === 'pending').length,
+    confirmed: allBookings.filter(b => b.status === 'confirmed').length,
+    completed: allBookings.filter(b => b.status === 'completed').length,
+    cancelled: allBookings.filter(b => b.status === 'cancelled').length,
   };
 
   const statusConfig: Record<string, { label: string; color: string; bg: string }> = {
@@ -774,7 +784,7 @@ function TableBookingsTab() {
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {[
-          { label: 'Total', count: bookings.length, color: 'text-luxury-gold', border: 'border-luxury-gold/20' },
+          { label: 'Total (7 days)', count: allBookings.length, color: 'text-luxury-gold', border: 'border-luxury-gold/20' },
           { label: 'Pending', count: counts.pending, color: 'text-yellow-400', border: 'border-yellow-500/20' },
           { label: 'Confirmed', count: counts.confirmed, color: 'text-emerald-400', border: 'border-emerald-500/20' },
           { label: 'Completed', count: counts.completed, color: 'text-blue-400', border: 'border-blue-500/20' },

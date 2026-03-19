@@ -19,8 +19,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <UserInfoProvider>
-      <UserInfoPopup />
     <div className="min-h-dvh bg-luxury-dark text-luxury-light">
+      {!isAdminRoute && <UserInfoPopup />}
       {!isAdminRoute && <FloatingNavbar />}
       <main className={isFullscreenRoute ? 'min-h-dvh' : 'min-h-dvh pt-20'}>
         {children}

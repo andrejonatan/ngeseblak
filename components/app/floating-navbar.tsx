@@ -16,6 +16,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useCartStore } from '@/lib/cart/store';
 import { useCafeStatus } from '@/lib/hooks/use-cafe-status';
+import { useUserInfo } from '@/lib/hooks/use-user-info';
 
 const navItems = [
   { href: '/', label: 'Home' },
@@ -31,6 +32,7 @@ export function FloatingNavbar() {
   const pathname = usePathname();
   const cartCount = useCartStore((s) => s.totalItems());
   const cafeOpen = useCafeStatus();
+  const { userInfo, clearInfo } = useUserInfo();
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => setMounted(true), []);
 

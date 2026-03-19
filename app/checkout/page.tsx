@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import Script from 'next/script';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
+import { useUserInfo } from '@/lib/hooks/use-user-info';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { z } from 'zod';
@@ -51,6 +52,23 @@ export default function CheckoutPage() {
     pincode: '',
     tablePreference: '',
   });
+  const { userInfo } = useUserInfo();
+
+  // Auto-fill form from saved user info
+  useEffect(() => {
+    if (userInfo.phone || userInfo.name) {
+      setForm(prev => ({
+        ...prev,
+        name: prev.name || userInfo.name || '',
+        phone: prev.phone || userInfo.phone || '',
+        line1: prev.line1 || userInfo.address1 || '',
+        line2: prev.line2 || userInfo.address2 || '',
+        city: prev.city || userInfo.city || '',
+        pincode: prev.pincode || userInfo.pincode || '',
+      }));
+    }
+  }, [userInfo]);
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

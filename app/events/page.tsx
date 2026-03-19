@@ -1,4 +1,6 @@
 'use client';
+import { useEffect } from 'react';
+import { useUserInfo } from '@/lib/hooks/use-user-info';
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -11,8 +13,15 @@ import { toast } from '@/hooks/use-toast';
 
 export default function EventsPage() {
   const [submitting, setSubmitting] = useState(false);
+  const { userInfo } = useUserInfo();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+
+  useEffect(() => {
+    if (userInfo.name) setName(prev => prev || userInfo.name);
+    if (userInfo.phone) setPhone(prev => prev || userInfo.phone);
+  }, [userInfo]);
+
   const [email, setEmail] = useState('');
   const [guests, setGuests] = useState('');
   const [details, setDetails] = useState('');

@@ -1,4 +1,6 @@
 'use client';
+import { useCafeStatus } from '@/lib/hooks/use-cafe-status';
+import { useUserInfo } from '@/lib/hooks/use-user-info';
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -31,6 +33,8 @@ function GoldHoverCard({ className, ...props }: React.ComponentProps<typeof Card
 }
 
 export default function HomePage() {
+  const cafeOpen = useCafeStatus();
+  const { userInfo, clearInfo } = useUserInfo();
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 600], [0, 140]);
   const bgY = useTransform(scrollY, [0, 600], [0, 80]);
@@ -80,6 +84,17 @@ export default function HomePage() {
             transition={{ duration: 0.5 }}
             className="max-w-xl"
           >
+            <div className="mb-3 flex items-center gap-2">
+              {cafeOpen !== null && (
+                <div className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs backdrop-blur font-medium ${cafeOpen ? 'border-emerald-500/40 bg-black/40 text-emerald-200' : 'border-red-500/40 bg-black/40 text-red-300'}`}>
+                  <span className="relative flex h-2 w-2">
+                    {cafeOpen && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />}
+                    <span className={`relative inline-flex h-2 w-2 rounded-full ${cafeOpen ? 'bg-emerald-400' : 'bg-red-400'}`} />
+                  </span>
+                  {cafeOpen ? 'We are Open' : 'Currently Closed'}
+                </div>
+              )}
+            </div>
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-black/40 px-4 py-2 text-xs text-emerald-200 backdrop-blur">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
@@ -101,6 +116,14 @@ export default function HomePage() {
             </p>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              {userInfo.name || userInfo.phone ? (
+                <button
+                  onClick={clearInfo}
+                  className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-black/30 px-4 py-2 text-xs text-red-400 hover:border-red-500/60 hover:bg-red-500/10 transition-all w-fit"
+                >
+                  👤 {userInfo.name || userInfo.phone} · Sign out
+                </button>
+              ) : null}
               <Link href="/order">
                 <Button className="min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light sm:w-auto">
                   Order takeaway <ArrowRight className="ml-2 h-4 w-4" />

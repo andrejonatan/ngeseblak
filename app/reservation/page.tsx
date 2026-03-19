@@ -1,10 +1,11 @@
 'use client';
 
 import Script from 'next/script';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { addDays, format, isBefore, startOfDay } from 'date-fns';
+import { useUserInfo } from '@/lib/hooks/use-user-info';
 import dynamic from 'next/dynamic';
 import { Calendar } from '@/components/ui/calendar';
 import { Card } from '@/components/ui/card';
@@ -168,8 +169,15 @@ export default function ReservationPage() {
   const [slot, setSlot] = useState(ALL_SLOTS[6]);
   const [guests, setGuests] = useState(2);
   const [selTable, setSelTable] = useState<number|null>(null);
+  const { userInfo } = useUserInfo();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+
+  useEffect(() => {
+    if (userInfo.name) setName(prev => prev || userInfo.name);
+    if (userInfo.phone) setPhone(prev => prev || userInfo.phone);
+  }, [userInfo]);
+
   const [occasion, setOccasion] = useState('');
   const [busy, setBusy] = useState(false);
   const receipt = useMemo(() => `res_${Date.now()}`, []);
@@ -182,7 +190,8 @@ export default function ReservationPage() {
   const canSubmit = !busy && !!date && !!slot && guests>=1 && nameValid && phoneValid && !!selTable && guestsFit;
 
   async function saveBooking(paymentId: string) {
-    const resNum = `RES-${Date.now()}`;
+    const rand = Math.floor(100000 + Math.random() * 900000);
+    const resNum = `BLS${rand}`;
     await supabase.from('reservations').insert({
       reservation_number: resNum,
       customer_info: { name, phone },

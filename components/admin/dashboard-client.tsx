@@ -1,4 +1,5 @@
 'use client';
+import { addDays, format } from 'date-fns';
 import { SplineBackground } from '@/components/admin/spline-background';
 import { WorldGlobe } from '@/components/admin/world-globe';
 
@@ -684,6 +685,254 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
 }
 
 // ── Placeholder tabs ──────────────────────────────────────────────────────────
+
+// ── Table Bookings Tab ────────────────────────────────────────────────────────
+function TableBookingsTab() {
+  const [bookings, setBookings] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<'today'|'tomorrow'|'upcoming'|'all'>('today');
+  const [search, setSearch] = useState('');
+  const [updating, setUpdating] = useState<string | null>(null);
+
+  async function loadBookings() {
+    setLoading(true);
+    try {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const tomorrow = addDays(today, 1);
+
+      let query = supabase
+        .from('reservations')
+        .select('*')
+        .order('date', { ascending: true })
+        .order('time_slot', { ascending: true });
+
+      if (filter === 'today') {
+        query = query.eq('date', format(today, 'yyyy-MM-dd'));
+      } else if (filter === 'tomorrow') {
+        query = query.eq('date', format(tomorrow, 'yyyy-MM-dd'));
+      } else if (filter === 'upcoming') {
+        query = query.gte('date', format(today, 'yyyy-MM-dd'));
+      }
+
+      const { data } = await query;
+      setBookings(data || []);
+    } catch (err) { console.error(err); }
+    setLoading(false);
+  }
+
+  async function updateStatus(id: string, status: string) {
+    setUpdating(id);
+    await supabase.from('reservations').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
+    await loadBookings();
+    setUpdating(null);
+  }
+
+  useEffect(() => {
+    loadBookings();
+    const interval = setInterval(loadBookings, 30000);
+    return () => clearInterval(interval);
+  }, [filter]);
+
+  const filtered = bookings.filter(b => {
+    if (!search) return true;
+    const name = b.customer_info?.name?.toLowerCase() || '';
+    const phone = b.customer_info?.phone || '';
+    return name.includes(search.toLowerCase()) || phone.includes(search);
+  });
+
+  const counts = {
+    pending: bookings.filter(b => b.status === 'pending').length,
+    confirmed: bookings.filter(b => b.status === 'confirmed').length,
+    completed: bookings.filter(b => b.status === 'completed').length,
+    cancelled: bookings.filter(b => b.status === 'cancelled').length,
+  };
+
+  const statusConfig: Record<string, { label: string; color: string; bg: string }> = {
+    pending:   { label: 'Pending',   color: 'text-yellow-400', bg: 'bg-yellow-500/10 border-yellow-500/30' },
+    confirmed: { label: 'Confirmed', color: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/30' },
+    completed: { label: 'Completed', color: 'text-blue-400', bg: 'bg-blue-500/10 border-blue-500/30' },
+    cancelled: { label: 'Cancelled', color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/30' },
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-semibold">Table Bookings</h2>
+          <p className="text-sm text-luxury-light/50 mt-0.5">Real-time reservations from website</p>
+        </div>
+        <button
+          onClick={loadBookings}
+          className="flex items-center gap-2 rounded-xl border border-luxury-gray-light px-3 py-2 text-xs text-luxury-light/60 hover:border-luxury-gold hover:text-luxury-gold transition-all"
+        >
+          <RefreshCw className="h-3.5 w-3.5" /> Refresh
+        </button>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {[
+          { label: 'Total', count: bookings.length, color: 'text-luxury-gold', border: 'border-luxury-gold/20' },
+          { label: 'Pending', count: counts.pending, color: 'text-yellow-400', border: 'border-yellow-500/20' },
+          { label: 'Confirmed', count: counts.confirmed, color: 'text-emerald-400', border: 'border-emerald-500/20' },
+          { label: 'Completed', count: counts.completed, color: 'text-blue-400', border: 'border-blue-500/20' },
+          { label: 'Cancelled', count: counts.cancelled, color: 'text-red-400', border: 'border-red-500/20' },
+        ].map(s => (
+          <div key={s.label} className={`rounded-xl border ${s.border} p-3`} style={{background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(12px)'}}>
+            <div className={`text-2xl font-bold ${s.color}`}>{s.count}</div>
+            <div className="text-xs text-luxury-light/50 mt-0.5">{s.label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Filters + Search */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex gap-1.5 flex-wrap">
+          {(['today', 'tomorrow', 'upcoming', 'all'] as const).map(f => (
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              className={`rounded-xl px-3 py-1.5 text-xs font-medium capitalize transition-all ${filter === f ? 'bg-luxury-gold text-black' : 'border border-luxury-gray-light text-luxury-light/60 hover:border-luxury-gold'}`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+        <input
+          type="text"
+          placeholder="Search by name or phone..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          className="rounded-xl border border-luxury-gray-light bg-luxury-dark/40 px-3 py-2 text-sm text-luxury-light placeholder:text-luxury-light/30 focus:border-luxury-gold focus:outline-none sm:w-64"
+        />
+      </div>
+
+      {/* Bookings List */}
+      {loading ? (
+        <div className="flex items-center justify-center py-16">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-luxury-gold border-t-transparent" />
+        </div>
+      ) : filtered.length === 0 && !loading ? (
+        <div className="flex flex-col items-center justify-center py-16 text-center">
+          <CalendarDays className="h-12 w-12 text-luxury-light/20 mb-3" />
+          <div className="text-luxury-light/40 text-sm">No bookings found</div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map(b => {
+            const cfg = statusConfig[b.status] || statusConfig.pending;
+            const isUpdating = updating === b.id;
+            return (
+              <div
+                key={b.id}
+                className="rounded-2xl border border-white/10 p-4 transition-all hover:border-luxury-gold/40"
+                style={{background: 'linear-gradient(135deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.4) 100%)', backdropFilter: 'blur(16px)'}}
+              >
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  {/* Left info */}
+                  <div className="flex-1 space-y-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-semibold text-luxury-light">{b.customer_info?.name || 'Guest'}</span>
+                      <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${cfg.bg} ${cfg.color}`}>
+                        {cfg.label}
+                      </span>
+                      <span className="text-xs text-luxury-light/40 font-mono">{b.reservation_number?.replace("RES-", "BLS-") || "-"}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-3 text-xs text-luxury-light/60">
+                      <span className="flex items-center gap-1">
+                        <CalendarDays className="h-3 w-3" />
+                        {b.date ? format(new Date(b.date), 'EEE, dd MMM yyyy') : '-'}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        {b.time_slot}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Users className="h-3 w-3" />
+                        {b.guests} {b.guests === 1 ? 'guest' : 'guests'}
+                      </span>
+                      {b.occasion && (
+                        <span className="flex items-center gap-1">
+                          🎉 {b.occasion}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-3 text-xs text-luxury-light/60">
+                      <span>📞 {b.customer_info?.phone || '-'}</span>
+                      {b.customer_info?.email && <span>✉️ {b.customer_info.email}</span>}
+                      {b.table_number && <span>🪑 Table {b.table_number}</span>}
+                    </div>
+                    {b.special_requests && (
+                      <div className="rounded-lg border border-luxury-gold/20 bg-luxury-gold/5 px-3 py-2 text-xs text-luxury-light/70">
+                        💬 {b.special_requests}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Action buttons */}
+                  <div className="flex flex-wrap gap-2 sm:flex-col sm:items-end">
+                    {b.status === 'pending' && (
+                      <>
+                        <button
+                          onClick={() => updateStatus(b.id, 'confirmed')}
+                          disabled={isUpdating}
+                          className="flex items-center gap-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3 py-1.5 text-xs font-medium text-emerald-400 hover:bg-emerald-500/30 transition-all disabled:opacity-50"
+                        >
+                          {isUpdating ? '...' : '✓ Confirm'}
+                        </button>
+                        <button
+                          onClick={() => updateStatus(b.id, 'cancelled')}
+                          disabled={isUpdating}
+                          className="flex items-center gap-1.5 rounded-xl bg-red-500/10 border border-red-500/30 px-3 py-1.5 text-xs font-medium text-red-400 hover:bg-red-500/20 transition-all disabled:opacity-50"
+                        >
+                          ✕ Cancel
+                        </button>
+                      </>
+                    )}
+                    {b.status === 'confirmed' && (
+                      <>
+                        <button
+                          onClick={() => updateStatus(b.id, 'completed')}
+                          disabled={isUpdating}
+                          className="flex items-center gap-1.5 rounded-xl bg-blue-500/20 border border-blue-500/40 px-3 py-1.5 text-xs font-medium text-blue-400 hover:bg-blue-500/30 transition-all disabled:opacity-50"
+                        >
+                          {isUpdating ? '...' : '✓ Complete'}
+                        </button>
+                        <button
+                          onClick={() => updateStatus(b.id, 'cancelled')}
+                          disabled={isUpdating}
+                          className="flex items-center gap-1.5 rounded-xl bg-red-500/10 border border-red-500/30 px-3 py-1.5 text-xs font-medium text-red-400 hover:bg-red-500/20 transition-all disabled:opacity-50"
+                        >
+                          ✕ Cancel
+                        </button>
+                      </>
+                    )}
+                    {(b.status === 'completed' || b.status === 'cancelled') && (
+                      <button
+                        onClick={() => updateStatus(b.id, 'pending')}
+                        disabled={isUpdating}
+                        className="flex items-center gap-1.5 rounded-xl border border-luxury-gray-light px-3 py-1.5 text-xs font-medium text-luxury-light/50 hover:border-luxury-gold hover:text-luxury-gold transition-all disabled:opacity-50"
+                      >
+                        ↺ Reopen
+                      </button>
+                    )}
+                    {/* Payment info */}
+                    {b.payment_info?.status === 'paid' && (
+                      <span className="text-[10px] text-emerald-400/70">💳 ₹{b.payment_info.amount} paid</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function PlaceholderTab({ title, back }: { title: string; back: () => void }) {
   return (
     <div>
@@ -770,7 +1019,7 @@ export function AdminDashboardClient() {
   function renderTab() {
     switch (activeTab) {
       case 'dashboard': return <DashboardTab cafeOpenOverride={cafeOpen} />;
-      case 'bookings': return <PlaceholderTab title="Table Bookings" back={() => setActiveTab('dashboard')} />;
+      case 'bookings': return <TableBookingsTab />;
       case 'events': return <PlaceholderTab title="Event Queries" back={() => setActiveTab('dashboard')} />;
       case 'analytics': return <PlaceholderTab title="Analytics" back={() => setActiveTab('dashboard')} />;
       case 'menu': return (

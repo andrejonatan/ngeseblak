@@ -10,7 +10,7 @@ import { CheckCircle, Download, Home, CalendarDays } from 'lucide-react';
 
 export default function ReservationConfirmationPage() {
   const sp = useSearchParams();
-  const [refNumber] = useState(() => 'BLS-' + String(Date.now()).slice(-6));
+  const [refNumber] = useState(() => 'BLS' + String(Math.floor(100000 + Math.random() * 900000)));
 
   const table = sp.get('table') || '—';
   const slot = sp.get('slot') || '—';
@@ -39,8 +39,19 @@ export default function ReservationConfirmationPage() {
     } catch { return d; }
   }
 
-  function handlePrint() {
-    window.print();
+  function handleWhatsApp() {
+    const msg = encodeURIComponent(
+      `🌸 *Blossom Cafe — Table Booking Confirmed!*\n\n` +
+      `📋 Booking Ref: *${refNumber}*\n` +
+      `👤 Name: ${name}\n` +
+      `📅 Date: ${date}\n` +
+      `⏰ Time: ${slot}\n` +
+      `🪑 Table: ${tableName}\n` +
+      `👥 Guests: ${guests}\n\n` +
+      `Please arrive 10 minutes before your slot and show this message at the entrance.\n\n` +
+      `Thank you for choosing Blossom Cafe! 🌸`
+    );
+    window.open('https://wa.me/?text=' + msg, '_blank');
   }
 
   return (
@@ -164,11 +175,11 @@ export default function ReservationConfirmationPage() {
             className="no-print mt-4 grid gap-3"
           >
             <Button
-              onClick={handlePrint}
+              onClick={handleWhatsApp}
               className="min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light"
             >
-              <Download className="mr-2 h-4 w-4" />
-              Download / Print Receipt
+              
+              📲 Save to WhatsApp
             </Button>
 
             <div className="grid grid-cols-2 gap-3">

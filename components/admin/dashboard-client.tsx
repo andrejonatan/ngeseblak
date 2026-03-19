@@ -37,6 +37,9 @@ type DashboardStats = {
   menuAvailable: number;
   menuUnavailable: number;
   cafeOpen: boolean;
+  monthTotalRevenue: number;
+  monthTotalExpenses: number;
+  monthNetProfit: number;
   weekRevenue: { day: string; amount: number }[];
   orderBreakdown: { name: string; value: number; color: string }[];
   recentOrders: {
@@ -419,6 +422,37 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
         .single();
       const cafeOpen = cafeStatus?.value !== 'false';
 
+      // Monthly revenue + expenses for dashboard
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0,10);
+      const monthEnd = new Date(now.getFullYear(), now.getMonth()+1, 0).toISOString().slice(0,10);
+
+      const { data: monthOrders } = await supabase
+        .from('orders')
+        .select('pricing')
+        .gte('created_at', monthStart)
+        .lte('created_at', monthEnd + 'T23:59:59')
+        .not('status', 'eq', 'cancelled');
+      const monthOrderRevenue = (monthOrders || []).reduce((sum: number, o: any) => sum + (o.pricing?.total || 0), 0);
+
+      const { data: monthExpenses } = await supabase
+        .from('expenses')
+        .select('amount, category')
+        .gte('date', monthStart)
+        .lte('date', monthEnd);
+      const monthManualRevenue = (monthExpenses || []).filter((e: any) => e.category === 'Manual Revenue').reduce((sum: number, e: any) => sum + Number(e.amount), 0);
+      const monthTotalRevenue = monthOrderRevenue + monthManualRevenue;
+      const monthTotalExpenses = (monthExpenses || []).filter((e: any) => e.category !== 'Manual Revenue').reduce((sum: number, e: any) => sum + Number(e.amount), 0);
+      const monthNetProfit = monthTotalRevenue - monthTotalExpenses;
+
+      // Today manual revenue
+      const todayStr = format(now, 'yyyy-MM-dd');
+      const { data: todayManual } = await supabase
+        .from('expenses')
+        .select('amount')
+        .eq('category', 'Manual Revenue')
+        .eq('date', todayStr);
+      const todayManualRevenue = (todayManual || []).reduce((sum: number, e: any) => sum + Number(e.amount), 0);
+
       // Week revenue - last 7 days
       const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
       const { data: weekOrders } = await supabase
@@ -428,23 +462,43 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
         .not('status', 'eq', 'cancelled');
 
       // Calculate stats
-      const todayRevenue = (todayOrders || [])
+      const todayOrderRevenue = (todayOrders || [])
         .filter((o) => o.status !== 'cancelled')
         .reduce((sum: number, o: any) => sum + (o.pricing?.total || 0), 0);
+      const todayRevenue = todayOrderRevenue + todayManualRevenue;
 
       const pendingOrders = (todayOrders || [])
         .filter((o) => ['pending', 'confirmed', 'preparing'].includes(o.status)).length;
 
-      // Week revenue by day
+      // Week revenue by day - include manual revenue
+      const weekManualStart = format(new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd');
+      const weekManualEnd = format(now, 'yyyy-MM-dd');
+      const { data: weekManualData } = await supabase
+        .from('expenses')
+        .select('amount, date')
+        .eq('category', 'Manual Revenue')
+        .gte('date', weekManualStart)
+        .lte('date', weekManualEnd);
+
       const dayMap: Record<string, number> = {};
       DAYS.forEach((d) => (dayMap[d] = 0));
+
+      // Add order revenue
       (weekOrders || []).forEach((o: any) => {
-        const d = new Date(o.created_at);
-        const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+        const dayName = format(new Date(o.created_at), 'EEE');
         if (dayMap[dayName] !== undefined) {
           dayMap[dayName] += o.pricing?.total || 0;
         }
       });
+
+      // Add manual revenue
+      (weekManualData || []).forEach((e: any) => {
+        const dayName = format(new Date(e.date), 'EEE');
+        if (dayMap[dayName] !== undefined) {
+          dayMap[dayName] += Number(e.amount);
+        }
+      });
+
       const weekRevenue = DAYS.map((d) => ({ day: d, amount: dayMap[d] }));
 
       // Order breakdown
@@ -479,6 +533,9 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
         menuAvailable,
         menuUnavailable,
         cafeOpen,
+        monthTotalRevenue,
+        monthTotalExpenses,
+        monthNetProfit,
         weekRevenue,
         orderBreakdown,
         recentOrders,
@@ -518,8 +575,8 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold sm:text-3xl">Dashboard</h1>
-          <p className="mt-0.5 text-sm text-luxury-light/50">
+          <h1 className="text-2xl font-semibold sm:text-3xl drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Dashboard</h1>
+          <p className="mt-0.5 text-sm text-luxury-light/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
             {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · Live data
           </p>
         </div>
@@ -592,24 +649,33 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
       {/* Pie + Map + Quick Stats */}
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-4 shadow-2xl" style={{background: "linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.55) 100%)", backdropFilter: "blur(24px) saturate(180%)", WebkitBackdropFilter: "blur(24px) saturate(180%)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "16px", boxShadow: "0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)"}}>
-          <div className="text-sm font-semibold">Order Status Today</div>
-          {s.orderBreakdown.every((o) => o.value === 0) ? (
-            <div className="flex h-48 items-center justify-center text-sm text-luxury-light/40">No orders yet today</div>
-          ) : (
-            <div className="h-48">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={s.orderBreakdown.filter((o) => o.value > 0)} cx="50%" cy="50%" innerRadius={45} outerRadius={75} paddingAngle={3} dataKey="value">
-                    {s.orderBreakdown.filter((o) => o.value > 0).map((entry, i) => (
-                      <Cell key={i} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip contentStyle={{ background: '#1E1E1E', border: '1px solid #2A2A2A', color: '#F5F5F5', borderRadius: 12 }} />
-                  <Legend iconType="circle" iconSize={8} formatter={(v) => <span style={{ color: '#F5F5F5', fontSize: 11 }}>{v}</span>} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          )}
+          <div className="text-sm font-semibold">This Month — P&L</div>
+          <div className="h-48">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={[
+                    { name: 'Revenue', value: s.monthTotalRevenue, color: '#34D399' },
+                    { name: 'Expenses', value: s.monthTotalExpenses, color: '#F87171' },
+                    { name: 'Profit', value: Math.max(0, s.monthNetProfit), color: '#D4AF37' },
+                  ].filter(d => d.value > 0)}
+                  cx="50%" cy="50%" innerRadius={45} outerRadius={75} paddingAngle={3} dataKey="value"
+                >
+                  {[{ color: '#34D399' }, { color: '#F87171' }, { color: '#D4AF37' }].map((e, i) => (
+                    <Cell key={i} fill={e.color} />
+                  ))}
+                </Pie>
+                <Tooltip contentStyle={{ background: '#1E1E1E', border: '1px solid #2A2A2A', color: '#F5F5F5', borderRadius: 12 }}
+                  formatter={(v: number) => [`₹${v.toLocaleString('en-IN')}`, '']} />
+                <Legend iconType="circle" iconSize={8} formatter={(v) => <span style={{ color: '#F5F5F5', fontSize: 11 }}>{v}</span>} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="mt-2 border-t border-white/10 pt-2 grid grid-cols-3 gap-1 text-center">
+            <div><div className="text-[10px] text-luxury-light/40">Revenue</div><div className="text-xs font-bold text-emerald-400">₹{s.monthTotalRevenue.toLocaleString('en-IN')}</div></div>
+            <div><div className="text-[10px] text-luxury-light/40">Expenses</div><div className="text-xs font-bold text-red-400">₹{s.monthTotalExpenses.toLocaleString('en-IN')}</div></div>
+            <div><div className="text-[10px] text-luxury-light/40">Net</div><div className={`text-xs font-bold ${s.monthNetProfit >= 0 ? 'text-luxury-gold' : 'text-red-400'}`}>₹{s.monthNetProfit.toLocaleString('en-IN')}</div></div>
+          </div>
         </Card>
 
         <Card className="p-4 shadow-2xl" style={{background: "linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.55) 100%)", backdropFilter: "blur(24px) saturate(180%)", WebkitBackdropFilter: "blur(24px) saturate(180%)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "16px", boxShadow: "0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)"}}>
@@ -624,7 +690,7 @@ function DashboardTab({ cafeOpenOverride }: { cafeOpenOverride?: boolean | null 
           <div className="text-sm font-semibold">Quick Stats</div>
           <div className="mt-3 space-y-2">
             {[
-              { label: 'Avg Order Value', value: s.todayOrders > 0 ? `₹${Math.round(s.todayRevenue / s.todayOrders).toLocaleString('en-IN')}` : '₹0', icon: '💰' },
+              { label: 'Avg Order Value', value: s.todayOrders > 0 ? `₹${Math.round(s.todayRevenue / s.todayOrders).toLocaleString('en-IN')}` : s.monthTotalRevenue > 0 ? `₹${Math.round(s.monthTotalRevenue / Math.max(1, s.todayOrders)).toLocaleString('en-IN')}` : '₹0', icon: '💰' },
               { label: 'Pending Right Now', value: String(s.pendingOrders), icon: '⏳' },
               { label: 'Table Bookings', value: String(s.tableBookings), icon: '🪑' },
               { label: 'Event Queries', value: String(s.eventQueries), icon: '🎪' },

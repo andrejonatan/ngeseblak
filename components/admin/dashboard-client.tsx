@@ -1199,6 +1199,421 @@ function EventQueriesTab() {
   );
 }
 
+
+
+// ── Week Revenue Grid ─────────────────────────────────────────────────────────
+function WeekRevenueGrid({ expenses, addingRevenue, setAddingRevenue, loadData, deleteExpense }: {
+  expenses: any[];
+  addingRevenue: boolean;
+  setAddingRevenue: (v: boolean) => void;
+  loadData: () => Promise<void>;
+  deleteExpense: (id: string) => Promise<void>;
+}) {
+  const [unlocked, setUnlocked] = useState<string[]>([]);
+  const todayStr = format(new Date(), 'yyyy-MM-dd');
+
+  // Get this week Mon-Sun
+  const now = new Date();
+  const dayOfWeek = now.getDay(); // 0=Sun, 1=Mon...
+  const monday = addDays(now, -(dayOfWeek === 0 ? 6 : dayOfWeek - 1));
+
+  const days = Array.from({length: 7}, (_, i) => {
+    const d = addDays(monday, i);
+    return {
+      date: d,
+      dateStr: format(d, 'yyyy-MM-dd'),
+      dayName: format(d, 'EEE'),
+      dateLabel: format(d, 'dd MMM'),
+      isToday: format(d, 'yyyy-MM-dd') === todayStr,
+      isPast: d < new Date(new Date().setHours(0,0,0,0)),
+    };
+  });
+
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+      {days.map(({ date, dateStr, dayName, dateLabel, isToday, isPast }) => {
+        const existing = expenses.find(e => e.category === 'Manual Revenue' && e.date === dateStr);
+        const isFuture = date > new Date(new Date().setHours(23,59,59,999));
+        const isLocked = isPast && !isToday && existing && !unlocked.includes(dateStr);
+        const isUnlocked = unlocked.includes(dateStr);
+
+        return (
+          <div
+            key={dateStr}
+            className={`rounded-xl border p-3 transition-all ${
+              isToday
+                ? 'border-luxury-gold bg-luxury-gold/10 ring-1 ring-luxury-gold/30'
+                : existing
+                ? 'border-emerald-500/40 bg-emerald-500/5'
+                : isFuture
+                ? 'border-white/5 bg-black/10 opacity-40'
+                : 'border-white/10 bg-black/20'
+            }`}
+          >
+            {/* Day header */}
+            <div className="flex items-center justify-between mb-1">
+              <div className={`text-xs font-semibold ${isToday ? 'text-luxury-gold' : 'text-luxury-light/70'}`}>
+                {dayName}
+              </div>
+              {isToday && (
+                <span className="text-[9px] bg-luxury-gold text-black px-1.5 py-0.5 rounded-full font-bold">TODAY</span>
+              )}
+            </div>
+            <div className="text-[10px] text-luxury-light/30 mb-2">{dateLabel}</div>
+
+            {/* Future day */}
+            {isFuture ? (
+              <div className="text-[10px] text-luxury-light/20 text-center py-2">—</div>
+            ) : existing && isLocked ? (
+              /* Locked past entry */
+              <div className="space-y-1.5">
+                <div className="text-sm font-bold text-emerald-400">₹{Number(existing.amount).toLocaleString('en-IN')}</div>
+                <button
+                  onClick={() => setUnlocked(p => [...p, dateStr])}
+                  className="flex items-center gap-1 text-[10px] text-luxury-light/30 hover:text-luxury-gold transition-colors"
+                >
+                  🔒 Edit
+                </button>
+              </div>
+            ) : existing && (isToday || isUnlocked) ? (
+              /* Editable entry */
+              <div className="space-y-1.5">
+                <div className="text-sm font-bold text-emerald-400">₹{Number(existing.amount).toLocaleString('en-IN')}</div>
+                <button
+                  onClick={async () => {
+                    await deleteExpense(existing.id);
+                    if (isUnlocked) setUnlocked(p => p.filter(d => d !== dateStr));
+                  }}
+                  className="text-[10px] text-red-400/50 hover:text-red-400 transition-colors"
+                >
+                  ✕ Remove
+                </button>
+              </div>
+            ) : (
+              /* Add entry */
+              <div className="flex flex-col gap-1.5">
+                <input
+                  type="number"
+                  placeholder="₹ 0"
+                  id={`rev-${dateStr}`}
+                  className="w-full rounded-lg border border-luxury-gray-light bg-black/40 px-2 py-1.5 text-xs text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none"
+                />
+                <button
+                  onClick={async () => {
+                    const input = document.getElementById(`rev-${dateStr}`) as HTMLInputElement;
+                    if (!input?.value) return;
+                    setAddingRevenue(true);
+                    await supabase.from('expenses').insert({
+                      category: 'Manual Revenue',
+                      description: `Manual revenue — ${dayName} ${dateLabel}`,
+                      amount: Number(input.value),
+                      date: dateStr,
+                    });
+                    await loadData();
+                    setAddingRevenue(false);
+                    setUnlocked(p => p.filter(d => d !== dateStr));
+                  }}
+                  disabled={addingRevenue}
+                  className="w-full rounded-lg bg-emerald-500/20 border border-emerald-500/30 py-1 text-[10px] font-medium text-emerald-400 hover:bg-emerald-500/30 transition-all disabled:opacity-50"
+                >
+                  + Add
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ── Analytics Tab ─────────────────────────────────────────────────────────────
+function AnalyticsTab() {
+  const [period, setPeriod] = useState<'thisMonth'|'lastMonth'|'thisYear'>('thisMonth');
+  const [expenses, setExpenses] = useState<any[]>([]);
+  const [revenue, setRevenue] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [adding, setAdding] = useState(false);
+  const [newExp, setNewExp] = useState({ category: 'Inventory', description: '', amount: '', date: new Date().toISOString().slice(0,10) });
+  const [deleting, setDeleting] = useState<string|null>(null);
+  const [manualRevenue, setManualRevenue] = useState('');
+  const [addingRevenue, setAddingRevenue] = useState(false);
+  const [todayManual, setTodayManual] = useState(0);
+
+  const EXPENSE_CATEGORIES = ['Inventory', 'Vegetables & Fruits', 'Oil & Spices', 'Bread & Bakery', 'Beverages Stock', 'Electricity Bill', 'Water Bill', 'Rent', 'Staff Salary', 'Packaging', 'Maintenance', 'Other'];
+
+  async function loadData() {
+    setLoading(true);
+    try {
+      const now = new Date();
+      let startDate: string, endDate: string;
+
+      if (period === 'thisMonth') {
+        startDate = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0,10);
+        endDate = new Date(now.getFullYear(), now.getMonth()+1, 0).toISOString().slice(0,10);
+      } else if (period === 'lastMonth') {
+        startDate = new Date(now.getFullYear(), now.getMonth()-1, 1).toISOString().slice(0,10);
+        endDate = new Date(now.getFullYear(), now.getMonth(), 0).toISOString().slice(0,10);
+      } else {
+        startDate = new Date(now.getFullYear(), 0, 1).toISOString().slice(0,10);
+        endDate = new Date(now.getFullYear(), 11, 31).toISOString().slice(0,10);
+      }
+
+      // Load expenses
+      const { data: expData } = await supabase
+        .from('expenses')
+        .select('*')
+        .gte('date', startDate)
+        .lte('date', endDate)
+        .order('date', { ascending: false });
+      setExpenses(expData || []);
+
+      // Load revenue from orders
+      const { data: orders } = await supabase
+        .from('orders')
+        .select('pricing')
+        .gte('created_at', startDate)
+        .lte('created_at', endDate + 'T23:59:59');
+      const orderRevenue = (orders || []).reduce((sum: number, o: any) => sum + (o.pricing?.total || 0), 0);
+
+      // Load manual revenue entries from expenses with category 'Manual Revenue'
+      const { data: manualRev } = await supabase
+        .from('expenses')
+        .select('amount')
+        .eq('category', 'Manual Revenue')
+        .gte('date', startDate)
+        .lte('date', endDate);
+      const manualRevTotal = (manualRev || []).reduce((sum: number, r: any) => sum + Number(r.amount), 0);
+
+      setRevenue(orderRevenue + manualRevTotal);
+      setTodayManual(manualRevTotal);
+    } catch(err) { console.error(err); }
+    setLoading(false);
+  }
+
+  async function addExpense() {
+    if (!newExp.description.trim() || !newExp.amount) return;
+    setAdding(true);
+    await supabase.from('expenses').insert({
+      category: newExp.category,
+      description: newExp.description.trim(),
+      amount: Number(newExp.amount),
+      date: newExp.date,
+    });
+    setNewExp({ category: 'Inventory', description: '', amount: '', date: new Date().toISOString().slice(0,10) });
+    await loadData();
+    setAdding(false);
+  }
+
+  async function addManualRevenue() {
+    if (!manualRevenue) return;
+    setAddingRevenue(true);
+    await supabase.from('expenses').insert({
+      category: 'Manual Revenue',
+      description: 'Manual revenue entry',
+      amount: Number(manualRevenue),
+      date: new Date().toISOString().slice(0,10),
+    });
+    setManualRevenue('');
+    await loadData();
+    setAddingRevenue(false);
+  }
+
+  async function deleteExpense(id: string) {
+    setDeleting(id);
+    await supabase.from('expenses').delete().eq('id', id);
+    await loadData();
+    setDeleting(null);
+  }
+
+  useEffect(() => { loadData(); }, [period]);
+
+  const totalExpenses = expenses.filter(e => e.category !== 'Manual Revenue').reduce((sum, e) => sum + Number(e.amount), 0);
+  const netProfit = revenue - totalExpenses;
+
+  // Group expenses by category for pie chart
+  const expenseByCategory = EXPENSE_CATEGORIES.map(cat => ({
+    name: cat,
+    value: expenses.filter(e => e.category === cat).reduce((sum, e) => sum + Number(e.amount), 0)
+  })).filter(e => e.value > 0);
+
+  const PIE_COLORS = ['#D4AF37', '#60A5FA', '#34D399', '#F87171', '#A78BFA', '#FB923C', '#38BDF8', '#4ADE80', '#F472B6', '#FACC15', '#818CF8', '#94A3B8'];
+
+  const periodLabel = period === 'thisMonth' ? 'This Month' : period === 'lastMonth' ? 'Last Month' : 'This Year';
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 className="text-2xl font-semibold">Analytics</h2>
+          <p className="text-sm text-luxury-light/50 mt-0.5">Revenue, expenses and net profit</p>
+        </div>
+        <div className="flex gap-2">
+          {(['thisMonth', 'lastMonth', 'thisYear'] as const).map(p => (
+            <button key={p}
+              onClick={() => setPeriod(p)}
+              className={`rounded-xl px-3 py-1.5 text-xs font-medium transition-all ${period === p ? 'bg-luxury-gold text-black' : 'border border-luxury-gray-light text-luxury-light/60 hover:border-luxury-gold'}`}>
+              {p === 'thisMonth' ? 'This Month' : p === 'lastMonth' ? 'Last Month' : 'This Year'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {[
+          { label: 'Total Revenue', value: revenue, color: 'text-emerald-400', icon: '💰', border: 'border-emerald-500/20' },
+          { label: 'Total Expenses', value: totalExpenses, color: 'text-red-400', icon: '💸', border: 'border-red-500/20' },
+          { label: 'Net Profit', value: netProfit, color: netProfit >= 0 ? 'text-luxury-gold' : 'text-red-400', icon: netProfit >= 0 ? '📈' : '📉', border: netProfit >= 0 ? 'border-luxury-gold/20' : 'border-red-500/20' },
+        ].map(card => (
+          <div key={card.label} className={`rounded-2xl border ${card.border} p-5`} style={{background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(16px)'}}>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-2xl">{card.icon}</span>
+              <span className="text-xs text-luxury-light/50">{card.label} — {periodLabel}</span>
+            </div>
+            <div className={`text-3xl font-bold ${card.color}`}>
+              ₹{Math.abs(card.value).toLocaleString('en-IN')}
+            </div>
+            {card.label === 'Net Profit' && (
+              <div className={`text-xs mt-1 ${netProfit >= 0 ? 'text-emerald-400/60' : 'text-red-400/60'}`}>
+                {netProfit >= 0 ? 'Profitable period' : 'Loss period'}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Charts Row */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Expense Breakdown Pie */}
+        <div className="rounded-2xl border border-white/10 p-4" style={{background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(16px)'}}>
+          <div className="text-sm font-semibold mb-4">Expense Breakdown</div>
+          {expenseByCategory.length === 0 ? (
+            <div className="flex h-48 items-center justify-center text-sm text-luxury-light/30">No expenses recorded</div>
+          ) : (
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={expenseByCategory} cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={3} dataKey="value">
+                    {expenseByCategory.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+                  </Pie>
+                  <Tooltip contentStyle={{ background: '#1E1E1E', border: '1px solid #2A2A2A', color: '#F5F5F5', borderRadius: 12 }}
+                    formatter={(v: number) => [`₹${v.toLocaleString('en-IN')}`, '']} />
+                  <Legend iconType="circle" iconSize={8} formatter={(v) => <span style={{ color: '#F5F5F5', fontSize: 10 }}>{v}</span>} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+
+        {/* Revenue vs Expenses Bar */}
+        <div className="rounded-2xl border border-white/10 p-4" style={{background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(16px)'}}>
+          <div className="text-sm font-semibold mb-4">Revenue vs Expenses</div>
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={[{ name: periodLabel, Revenue: revenue, Expenses: totalExpenses, Profit: Math.max(0, netProfit) }]} barSize={40}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#2A2A2A" vertical={false} />
+                <XAxis dataKey="name" stroke="rgba(245,245,245,0.4)" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis stroke="rgba(245,245,245,0.4)" tick={{ fontSize: 11 }} tickFormatter={v => `₹${(v/1000).toFixed(0)}k`} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ background: '#1E1E1E', border: '1px solid #2A2A2A', color: '#F5F5F5', borderRadius: 12 }}
+                  formatter={(v: number) => [`₹${v.toLocaleString('en-IN')}`, '']} />
+                <Legend iconType="circle" iconSize={8} formatter={(v) => <span style={{ color: '#F5F5F5', fontSize: 11 }}>{v}</span>} />
+                <Bar dataKey="Revenue" fill="#34D399" radius={[6,6,0,0]} />
+                <Bar dataKey="Expenses" fill="#F87171" radius={[6,6,0,0]} />
+                <Bar dataKey="Profit" fill="#D4AF37" radius={[6,6,0,0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* Add Manual Revenue - 7 days */}
+      <div className="rounded-2xl border border-emerald-500/20 p-4" style={{background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(16px)'}}>
+        <div className="text-sm font-semibold text-emerald-400 mb-1">💰 Add Revenue by Day</div>
+        <p className="text-xs text-luxury-light/40 mb-4">Enter cash/manual revenue for each day. Online orders are counted automatically.</p>
+        <WeekRevenueGrid expenses={expenses} addingRevenue={addingRevenue} setAddingRevenue={setAddingRevenue} loadData={loadData} deleteExpense={deleteExpense} />
+      </div>
+
+      {/* Add Expense */}
+      <div className="rounded-2xl border border-white/10 p-4" style={{background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(16px)'}}>
+        <div className="text-sm font-semibold mb-3">➕ Add Expense</div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <select value={newExp.category} onChange={e => setNewExp(p => ({...p, category: e.target.value}))}
+            className="rounded-xl border border-luxury-gray-light bg-black/40 px-3 py-2.5 text-sm text-luxury-light focus:border-luxury-gold focus:outline-none">
+            {EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <input type="text" placeholder="Description (e.g. 2L oil)"
+            value={newExp.description} onChange={e => setNewExp(p => ({...p, description: e.target.value}))}
+            className="rounded-xl border border-luxury-gray-light bg-black/40 px-3 py-2.5 text-sm text-luxury-light placeholder:text-luxury-light/30 focus:border-luxury-gold focus:outline-none" />
+          <input type="number" placeholder="Amount in ₹"
+            value={newExp.amount} onChange={e => setNewExp(p => ({...p, amount: e.target.value}))}
+            className="rounded-xl border border-luxury-gray-light bg-black/40 px-3 py-2.5 text-sm text-luxury-light placeholder:text-luxury-light/30 focus:border-luxury-gold focus:outline-none" />
+          <input type="date" value={newExp.date} onChange={e => setNewExp(p => ({...p, date: e.target.value}))}
+            className="rounded-xl border border-luxury-gray-light bg-black/40 px-3 py-2.5 text-sm text-luxury-light focus:border-luxury-gold focus:outline-none" />
+        </div>
+        <button onClick={addExpense} disabled={adding || !newExp.description.trim() || !newExp.amount}
+          className="mt-3 rounded-xl bg-luxury-gold px-6 py-2.5 text-sm font-medium text-black hover:bg-luxury-gold-light transition-all disabled:opacity-50">
+          {adding ? 'Adding...' : 'Add Expense'}
+        </button>
+      </div>
+
+      {/* Expenses List */}
+      <div className="rounded-2xl border border-white/10 p-4" style={{background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(16px)'}}>
+        <div className="text-sm font-semibold mb-3">📋 Expense Records — {periodLabel}</div>
+        {loading ? (
+          <div className="flex items-center gap-2 text-xs text-luxury-light/30 py-4">
+            <div className="h-3 w-3 animate-spin rounded-full border border-luxury-gold/40 border-t-transparent" />
+            Loading...
+          </div>
+        ) : expenses.filter(e => e.category !== 'Manual Revenue').length === 0 ? (
+          <div className="py-8 text-center text-sm text-luxury-light/30">No expenses recorded for this period</div>
+        ) : (
+          <div className="space-y-2 max-h-96 overflow-y-auto">
+            {expenses.filter(e => e.category !== 'Manual Revenue').map(e => (
+              <div key={e.id} className="flex items-center justify-between rounded-xl border border-white/5 bg-white/3 px-3 py-2.5">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-medium text-luxury-gold">{e.category}</span>
+                    <span className="text-xs text-luxury-light/60">{e.description}</span>
+                  </div>
+                  <div className="text-[10px] text-luxury-light/30 mt-0.5">{format(new Date(e.date), 'dd MMM yyyy')}</div>
+                </div>
+                <div className="flex items-center gap-3 ml-3">
+                  <span className="text-sm font-semibold text-red-400">₹{Number(e.amount).toLocaleString('en-IN')}</span>
+                  <button onClick={() => deleteExpense(e.id)} disabled={deleting === e.id}
+                    className="text-luxury-light/20 hover:text-red-400 transition-colors text-xs">
+                    {deleting === e.id ? '...' : '✕'}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {/* Total */}
+        {expenses.filter(e => e.category !== 'Manual Revenue').length > 0 && (
+          <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
+            <span className="text-sm text-luxury-light/50">Total Expenses</span>
+            <span className="text-lg font-bold text-red-400">₹{totalExpenses.toLocaleString('en-IN')}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Net Profit Summary */}
+      <div className={`rounded-2xl border p-6 text-center ${netProfit >= 0 ? 'border-luxury-gold/30 bg-luxury-gold/5' : 'border-red-500/30 bg-red-500/5'}`}>
+        <div className="text-4xl mb-2">{netProfit >= 0 ? '🎉' : '⚠️'}</div>
+        <div className="text-sm text-luxury-light/50 mb-1">{periodLabel} Net Profit</div>
+        <div className={`text-4xl font-bold ${netProfit >= 0 ? 'text-luxury-gold' : 'text-red-400'}`}>
+          {netProfit < 0 ? '-' : ''}₹{Math.abs(netProfit).toLocaleString('en-IN')}
+        </div>
+        <div className="text-xs text-luxury-light/30 mt-2">
+          Revenue ₹{revenue.toLocaleString('en-IN')} − Expenses ₹{totalExpenses.toLocaleString('en-IN')}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function PlaceholderTab({ title, back }: { title: string; back: () => void }) {
   return (
     <div>
@@ -1287,7 +1702,7 @@ export function AdminDashboardClient() {
       case 'dashboard': return <DashboardTab cafeOpenOverride={cafeOpen} />;
       case 'bookings': return <TableBookingsTab />;
       case 'events': return <EventQueriesTab />;
-      case 'analytics': return <PlaceholderTab title="Analytics" back={() => setActiveTab('dashboard')} />;
+      case 'analytics': return <AnalyticsTab />;
       case 'menu': return (
         <div>
           <div className="mb-6 flex items-center gap-3">

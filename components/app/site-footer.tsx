@@ -1,4 +1,5 @@
  'use client';
+import { useState } from 'react';
 
 import Link from 'next/link';
 import {
@@ -25,6 +26,7 @@ function isCafeOpen() {
 
 export function SiteFooter() {
   const openNow = isCafeOpen();
+  const [showPhone, setShowPhone] = useState(false);
 
   return (
     <footer className="border-t border-luxury-gray-light bg-luxury-dark px-4 pt-10">
@@ -195,28 +197,32 @@ export function SiteFooter() {
                 Privacy Policy
               </Link>
             </div>
-            <div className="flex items-center gap-2">
-              <span>Designed &amp; Developed by Manik Rana</span>
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                onClick={() => setShowPhone(p => !p)}
+                className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${showPhone ? 'border-luxury-gold bg-luxury-gold text-black' : 'border-luxury-gold/60 text-luxury-gold hover:bg-luxury-gold/10'}`}
+              >
+                <Phone className="h-3 w-3" />
+              </button>
+              <div style={{maxWidth: showPhone ? '180px' : '0px', opacity: showPhone ? 1 : 0, overflow: 'hidden', transition: 'all 0.3s ease'}}>
+                <a href="tel:+917807820755" className="text-luxury-gold font-mono text-xs tracking-wider whitespace-nowrap">
+                  +91 7807820755
+                </a>
+              </div>
+              <span className="text-luxury-light/60 text-xs whitespace-nowrap">
+                Designed &amp; Developed by Manik Rana
+              </span>
               <div className="flex gap-2">
-                <Link
-                  href="https://instagram.com/manikrana31"
-                  target="_blank"
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-luxury-gold/60 text-luxury-gold hover:bg-luxury-gold/10"
-                >
+                <Link href="https://instagram.com/manikrana31" target="_blank"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-luxury-gold/60 text-luxury-gold hover:bg-luxury-gold/10">
                   <Instagram className="h-3 w-3" />
                 </Link>
-                <Link
-                  href="https://github.com/Himkush1414"
-                  target="_blank"
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-luxury-gold/60 text-luxury-gold hover:bg-luxury-gold/10"
-                >
+                <Link href="https://github.com/Himkush1414" target="_blank"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-luxury-gold/60 text-luxury-gold hover:bg-luxury-gold/10">
                   <Github className="h-3 w-3" />
                 </Link>
-                <Link
-                  href="https://linkedin.com/in/manik-rana-752154277"
-                  target="_blank"
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-luxury-gold/60 text-luxury-gold hover:bg-luxury-gold/10"
-                >
+                <Link href="https://linkedin.com/in/manik-rana-752154277" target="_blank"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-luxury-gold/60 text-luxury-gold hover:bg-luxury-gold/10">
                   <Linkedin className="h-3 w-3" />
                 </Link>
               </div>

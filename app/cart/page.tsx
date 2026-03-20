@@ -158,8 +158,8 @@ export default function CartPage() {
                 />
                 <Button
                   className="min-h-touch bg-luxury-gold text-black hover:bg-luxury-gold-light"
-                  onClick={() => {
-                    const res = validateCoupon(code, subtotal);
+                  onClick={async () => {
+                    const res = await validateCoupon(code, subtotal);
                     setMsg(res.message);
                     if (res.ok) setCoupon(res.code, res.discountInr);
                     else setCoupon(null, 0);

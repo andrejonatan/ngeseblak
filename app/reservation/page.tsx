@@ -211,15 +211,13 @@ export default function ReservationPage() {
       data.forEach((r: any) => {
         const timeSlot = r.time_slot?.trim();
         const idx = ALL_SLOTS.indexOf(timeSlot);
-        console.log('Checking slot:', timeSlot, 'idx:', idx);
-        if (idx >= 0) {
+          if (idx >= 0) {
           for (let i = 0; i < 6; i++) {
             if (ALL_SLOTS[idx + i]) blocked.push(ALL_SLOTS[idx + i]);
           }
         }
       });
       const unique = blocked.filter((v, i, a) => a.indexOf(v) === i);
-      console.log('Blocked slots:', unique);
       setBookedSlots(unique);
       if (unique.includes(slot)) setSlot('');
     });

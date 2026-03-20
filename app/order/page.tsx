@@ -402,7 +402,11 @@ export default function OrderPage() {
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
     return menuItemsSeed
-      .filter((m) => (category === 'All' ? true : m.category === category))
+      .filter((m) => {
+      if (category === 'All') return true;
+      if (category === 'Beverages') return ['Shake', 'Drinks', 'Lassi', 'Coffee', 'Kullar Chai'].includes(m.category);
+      return m.category === category;
+    })
       .filter((m) => (q ? `${m.name} ${m.description}`.toLowerCase().includes(q) : true));
   }, [category, query, menuItemsSeed]);
 

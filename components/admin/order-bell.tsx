@@ -8,26 +8,51 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
+// Global bell stop function
+let globalStopBell: (() => void) | null = null;
+export function stopOrderBell() { globalStopBell?.(); }
+
 export function OrderBell({ onNewOrder }: { onNewOrder?: () => void }) {
   const [newOrders, setNewOrders] = useState<any[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const seenIds = useRef<Set<string>>(new Set());
 
-  function playBell() {
+  const bellInterval = useRef<any>(null);
+
+  function stopBell() {
+    if (bellInterval.current) {
+      clearInterval(bellInterval.current);
+      bellInterval.current = null;
+    }
+  }
+
+  useEffect(() => {
+    globalStopBell = stopBell;
+    return () => { globalStopBell = null; };
+  }, []);
+
+  function ringOnce() {
     try {
       const ctx = new AudioContext();
-      [0, 0.15, 0.3].forEach(delay => {
+      [0, 0.2, 0.4].forEach(delay => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.frequency.value = 880;
         gain.gain.setValueAtTime(0.4, ctx.currentTime + delay);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + delay + 0.4);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + delay + 0.5);
         osc.start(ctx.currentTime + delay);
-        osc.stop(ctx.currentTime + delay + 0.4);
+        osc.stop(ctx.currentTime + delay + 0.5);
       });
     } catch(e) {}
+  }
+
+  function playBell() {
+    stopBell();
+    ringOnce();
+    // Ring every 8 seconds until dismissed
+    bellInterval.current = setInterval(ringOnce, 8000);
   }
 
   async function checkNewOrders() {
@@ -54,7 +79,7 @@ export function OrderBell({ onNewOrder }: { onNewOrder?: () => void }) {
   useEffect(() => {
     checkNewOrders();
     const interval = setInterval(checkNewOrders, 10000);
-    return () => clearInterval(interval);
+    return () => { clearInterval(interval); stopBell(); };
   }, []);
 
   return (
@@ -82,7 +107,7 @@ export function OrderBell({ onNewOrder }: { onNewOrder?: () => void }) {
           style={{
             position: 'fixed',
             top: '68px',
-            right: '16px',
+            right: '60px',
             zIndex: 2147483647,
             width: '300px',
             background: '#0d0d0d',
@@ -98,7 +123,7 @@ export function OrderBell({ onNewOrder }: { onNewOrder?: () => void }) {
             </span>
             <div style={{display: 'flex', gap: '8px'}}>
               {newOrders.length > 0 && (
-                <button onClick={() => setNewOrders([])}
+                <button onClick={() => { stopBell(); setNewOrders([]); }}
                   style={{fontSize: '11px', color: 'rgba(245,245,245,0.4)', cursor: 'pointer', background: 'none', border: 'none'}}>
                   Clear
                 </button>

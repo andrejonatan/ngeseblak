@@ -1,6 +1,6 @@
 'use client';
 import { addDays, format } from 'date-fns';
-import { OrderBell } from '@/components/admin/order-bell';
+import { OrderBell, stopOrderBell } from '@/components/admin/order-bell';
 import { SplineBackground } from '@/components/admin/spline-background';
 import { WorldGlobe } from '@/components/admin/world-globe';
 
@@ -1602,22 +1602,21 @@ function OrdersTab() {
                     {o.status === 'pending' && (
                       <OrderCountdown
                         createdAt={o.created_at}
-                        onExpire={async () => {
-                          await updateStatus(o.id, 'cancelled');
-                        }}
+                        onExpire={async () => { stopOrderBell(); await updateStatus(o.id, 'cancelled'); }}
                       />
                     )}
                     {/* Action buttons */}
                     <div className="flex flex-wrap gap-1.5 justify-end">
                       {o.status === 'pending' && (
                         <>
-                          <button onClick={() => updateStatus(o.id, 'confirmed')} disabled={isUpdating}
+                          <button onClick={() => { stopOrderBell(); updateStatus(o.id, 'confirmed'); }} disabled={isUpdating}
                             className="rounded-xl bg-blue-500/20 border border-blue-500/40 px-3 py-1.5 text-xs font-medium text-blue-400 hover:bg-blue-500/30 transition-all disabled:opacity-50">
                             {isUpdating ? '...' : '✓ Confirm'}
                           </button>
                           <button
                             onClick={() => {
                               if (window.confirm('Are you sure you want to cancel this order? Money will be refunded within 24-48 hours.')) {
+                                stopOrderBell();
                                 updateStatus(o.id, 'cancelled');
                               }
                             }}

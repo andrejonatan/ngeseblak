@@ -55,27 +55,36 @@ export function SiteFooter() {
               ₹500 · ₹100 below ₹500
             </div>
             <div className="mt-3 flex items-center gap-3">
-              <Link
-                href="#"
-                aria-label="Instagram"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-luxury-gray-light/70 text-luxury-light/80 transition hover:border-luxury-gold hover:text-luxury-gold"
-              >
-                <Instagram className="h-4 w-4" />
-              </Link>
-              <Link
-                href="#"
-                aria-label="Facebook"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-luxury-gray-light/70 text-luxury-light/80 transition hover:border-luxury-gold hover:text-luxury-gold"
-              >
-                <Facebook className="h-4 w-4" />
-              </Link>
-              <Link
-                href="#"
-                aria-label="YouTube"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-luxury-gray-light/70 text-luxury-light/80 transition hover:border-luxury-gold hover:text-luxury-gold"
-              >
-                <Youtube className="h-4 w-4" />
-              </Link>
+              {settings.instagram && (
+                <Link
+                  href={"https://instagram.com/" + settings.instagram}
+                  target="_blank"
+                  aria-label="Instagram"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-luxury-gray-light/70 text-luxury-light/80 transition hover:border-luxury-gold hover:text-luxury-gold"
+                >
+                  <Instagram className="h-4 w-4" />
+                </Link>
+              )}
+              {settings.facebook && (
+                <Link
+                  href={"https://facebook.com/" + settings.facebook}
+                  target="_blank"
+                  aria-label="Facebook"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-luxury-gray-light/70 text-luxury-light/80 transition hover:border-luxury-gold hover:text-luxury-gold"
+                >
+                  <Facebook className="h-4 w-4" />
+                </Link>
+              )}
+              {settings.youtube && (
+                <Link
+                  href={"https://youtube.com/@" + settings.youtube}
+                  target="_blank"
+                  aria-label="YouTube"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-luxury-gray-light/70 text-luxury-light/80 transition hover:border-luxury-gold hover:text-luxury-gold"
+                >
+                  <Youtube className="h-4 w-4" />
+                </Link>
+              )}
             </div>
           </div>
 

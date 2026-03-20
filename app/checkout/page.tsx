@@ -1,4 +1,6 @@
 'use client';
+import { createClient } from '@supabase/supabase-js';
+const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
 
 import Link from 'next/link';
 import Script from 'next/script';
@@ -79,6 +81,26 @@ export default function CheckoutPage() {
   }, [orderType, subtotal]);
   const total = Math.max(0, subtotal - discountInr + deliveryFee);
 
+  async function saveOrder(orderNumber: string) {
+    try {
+      const { error } = await supabase.from('orders').insert({
+        order_number: orderNumber,
+        status: 'pending',
+        items: lines.map(l => ({ id: l.itemId, name: l.name, qty: l.qty, price: l.unitPrice })),
+        pricing: { subtotal, deliveryFee, discount: discountInr, total },
+        delivery_info: {
+          type: orderType,
+          name: form.name,
+          phone: form.phone,
+          address: orderType === 'delivery' ? [form.line1, form.line2, form.city, form.pincode].filter(Boolean).join(', ') : '',
+        },
+        payment_info: { method: 'razorpay', status: 'paid', amount: total },
+        special_instructions: '',
+      });
+      if (error) console.error('Save order error:', error);
+    } catch(err) { console.error('Save order error:', err); }
+  }
+
   async function pay() {
     setError(null);
     if (lines.length === 0) {
@@ -114,6 +136,7 @@ export default function CheckoutPage() {
 
       // If Razorpay script or keys aren't configured, complete in mock mode.
       if (!window.Razorpay || !key || order.mode === 'mock') {
+        await saveOrder(orderNumber);
         await fetch('/api/notifications/whatsapp/order-placed', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
@@ -134,6 +157,7 @@ export default function CheckoutPage() {
         prefill: { name: form.name, contact: form.phone },
         theme: { color: '#D4AF37' },
         handler: async () => {
+          await saveOrder(orderNumber);
           await fetch('/api/notifications/whatsapp/order-placed', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },

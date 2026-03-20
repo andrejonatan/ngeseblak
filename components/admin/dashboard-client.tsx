@@ -1,5 +1,6 @@
 'use client';
 import { addDays, format } from 'date-fns';
+import { OrderBell } from '@/components/admin/order-bell';
 import { SplineBackground } from '@/components/admin/spline-background';
 import { WorldGlobe } from '@/components/admin/world-globe';
 
@@ -278,6 +279,7 @@ function AdminNavbar({ activeTab, setActiveTab, onToggleCafe, cafeStatus }: {
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'bookings', label: 'Table Bookings', icon: CalendarDays },
     { id: 'events', label: 'Event Queries', icon: CalendarRange },
+    { id: 'orders', label: 'Orders', icon: ShoppingBag },
     { id: 'analytics', label: 'Analytics', icon: BarChart2 },
     { id: 'menu', label: 'Edit Menu', icon: UtensilsCrossed },
     { id: 'settings', label: 'Settings', icon: Settings },
@@ -310,6 +312,8 @@ function AdminNavbar({ activeTab, setActiveTab, onToggleCafe, cafeStatus }: {
             ))}
           </div>
 
+          {/* Order Bell */}
+          <OrderBell onNewOrder={() => {}} />
           {/* Cafe Open/Closed Toggle */}
           <button
             onClick={onToggleCafe}
@@ -1393,6 +1397,319 @@ function WeekRevenueGrid({ expenses, addingRevenue, setAddingRevenue, loadData, 
   );
 }
 
+
+// ── Orders Tab ────────────────────────────────────────────────────────────────
+function OrdersTab() {
+  const [orders, setOrders] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<'today'|'week'|'all'>('today');
+  const [statusFilter, setStatusFilter] = useState<'all'|'pending'|'confirmed'|'preparing'|'completed'|'cancelled'>('all');
+  const [search, setSearch] = useState('');
+  const [updating, setUpdating] = useState<string|null>(null);
+
+  async function loadOrders() {
+    setLoading(true);
+    try {
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+      const weekStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
+
+      let query = supabase
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (filter === 'today') query = query.gte('created_at', todayStart);
+      else if (filter === 'week') query = query.gte('created_at', weekStart);
+
+      const { data } = await query;
+      setOrders(data || []);
+    } catch(err) { console.error(err); }
+    setLoading(false);
+  }
+
+  async function updateStatus(id: string, status: string) {
+    setUpdating(id);
+    await supabase.from('orders').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
+    await loadOrders();
+    setUpdating(null);
+  }
+
+  useEffect(() => {
+    loadOrders();
+    const interval = setInterval(loadOrders, 30000);
+    return () => clearInterval(interval);
+  }, [filter]);
+
+  const STATUS_COLORS: Record<string, string> = {
+    pending: 'text-yellow-400',
+    confirmed: 'text-blue-400',
+    preparing: 'text-orange-400',
+    completed: 'text-emerald-400',
+    cancelled: 'text-red-400',
+  };
+
+  const STATUS_BG: Record<string, string> = {
+    pending: 'bg-yellow-500/10 border-yellow-500/30',
+    confirmed: 'bg-blue-500/10 border-blue-500/30',
+    preparing: 'bg-orange-500/10 border-orange-500/30',
+    completed: 'bg-emerald-500/10 border-emerald-500/30',
+    cancelled: 'bg-red-500/10 border-red-500/30',
+  };
+
+  const filtered = orders.filter(o => {
+    const matchStatus = statusFilter === 'all' || o.status === statusFilter;
+    const name = o.delivery_info?.name?.toLowerCase() || '';
+    const phone = o.delivery_info?.phone || '';
+    const num = o.order_number || '';
+    const matchSearch = !search || name.includes(search.toLowerCase()) || phone.includes(search) || num.includes(search);
+    return matchStatus && matchSearch;
+  });
+
+  const totalRevenue = filtered
+    .filter(o => o.status !== 'cancelled')
+    .reduce((sum, o) => sum + (o.pricing?.total || 0), 0);
+
+  const counts = {
+    total: orders.length,
+    pending: orders.filter(o => o.status === 'pending').length,
+    confirmed: orders.filter(o => o.status === 'confirmed').length,
+    preparing: orders.filter(o => o.status === 'preparing').length,
+    completed: orders.filter(o => o.status === 'completed').length,
+    cancelled: orders.filter(o => o.status === 'cancelled').length,
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 className="text-2xl font-semibold">Orders</h2>
+          <p className="text-sm text-luxury-light/50 mt-0.5">All customer orders — real time</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="text-sm font-bold text-luxury-gold">₹{totalRevenue.toLocaleString('en-IN')}</div>
+          <span className="text-xs text-luxury-light/40">revenue</span>
+          <button onClick={loadOrders}
+            className="flex items-center gap-1.5 rounded-xl border border-luxury-gray-light px-3 py-2 text-xs text-luxury-light/60 hover:border-luxury-gold transition-all">
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+          </button>
+        </div>
+      </div>
+
+      {/* Period filter */}
+      <div className="flex gap-2 flex-wrap">
+        {(['today', 'week', 'all'] as const).map(f => (
+          <button key={f} onClick={() => setFilter(f)}
+            className={`rounded-xl px-3 py-1.5 text-xs font-medium capitalize transition-all ${filter === f ? 'bg-luxury-gold text-black' : 'border border-luxury-gray-light text-luxury-light/60 hover:border-luxury-gold'}`}>
+            {f === 'today' ? 'Today' : f === 'week' ? 'This Week' : 'All Orders'}
+          </button>
+        ))}
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+        {[
+          { key: 'all', label: 'Total', count: counts.total, color: 'text-luxury-gold' },
+          { key: 'pending', label: 'Pending', count: counts.pending, color: 'text-yellow-400' },
+          { key: 'confirmed', label: 'Confirmed', count: counts.confirmed, color: 'text-blue-400' },
+          { key: 'preparing', label: 'Preparing', count: counts.preparing, color: 'text-orange-400' },
+          { key: 'completed', label: 'Completed', count: counts.completed, color: 'text-emerald-400' },
+          { key: 'cancelled', label: 'Cancelled', count: counts.cancelled, color: 'text-red-400' },
+        ].map(s => (
+          <button key={s.key}
+            onClick={() => setStatusFilter(s.key as any)}
+            className={`rounded-xl border p-3 text-left transition-all ${statusFilter === s.key ? 'border-luxury-gold bg-luxury-gold/10' : 'border-white/10 hover:border-luxury-gold/40'}`}
+            style={{background: statusFilter === s.key ? undefined : 'rgba(0,0,0,0.4)', backdropFilter: 'blur(12px)'}}>
+            <div className={`text-2xl font-bold ${s.color}`}>{s.count}</div>
+            <div className="text-[10px] text-luxury-light/50 mt-0.5">{s.label}</div>
+          </button>
+        ))}
+      </div>
+
+      {/* Search */}
+      <input type="text" placeholder="Search by name, phone or order number..."
+        value={search} onChange={e => setSearch(e.target.value)}
+        className="w-full rounded-xl border border-luxury-gray-light bg-luxury-dark/40 px-4 py-2.5 text-sm text-luxury-light placeholder:text-luxury-light/30 focus:border-luxury-gold focus:outline-none" />
+
+      {/* Orders list */}
+      {loading && orders.length === 0 ? (
+        <div className="flex items-center justify-center py-16">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-luxury-gold border-t-transparent" />
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-16 text-center">
+          <ShoppingBag className="h-12 w-12 text-luxury-light/20 mb-3" />
+          <div className="text-luxury-light/40 text-sm">No orders found</div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map(o => {
+            const isUpdating = updating === o.id;
+            const items = o.items || [];
+            const deliveryInfo = o.delivery_info || {};
+            const pricing = o.pricing || {};
+            return (
+              <div key={o.id} className="rounded-2xl border border-white/10 p-4 transition-all hover:border-luxury-gold/40"
+                style={{background: 'linear-gradient(135deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.4) 100%)', backdropFilter: 'blur(16px)'}}>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  {/* Left */}
+                  <div className="flex-1 space-y-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-semibold text-luxury-gold font-mono text-sm">{o.order_number}</span>
+                      <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${STATUS_BG[o.status] || ''} ${STATUS_COLORS[o.status] || ''}`}>
+                        {o.status}
+                      </span>
+                      <span className="text-xs text-luxury-light/40">
+                        {new Date(o.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </div>
+
+                    {/* Customer info */}
+                    <div className="flex flex-wrap gap-3 text-xs text-luxury-light/60">
+                      <span>👤 {deliveryInfo.name || 'Guest'}</span>
+                      {deliveryInfo.phone && <span>📞 {deliveryInfo.phone}</span>}
+                      <span className="capitalize">🛵 {deliveryInfo.type || 'delivery'}</span>
+                      {deliveryInfo.type === 'delivery' && deliveryInfo.address && (
+                        <span>📍 {deliveryInfo.address}</span>
+                      )}
+                    </div>
+
+                    {/* Items */}
+                    {items.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {items.map((item: any, i: number) => (
+                          <span key={i} className="rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[10px] text-luxury-light/70">
+                            {item.name} x{item.qty}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Pricing */}
+                    <div className="flex gap-3 text-xs">
+                      <span className="text-luxury-light/40">Subtotal: ₹{(pricing.subtotal || 0).toLocaleString('en-IN')}</span>
+                      {pricing.deliveryFee > 0 && <span className="text-luxury-light/40">+ Delivery: ₹{pricing.deliveryFee}</span>}
+                      {pricing.discount > 0 && <span className="text-emerald-400">- Discount: ₹{pricing.discount}</span>}
+                    </div>
+                  </div>
+
+                  {/* Right - total + actions */}
+                  <div className="flex flex-col items-end gap-2">
+                    <div className="text-xl font-bold text-luxury-gold">₹{(pricing.total || 0).toLocaleString('en-IN')}</div>
+
+                    {/* Countdown for pending orders */}
+                    {o.status === 'pending' && (
+                      <OrderCountdown
+                        createdAt={o.created_at}
+                        onExpire={async () => {
+                          await updateStatus(o.id, 'cancelled');
+                        }}
+                      />
+                    )}
+                    {/* Action buttons */}
+                    <div className="flex flex-wrap gap-1.5 justify-end">
+                      {o.status === 'pending' && (
+                        <>
+                          <button onClick={() => updateStatus(o.id, 'confirmed')} disabled={isUpdating}
+                            className="rounded-xl bg-blue-500/20 border border-blue-500/40 px-3 py-1.5 text-xs font-medium text-blue-400 hover:bg-blue-500/30 transition-all disabled:opacity-50">
+                            {isUpdating ? '...' : '✓ Confirm'}
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (window.confirm('Are you sure you want to cancel this order? Money will be refunded within 24-48 hours.')) {
+                                updateStatus(o.id, 'cancelled');
+                              }
+                            }}
+                            disabled={isUpdating}
+                            className="rounded-xl bg-red-500/10 border border-red-500/30 px-3 py-1.5 text-xs font-medium text-red-400 hover:bg-red-500/20 transition-all disabled:opacity-50">
+                            ✕ Cancel
+                          </button>
+                        </>
+                      )}
+                      {o.status === 'confirmed' && (
+                        <button onClick={() => updateStatus(o.id, 'preparing')} disabled={isUpdating}
+                          className="rounded-xl bg-orange-500/20 border border-orange-500/40 px-3 py-1.5 text-xs font-medium text-orange-400 hover:bg-orange-500/30 transition-all disabled:opacity-50">
+                          {isUpdating ? '...' : '🍳 Preparing'}
+                        </button>
+                      )}
+                      {o.status === 'preparing' && (
+                        <button onClick={() => updateStatus(o.id, 'completed')} disabled={isUpdating}
+                          className="rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3 py-1.5 text-xs font-medium text-emerald-400 hover:bg-emerald-500/30 transition-all disabled:opacity-50">
+                          {isUpdating ? '...' : '✓ Completed'}
+                        </button>
+                      )}
+                      {o.status === 'completed' && (
+                        <span className="text-xs text-emerald-400/60">✓ Done</span>
+                      )}
+                      {(o.status === 'cancelled') && (
+                        <button
+                          onClick={() => {
+                            if (window.confirm('Reopen this order? It will be set to Confirmed.')) {
+                              updateStatus(o.id, 'confirmed');
+                            }
+                          }}
+                          disabled={isUpdating}
+                          className="rounded-xl border border-luxury-gray-light px-3 py-1.5 text-xs text-luxury-light/50 hover:border-luxury-gold hover:text-luxury-gold transition-all">
+                          ↺ Reopen
+                        </button>
+                      )}
+                      {/* Call customer */}
+                      {deliveryInfo.phone && (
+                        <a href={'tel:' + deliveryInfo.phone}
+                          className="rounded-xl border border-luxury-gray-light px-3 py-1.5 text-xs text-luxury-light/50 hover:border-luxury-gold hover:text-luxury-gold transition-all">
+                          📞 Call
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+// ── Order Countdown ───────────────────────────────────────────────────────────
+function OrderCountdown({ createdAt, onExpire }: { createdAt: string; onExpire: () => void }) {
+  const created = new Date(createdAt).getTime();
+  const deadline = created + 5 * 60 * 1000;
+  const initialRemaining = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+  const [secondsLeft, setSecondsLeft] = useState(initialRemaining);
+  const hasExpiredRef = useRef(false);
+
+  useEffect(() => {
+    // If already expired on mount, show expired but don't auto-cancel
+    if (initialRemaining === 0) return;
+
+    const interval = setInterval(() => {
+      const remaining = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+      setSecondsLeft(remaining);
+      if (remaining === 0 && !hasExpiredRef.current) {
+        hasExpiredRef.current = true;
+        onExpire();
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [createdAt]);
+
+  if (secondsLeft === 0) return <span className="text-xs text-red-400">⏰ Time expired — auto cancelled</span>;
+
+  const mins = Math.floor(secondsLeft / 60);
+  const secs = secondsLeft % 60;
+  const isUrgent = secondsLeft < 60;
+
+  return (
+    <span className={`text-xs font-mono font-bold ${isUrgent ? 'text-red-400 animate-pulse' : 'text-yellow-400'}`}>
+      ⏱ {mins}:{secs.toString().padStart(2, '0')}
+    </span>
+  );
+}
+
 // ── Analytics Tab ─────────────────────────────────────────────────────────────
 function AnalyticsTab() {
   const [period, setPeriod] = useState<'thisMonth'|'lastMonth'|'thisYear'>('thisMonth');
@@ -1768,6 +2085,7 @@ export function AdminDashboardClient() {
       case 'dashboard': return <DashboardTab cafeOpenOverride={cafeOpen} />;
       case 'bookings': return <TableBookingsTab />;
       case 'events': return <EventQueriesTab />;
+      case 'orders': return <OrdersTab />
       case 'analytics': return <AnalyticsTab />;
       case 'menu': return (
         <div>

@@ -64,9 +64,9 @@ export default function AboutPage() {
             </p>
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
               {[
-                { name: 'Chef Anaya', role: 'Head Chef' },
-                { name: 'Rohan', role: 'Restaurant Manager' },
-                { name: 'Isha', role: 'Pastry Lead' },
+                { name: 'Rekha Gupta', role: 'Head Chef' },
+                { name: 'Vishal Gupta', role: 'Restaurant Manager' },
+                { name: 'Mohit Gupta', role: 'Pastry Lead' },
               ].map((t) => (
                 <Card key={t.name} className="border border-luxury-gray-light bg-luxury-dark/20 p-4 transition-colors hover:border-luxury-gold">
                   <div className="text-base font-semibold">{t.name}</div>

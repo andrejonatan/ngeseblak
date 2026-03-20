@@ -114,7 +114,7 @@ export default function ContactPage() {
                 type="button"
                 onClick={() =>
                   window.open(
-                    'https://www.google.com/maps/search/?api=1&query=Blossom+Cafe+Valmiky+Chowk+Paonta+Sahib',
+                    'https://www.google.com/maps/place/Blossom+Cafe/@30.4378987,77.6199092,20z',
                     '_blank'
                   )
                 }
@@ -125,7 +125,7 @@ export default function ContactPage() {
                   className="h-72 w-full"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d3434.088429150454!2d77.6244!3d30.4356!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390f1a9e8f3b0b7f%3A0x0!2sPaonta%20Sahib!5e0!3m2!1sen!2sin!4v1700000000000"
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d424.8!2d77.6199092!3d30.4378987!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390f23b7bd26662d%3A0x8272fee6c2d6c485!2sBlossom%20Cafe!5e0!3m2!1sen!2sin!4v1700000000000"
                 />
               </button>
             </Card>

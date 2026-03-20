@@ -5,7 +5,7 @@ import { MessageCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export function WhatsAppFloat() {
-  const phone = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919000000000';
+  const phone = '918894644818';
   const text = encodeURIComponent('Hi Blossom Cafe! I have a question.');
   const href = `https://wa.me/${phone}?text=${text}`;
 

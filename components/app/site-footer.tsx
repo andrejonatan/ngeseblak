@@ -173,20 +173,20 @@ export function SiteFooter() {
             </div>
             <div className="space-y-2 pt-1">
               <Link
-                href="https://www.google.com/maps/place/Valmiky+Chowk,+Paonta+Sahib"
+                href="https://www.google.com/maps/place/Blossom+Cafe/@30.4378987,77.6199092,20z"
                 target="_blank"
                 className="block rounded-full bg-luxury-gold px-4 py-2 text-center text-xs font-semibold text-black transition hover:bg-luxury-gold-light"
               >
                 Get Directions
               </Link>
               <Link
-                href={"tel:" + settings.phone1.replace(/\s/g, "")}
+                href="tel:+918894644818"
                 className="block rounded-full border border-luxury-gold px-4 py-2 text-center text-xs font-semibold text-luxury-gold transition hover:bg-luxury-gold/10"
               >
                 Call Now
               </Link>
               <Link
-                href={"https://wa.me/" + settings.whatsapp.replace(/[^0-9]/g, "")}
+                href="https://wa.me/918894644818"
                 target="_blank"
                 className="block rounded-full border border-emerald-400 px-4 py-2 text-center text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/10"
               >

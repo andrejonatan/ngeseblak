@@ -1996,6 +1996,234 @@ function AnalyticsTab() {
   );
 }
 
+
+// ── Settings Tab ──────────────────────────────────────────────────────────────
+function SettingsTab() {
+  const [saving, setSaving] = useState<string | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
+  const [coupons, setCoupons] = useState<any[]>([]);
+  const [loadingCoupons, setLoadingCoupons] = useState(true);
+  const [newCoupon, setNewCoupon] = useState({ code: '', type: 'percentage', value: '', minOrder: '', limit: '' });
+  const [addingCoupon, setAddingCoupon] = useState(false);
+
+  // Settings state
+  const [phone1, setPhone1] = useState('+91 8894254818');
+  const [phone2, setPhone2] = useState('+91 8894644818');
+  const [whatsapp, setWhatsapp] = useState('+91 8894254818');
+  const [instagram, setInstagram] = useState('blossomcafe');
+  const [facebook, setFacebook] = useState('');
+  const [youtube, setYoutube] = useState('');
+
+  async function loadSettings() {
+    const { data } = await supabase.from('settings').select('*');
+    if (!data) return;
+    data.forEach((s: any) => {
+      if (s.key === 'phone1') setPhone1(s.value);
+      if (s.key === 'phone2') setPhone2(s.value);
+      if (s.key === 'whatsapp') setWhatsapp(s.value);
+      if (s.key === 'instagram') setInstagram(s.value);
+      if (s.key === 'facebook') setFacebook(s.value);
+      if (s.key === 'youtube') setYoutube(s.value);
+    });
+  }
+
+  async function loadCoupons() {
+    setLoadingCoupons(true);
+    const { data } = await supabase.from('coupons').select('*').order('created_at', { ascending: false });
+    setCoupons(data || []);
+    setLoadingCoupons(false);
+  }
+
+  useEffect(() => {
+    loadSettings();
+    loadCoupons();
+  }, []);
+
+  async function saveSetting(key: string, value: string, label: string) {
+    setSaving(key);
+    await supabase.from('settings').upsert({ key, value, updated_at: new Date().toISOString() });
+    setSaving(null);
+    setSaved(key);
+    setTimeout(() => setSaved(null), 2000);
+  }
+
+  async function addCoupon() {
+    if (!newCoupon.code || !newCoupon.value) return;
+    setAddingCoupon(true);
+    await supabase.from('coupons').insert({
+      code: newCoupon.code.toUpperCase().trim(),
+      discount_type: newCoupon.type,
+      discount_value: Number(newCoupon.value),
+      minimum_order: Number(newCoupon.minOrder) || 0,
+      usage_limit: newCoupon.limit ? Number(newCoupon.limit) : null,
+      used_count: 0,
+      is_active: true,
+    });
+    setNewCoupon({ code: '', type: 'percentage', value: '', minOrder: '', limit: '' });
+    await loadCoupons();
+    setAddingCoupon(false);
+  }
+
+  async function toggleCoupon(id: string, isActive: boolean) {
+    await supabase.from('coupons').update({ is_active: !isActive }).eq('id', id);
+    await loadCoupons();
+  }
+
+  async function deleteCoupon(id: string) {
+    if (!window.confirm('Delete this coupon?')) return;
+    await supabase.from('coupons').delete().eq('id', id);
+    await loadCoupons();
+  }
+
+  async function generateFirstOrderCoupon() {
+    const code = 'WELCOME' + Math.floor(100 + Math.random() * 900);
+    await supabase.from('coupons').insert({
+      code,
+      discount_type: 'percentage',
+      discount_value: 10,
+      minimum_order: 200,
+      usage_limit: 1,
+      used_count: 0,
+      is_active: true,
+    });
+    await loadCoupons();
+  }
+
+  function SettingRow({ label, value, onChange, onSave, settingKey, placeholder }: any) {
+    return (
+      <div className="flex items-center gap-3">
+        <div className="w-32 text-xs text-luxury-light/50 shrink-0">{label}</div>
+        <input
+          type="text"
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          placeholder={placeholder}
+          className="flex-1 rounded-xl border border-luxury-gray-light bg-black/40 px-3 py-2 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none"
+        />
+        <button
+          onClick={() => onSave(settingKey, value, label)}
+          disabled={saving === settingKey}
+          className="rounded-xl bg-luxury-gold px-4 py-2 text-xs font-medium text-black hover:bg-luxury-gold-light transition-all disabled:opacity-50 shrink-0"
+        >
+          {saved === settingKey ? '✓ Saved' : saving === settingKey ? '...' : 'Save'}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-semibold">Settings</h2>
+        <p className="text-sm text-luxury-light/50 mt-0.5">Manage your cafe settings, contact info and coupons</p>
+      </div>
+
+      {/* Contact Settings */}
+      <div className="rounded-2xl border border-white/10 p-5 space-y-4" style={{background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(16px)'}}>
+        <div className="text-sm font-semibold text-luxury-gold">📞 Contact Information</div>
+        <p className="text-xs text-luxury-light/40">These will update the contact numbers shown on the website.</p>
+        <div className="space-y-3">
+          <SettingRow label="Phone 1" value={phone1} onChange={setPhone1} onSave={saveSetting} settingKey="phone1" placeholder="+91 XXXXXXXXXX" />
+          <SettingRow label="Phone 2" value={phone2} onChange={setPhone2} onSave={saveSetting} settingKey="phone2" placeholder="+91 XXXXXXXXXX" />
+          <SettingRow label="WhatsApp" value={whatsapp} onChange={setWhatsapp} onSave={saveSetting} settingKey="whatsapp" placeholder="+91 XXXXXXXXXX" />
+        </div>
+      </div>
+
+      {/* Social Media Settings */}
+      <div className="rounded-2xl border border-white/10 p-5 space-y-4" style={{background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(16px)'}}>
+        <div className="text-sm font-semibold text-luxury-gold">📱 Social Media</div>
+        <p className="text-xs text-luxury-light/40">Enter just the username, not the full URL.</p>
+        <div className="space-y-3">
+          <SettingRow label="Instagram" value={instagram} onChange={setInstagram} onSave={saveSetting} settingKey="instagram" placeholder="username" />
+          <SettingRow label="Facebook" value={facebook} onChange={setFacebook} onSave={saveSetting} settingKey="facebook" placeholder="username or page name" />
+          <SettingRow label="YouTube" value={youtube} onChange={setYoutube} onSave={saveSetting} settingKey="youtube" placeholder="channel name" />
+        </div>
+      </div>
+
+      {/* Coupons */}
+      <div className="rounded-2xl border border-white/10 p-5 space-y-4" style={{background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(16px)'}}>
+        <div className="flex items-center justify-between">
+          <div className="text-sm font-semibold text-luxury-gold">🎟️ Discount Coupons</div>
+          <button
+            onClick={generateFirstOrderCoupon}
+            className="rounded-xl border border-luxury-gold/40 px-3 py-1.5 text-xs text-luxury-gold hover:bg-luxury-gold/10 transition-all"
+          >
+            + Generate Welcome Coupon
+          </button>
+        </div>
+
+        {/* Add new coupon */}
+        <div className="rounded-xl border border-white/5 bg-black/20 p-4 space-y-3">
+          <div className="text-xs text-luxury-light/50 font-medium">Create New Coupon</div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <input type="text" placeholder="Code (e.g. SAVE20)"
+              value={newCoupon.code} onChange={e => setNewCoupon(p => ({...p, code: e.target.value.toUpperCase()}))}
+              className="rounded-xl border border-luxury-gray-light bg-black/40 px-3 py-2 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none" />
+            <select value={newCoupon.type} onChange={e => setNewCoupon(p => ({...p, type: e.target.value}))}
+              className="rounded-xl border border-luxury-gray-light bg-black/40 px-3 py-2 text-sm text-luxury-light focus:border-luxury-gold focus:outline-none">
+              <option value="percentage">% Percentage</option>
+              <option value="fixed">₹ Fixed Amount</option>
+            </select>
+            <input type="number" placeholder={newCoupon.type === 'percentage' ? 'Discount %' : 'Discount ₹'}
+              value={newCoupon.value} onChange={e => setNewCoupon(p => ({...p, value: e.target.value}))}
+              className="rounded-xl border border-luxury-gray-light bg-black/40 px-3 py-2 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none" />
+            <input type="number" placeholder="Min order ₹"
+              value={newCoupon.minOrder} onChange={e => setNewCoupon(p => ({...p, minOrder: e.target.value}))}
+              className="rounded-xl border border-luxury-gray-light bg-black/40 px-3 py-2 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none" />
+            <input type="number" placeholder="Usage limit (blank=∞)"
+              value={newCoupon.limit} onChange={e => setNewCoupon(p => ({...p, limit: e.target.value}))}
+              className="rounded-xl border border-luxury-gray-light bg-black/40 px-3 py-2 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none" />
+          </div>
+          <button onClick={addCoupon} disabled={addingCoupon || !newCoupon.code || !newCoupon.value}
+            className="rounded-xl bg-luxury-gold px-6 py-2 text-sm font-medium text-black hover:bg-luxury-gold-light transition-all disabled:opacity-50">
+            {addingCoupon ? 'Adding...' : '+ Add Coupon'}
+          </button>
+        </div>
+
+        {/* Coupons list */}
+        {loadingCoupons ? (
+          <div className="flex items-center gap-2 text-xs text-luxury-light/30 py-2">
+            <div className="h-3 w-3 animate-spin rounded-full border border-luxury-gold/40 border-t-transparent" />
+            Loading...
+          </div>
+        ) : coupons.length === 0 ? (
+          <div className="py-6 text-center text-sm text-luxury-light/30">No coupons yet</div>
+        ) : (
+          <div className="space-y-2">
+            {coupons.map(c => (
+              <div key={c.id} className={`flex items-center justify-between rounded-xl border px-4 py-3 transition-all ${c.is_active ? 'border-emerald-500/20 bg-emerald-500/5' : 'border-white/5 bg-black/20 opacity-50'}`}>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-mono text-sm font-bold text-luxury-gold">{c.code}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full border ${c.is_active ? 'border-emerald-500/30 text-emerald-400' : 'border-red-500/30 text-red-400'}`}>
+                      {c.is_active ? 'Active' : 'Inactive'}
+                    </span>
+                    <span className="text-xs text-luxury-light/50">
+                      {c.discount_type === 'percentage' ? `${c.discount_value}% off` : `₹${c.discount_value} off`}
+                    </span>
+                    {c.minimum_order > 0 && <span className="text-xs text-luxury-light/30">Min ₹{c.minimum_order}</span>}
+                    {c.usage_limit && <span className="text-xs text-luxury-light/30">Used {c.used_count}/{c.usage_limit}</span>}
+                  </div>
+                </div>
+                <div className="flex gap-2 ml-3">
+                  <button onClick={() => toggleCoupon(c.id, c.is_active)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition-all ${c.is_active ? 'border-red-500/30 text-red-400 hover:bg-red-500/10' : 'border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10'}`}>
+                    {c.is_active ? 'Disable' : 'Enable'}
+                  </button>
+                  <button onClick={() => deleteCoupon(c.id)}
+                    className="rounded-lg border border-luxury-gray-light px-3 py-1.5 text-xs text-luxury-light/30 hover:border-red-500/30 hover:text-red-400 transition-all">
+                    ✕
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function PlaceholderTab({ title, back }: { title: string; back: () => void }) {
   return (
     <div>
@@ -2101,21 +2329,7 @@ export function AdminDashboardClient() {
           </Link>
         </div>
       );
-      case 'settings': return (
-        <div>
-          <div className="mb-6 flex items-center gap-3">
-            <Button variant="outline" onClick={() => setActiveTab('dashboard')} className="min-h-touch border-luxury-gray-light bg-luxury-dark/30 hover:border-luxury-gold">
-              <ArrowLeft className="mr-2 h-4 w-4" /> Back
-            </Button>
-            <h1 className="text-2xl font-semibold">Settings</h1>
-          </div>
-          <Link href="/admin/settings">
-            <Button className="min-h-touch bg-luxury-gold text-black hover:bg-luxury-gold-light">
-              Open Settings →
-            </Button>
-          </Link>
-        </div>
-      );
+      case 'settings': return <SettingsTab />;
       case 'print': return <PrintTab back={() => setActiveTab('dashboard')} />;
       default: return <DashboardTab />;
     }

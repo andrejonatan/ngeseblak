@@ -312,8 +312,8 @@ function AdminNavbar({ activeTab, setActiveTab, onToggleCafe, cafeStatus }: {
             ))}
           </div>
 
-          {/* Order Bell */}
-          <OrderBell onNewOrder={() => {}} />
+          {/* Order Bell - hide when profile expanded */}
+          {!profileOpen && <OrderBell onNewOrder={() => {}} />}
           {/* Cafe Open/Closed Toggle */}
           <button
             onClick={onToggleCafe}

@@ -404,7 +404,7 @@ export default function OrderPage() {
     return menuItemsSeed
       .filter((m) => {
       if (category === 'All') return true;
-      if (category === 'Beverages') return ['Shake', 'Drinks', 'Lassi', 'Coffee', 'Kullar Chai'].includes(m.category);
+      if (category === 'Beverages') return ['Beverages', 'Coffee'].includes(m.category);
       return m.category === category;
     })
       .filter((m) => (q ? `${m.name} ${m.description}`.toLowerCase().includes(q) : true));

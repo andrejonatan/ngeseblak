@@ -38,7 +38,7 @@ export default function MenuPage() {
 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const beveragesCategories: FoodCategory[] = ['Shake', 'Drinks', 'Lassi', 'Coffee', 'Kullar Chai'];
+    const beveragesCategories: FoodCategory[] = ['Beverages', 'Coffee'];
 
     return menuItemsSeed
       .filter((m) => m.available)

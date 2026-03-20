@@ -283,6 +283,7 @@ export const MENU_CATEGORY_ORDER: FoodCategory[] = [
   'Tacos',
   'Stubs',
   'Maggie',
+  'Coffee',
   'Beverages',
 ];
 

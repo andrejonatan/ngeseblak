@@ -129,12 +129,12 @@ export function FloatingNavbar() {
                       {item.label}
                     </Link>
                   ))}
-                  <Link
-                    href="/login"
-                    className="mt-2 rounded-xl border border-luxury-gray-light bg-luxury-gray/40 px-4 py-3 text-sm hover:border-luxury-gold"
+                  <button
+                    onClick={clearInfo}
+                    className="mt-2 w-full rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400 hover:border-red-500/60 text-left"
                   >
-                    Customer login
-                  </Link>
+                    👤 {userInfo.name || userInfo.phone || 'Guest'} · Sign Out
+                  </button>
                 </div>
               </SheetContent>
             </Sheet>

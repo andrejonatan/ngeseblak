@@ -10,7 +10,10 @@ import { CheckCircle, Download, Home, CalendarDays } from 'lucide-react';
 
 export default function ReservationConfirmationPage() {
   const sp = useSearchParams();
-  const [refNumber] = useState(() => 'BLS' + String(Math.floor(100000 + Math.random() * 900000)));
+  const [refNumber, setRefNumber] = useState('BLS000000');
+  useEffect(() => {
+    setRefNumber('BLS' + String(Math.floor(100000 + Math.random() * 900000)));
+  }, []);
 
   const table = sp.get('table') || '—';
   const slot = sp.get('slot') || '—';

@@ -167,6 +167,7 @@ export default function ReservationPage() {
 
   const [date, setDate] = useState<Date|undefined>(addDays(today, 1));
   const [slot, setSlot] = useState(ALL_SLOTS[6]);
+  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
   const [guests, setGuests] = useState(2);
   const [selTable, setSelTable] = useState<number|null>(null);
   const { userInfo } = useUserInfo();
@@ -187,6 +188,43 @@ export default function ReservationPage() {
   const phoneValid = /^[6-9]\d{9}$/.test(phone.replace(/\D/g,'').slice(-10));
   const tableChairs = selTable ? TABLES[selTable-1].chairs : 0;
   const guestsFit = !selTable || guests <= tableChairs;
+  // Load booked slots whenever date or table changes
+  useEffect(() => {
+    if (!date) { setBookedSlots([]); return; }
+    const dateStr = format(date, 'yyyy-MM-dd');
+    let query = supabase
+      .from('reservations')
+      .select('time_slot, table_number')
+      .eq('date', dateStr)
+      .not('status', 'eq', 'cancelled');
+
+    // If table selected, filter by table
+    if (selTable) {
+      query = query.like('table_number', 'T' + selTable + ' -%');
+    }
+
+    query.then(({ data, error }) => {
+      if (error) { console.error('Booked slots error:', error); return; }
+      if (!data || data.length === 0) { setBookedSlots([]); return; }
+
+      const blocked: string[] = [];
+      data.forEach((r: any) => {
+        const timeSlot = r.time_slot?.trim();
+        const idx = ALL_SLOTS.indexOf(timeSlot);
+        console.log('Checking slot:', timeSlot, 'idx:', idx);
+        if (idx >= 0) {
+          for (let i = 0; i < 6; i++) {
+            if (ALL_SLOTS[idx + i]) blocked.push(ALL_SLOTS[idx + i]);
+          }
+        }
+      });
+      const unique = blocked.filter((v, i, a) => a.indexOf(v) === i);
+      console.log('Blocked slots:', unique);
+      setBookedSlots(unique);
+      if (unique.includes(slot)) setSlot('');
+    });
+  }, [date, selTable]);
+
   const canSubmit = !busy && !!date && !!slot && guests>=1 && nameValid && phoneValid && !!selTable && guestsFit;
 
   async function saveBooking(paymentId: string) {
@@ -301,16 +339,23 @@ export default function ReservationPage() {
               <div className="text-sm font-semibold">Time Slot</div>
               <p className="mt-1 text-xs text-luxury-light/50">9:00 AM – 7:00 PM · 30-min slots</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {ALL_SLOTS.map((s) => (
-                  <button key={s} onClick={()=>setSlot(s)}
-                    className={`rounded-xl border px-3 py-2 text-xs font-medium transition-all ${
-                      slot===s
-                        ? 'border-luxury-gold bg-luxury-gold text-black'
-                        : 'border-luxury-gray-light bg-luxury-dark/30 text-luxury-light hover:border-luxury-gold/50'
-                    }`}>
-                    {s}
-                  </button>
-                ))}
+                {ALL_SLOTS.map((s) => {
+                  const isBooked = bookedSlots.includes(s);
+                  return (
+                    <button key={s}
+                      onClick={() => !isBooked && setSlot(s)}
+                      disabled={isBooked}
+                      className={`rounded-xl border px-3 py-2 text-xs font-medium transition-all ${
+                        isBooked
+                          ? 'border-red-500/30 bg-red-500/10 text-red-400/50 cursor-not-allowed line-through'
+                          : slot===s
+                          ? 'border-luxury-gold bg-luxury-gold text-black'
+                          : 'border-luxury-gray-light bg-luxury-dark/30 text-luxury-light hover:border-luxury-gold/50'
+                      }`}>
+                      {isBooked ? '🚫 ' + s : s}
+                    </button>
+                  );
+                })}
               </div>
             </Card>
 

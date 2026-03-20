@@ -14,6 +14,7 @@ import { MENU_CATEGORIES, menuItemsSeed } from '@/lib/menu/data';
 import { PIZZA_ITEMS, COFFEE_ITEMS, CHINESE_ITEMS } from '@/lib/menu-data';
 import { Printer, Pause, Play, Trash2, Search, UtensilsCrossed, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { OrderBell } from '@/components/admin/order-bell';
 import { cn } from '@/lib/utils';
 import type { FoodCategory } from '@/lib/types';
 
@@ -339,10 +340,13 @@ export function KitchenMode({ pollMs }: { pollMs: number }) {
             </Link>
             <UtensilsCrossed className="h-5 w-5 text-luxury-gold"/>
             <span className="font-semibold text-luxury-gold">Kitchen Mode</span>
-            <span className="text-xs text-luxury-light/40">· Blossom Cafe</span>
+            <span className="text-xs text-luxury-light/40 hidden sm:inline">· Blossom Cafe</span>
           </div>
-          <div className="text-xs text-luxury-light/50">
-            {new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}
+          <div className="flex items-center gap-3">
+            <OrderBell onNewOrder={() => {}} />
+            <span className="text-xs text-luxury-light/50">
+              {new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}
+            </span>
           </div>
         </div>
 

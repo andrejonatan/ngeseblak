@@ -1,4 +1,5 @@
  'use client';
+import { useSiteSettings } from '@/lib/hooks/use-site-settings';
 import { useState } from 'react';
 
 import Link from 'next/link';
@@ -26,6 +27,7 @@ function isCafeOpen() {
 
 export function SiteFooter() {
   const openNow = isCafeOpen();
+  const settings = useSiteSettings();
   const [showPhone, setShowPhone] = useState(false);
 
   return (
@@ -124,15 +126,15 @@ export function SiteFooter() {
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="h-4 w-4 text-luxury-gold" />
-                <span>+91 8894254818</span>
+                <span>{settings.phone1}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="h-4 w-4 text-luxury-gold" />
-                <span>+91 8894644818</span>
+                <span>{settings.phone2}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="h-4 w-4 text-luxury-gold" />
-                <span>WhatsApp: +91 8894254818</span>
+                <span>WhatsApp: {settings.whatsapp}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-luxury-gold" />
@@ -169,13 +171,13 @@ export function SiteFooter() {
                 Get Directions
               </Link>
               <Link
-                href="tel:+918894254818"
+                href={"tel:" + settings.phone1.replace(/\s/g, "")}
                 className="block rounded-full border border-luxury-gold px-4 py-2 text-center text-xs font-semibold text-luxury-gold transition hover:bg-luxury-gold/10"
               >
                 Call Now
               </Link>
               <Link
-                href="https://wa.me/918894254818"
+                href={"https://wa.me/" + settings.whatsapp.replace(/[^0-9]/g, "")}
                 target="_blank"
                 className="block rounded-full border border-emerald-400 px-4 py-2 text-center text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/10"
               >

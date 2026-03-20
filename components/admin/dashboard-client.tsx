@@ -2042,6 +2042,13 @@ function SettingsTab() {
   async function saveSetting(key: string, value: string, label: string) {
     setSaving(key);
     await supabase.from('settings').upsert({ key, value, updated_at: new Date().toISOString() });
+    // Update local state so SettingRow gets new value
+    if (key === 'phone1') setPhone1(value);
+    if (key === 'phone2') setPhone2(value);
+    if (key === 'whatsapp') setWhatsapp(value);
+    if (key === 'instagram') setInstagram(value);
+    if (key === 'facebook') setFacebook(value);
+    if (key === 'youtube') setYoutube(value);
     setSaving(null);
     setSaved(key);
     setTimeout(() => setSaved(null), 2000);
@@ -2089,24 +2096,52 @@ function SettingsTab() {
     await loadCoupons();
   }
 
-  function SettingRow({ label, value, onChange, onSave, settingKey, placeholder }: any) {
+  function SettingRow({ label, value, onSave, settingKey, placeholder }: any) {
+    const [editing, setEditing] = useState(false);
+    const [localVal, setLocalVal] = useState(value);
+
+    useEffect(() => {
+      if (!editing) setLocalVal(value);
+    }, [value]);
+
     return (
       <div className="flex items-center gap-3">
         <div className="w-32 text-xs text-luxury-light/50 shrink-0">{label}</div>
         <input
           type="text"
-          value={value}
-          onChange={e => onChange(e.target.value)}
+          value={localVal}
+          onChange={e => setLocalVal(e.target.value)}
           placeholder={placeholder}
-          className="flex-1 rounded-xl border border-luxury-gray-light bg-black/40 px-3 py-2 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none"
+          disabled={!editing}
+          className={`flex-1 rounded-xl border px-3 py-2 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:outline-none transition-all ${editing ? 'border-luxury-gold bg-black/60' : 'border-luxury-gray-light/30 bg-black/20 text-luxury-light/60'}`}
         />
-        <button
-          onClick={() => onSave(settingKey, value, label)}
-          disabled={saving === settingKey}
-          className="rounded-xl bg-luxury-gold px-4 py-2 text-xs font-medium text-black hover:bg-luxury-gold-light transition-all disabled:opacity-50 shrink-0"
-        >
-          {saved === settingKey ? '✓ Saved' : saving === settingKey ? '...' : 'Save'}
-        </button>
+        {editing ? (
+          <div className="flex gap-2 shrink-0">
+            <button
+              onClick={async () => {
+                await onSave(settingKey, localVal, label);
+                setEditing(false);
+              }}
+              disabled={saving === settingKey}
+              className="rounded-xl bg-luxury-gold px-4 py-2 text-xs font-medium text-black hover:bg-luxury-gold-light transition-all disabled:opacity-50"
+            >
+              {saved === settingKey ? '✓ Saved' : saving === settingKey ? '...' : 'Save'}
+            </button>
+            <button
+              onClick={() => { setEditing(false); setLocalVal(value); }}
+              className="rounded-xl border border-luxury-gray-light px-3 py-2 text-xs text-luxury-light/50 hover:border-red-400 hover:text-red-400 transition-all"
+            >
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <button
+            onClick={() => setEditing(true)}
+            className="rounded-xl border border-luxury-gray-light px-4 py-2 text-xs text-luxury-light/60 hover:border-luxury-gold hover:text-luxury-gold transition-all shrink-0"
+          >
+            ✏️ Edit
+          </button>
+        )}
       </div>
     );
   }
@@ -2123,9 +2158,9 @@ function SettingsTab() {
         <div className="text-sm font-semibold text-luxury-gold">📞 Contact Information</div>
         <p className="text-xs text-luxury-light/40">These will update the contact numbers shown on the website.</p>
         <div className="space-y-3">
-          <SettingRow label="Phone 1" value={phone1} onChange={setPhone1} onSave={saveSetting} settingKey="phone1" placeholder="+91 XXXXXXXXXX" />
-          <SettingRow label="Phone 2" value={phone2} onChange={setPhone2} onSave={saveSetting} settingKey="phone2" placeholder="+91 XXXXXXXXXX" />
-          <SettingRow label="WhatsApp" value={whatsapp} onChange={setWhatsapp} onSave={saveSetting} settingKey="whatsapp" placeholder="+91 XXXXXXXXXX" />
+          <SettingRow label="Phone 1" value={phone1} onSave={saveSetting} settingKey="phone1" placeholder="+91 XXXXXXXXXX" />
+          <SettingRow label="Phone 2" value={phone2} onSave={saveSetting} settingKey="phone2" placeholder="+91 XXXXXXXXXX" />
+          <SettingRow label="WhatsApp" value={whatsapp} onSave={saveSetting} settingKey="whatsapp" placeholder="+91 XXXXXXXXXX" />
         </div>
       </div>
 
@@ -2134,9 +2169,9 @@ function SettingsTab() {
         <div className="text-sm font-semibold text-luxury-gold">📱 Social Media</div>
         <p className="text-xs text-luxury-light/40">Enter just the username, not the full URL.</p>
         <div className="space-y-3">
-          <SettingRow label="Instagram" value={instagram} onChange={setInstagram} onSave={saveSetting} settingKey="instagram" placeholder="username" />
-          <SettingRow label="Facebook" value={facebook} onChange={setFacebook} onSave={saveSetting} settingKey="facebook" placeholder="username or page name" />
-          <SettingRow label="YouTube" value={youtube} onChange={setYoutube} onSave={saveSetting} settingKey="youtube" placeholder="channel name" />
+          <SettingRow label="Instagram" value={instagram} onSave={saveSetting} settingKey="instagram" placeholder="username" />
+          <SettingRow label="Facebook" value={facebook} onSave={saveSetting} settingKey="facebook" placeholder="username or page name" />
+          <SettingRow label="YouTube" value={youtube} onSave={saveSetting} settingKey="youtube" placeholder="channel name" />
         </div>
       </div>
 

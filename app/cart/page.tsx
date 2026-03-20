@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -28,7 +28,22 @@ export default function CartPage() {
   const discountInr = useCartStore((s) => s.discountInr);
   const setCoupon = useCartStore((s) => s.setCoupon);
 
-  const [code, setCode] = useState(couponCode ?? '');
+  const [code, setCode] = useState('');
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    if (couponCode) setCode(couponCode);
+  }, []);
+
+  // Auto-validate coupon when mounted
+  useEffect(() => {
+    if (mounted && couponCode && subtotal > 0) {
+      validateCoupon(couponCode, subtotal).then(res => {
+        if (res.ok) setCoupon(res.code, res.discountInr);
+      });
+    }
+  }, [mounted, couponCode, subtotal]);
   const [msg, setMsg] = useState<string | null>(null);
 
   const [orderType, setOrderType] = useState<'delivery' | 'takeaway' | 'dine-in'>('delivery');

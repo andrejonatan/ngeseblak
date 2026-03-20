@@ -1,4 +1,5 @@
 'use client';
+import { useSiteSettings } from '@/lib/hooks/use-site-settings';
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -9,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
 export default function ContactPage() {
+  const settings = useSiteSettings();
   return (
     <div className="px-4 pb-16">
       <div className="mx-auto w-full max-w-6xl pt-6">
@@ -56,20 +58,20 @@ export default function ContactPage() {
               <div>Hours: 9:00 AM – 11:00 PM, Monday to Sunday</div>
               <div className="pt-2">
                 Phone 1:{' '}
-                <Link href="tel:+918894254818" className="font-medium text-luxury-gold hover:underline">
-                  +91 8894254818
+                <Link href={"tel:" + settings.phone1.replace(/\s/g, "")} className="font-medium text-luxury-gold hover:underline">
+                  {settings.phone1}
                 </Link>
               </div>
               <div>
                 Phone 2:{' '}
-                <Link href="tel:+918894644818" className="font-medium text-luxury-gold hover:underline">
-                  +91 8894644818
+                <Link href={"tel:" + settings.phone2.replace(/\s/g, "")} className="font-medium text-luxury-gold hover:underline">
+                  {settings.phone2}
                 </Link>
               </div>
               <div>
                 WhatsApp:{' '}
                 <Link
-                  href="https://wa.me/918894254818"
+                  href={"https://wa.me/" + settings.whatsapp.replace(/[^0-9]/g, "")}
                   target="_blank"
                   rel="noreferrer"
                   className="font-medium text-luxury-gold hover:underline"
@@ -88,7 +90,7 @@ export default function ContactPage() {
               </div>
             </div>
             <div className="mt-4 flex gap-2">
-              <Link href="tel:+918894254818" className="w-full">
+              <Link href={"tel:" + settings.phone1.replace(/\s/g, "")} className="w-full">
                 <Button
                   variant="outline"
                   className="min-h-touch w-full border-luxury-gray-light bg-luxury-dark/30 hover:border-luxury-gold"
@@ -97,7 +99,7 @@ export default function ContactPage() {
                 </Button>
               </Link>
               <Link
-                href="https://wa.me/918894254818"
+                href={"https://wa.me/" + settings.whatsapp.replace(/[^0-9]/g, "")}
                 target="_blank"
                 rel="noreferrer"
                 className="w-full"

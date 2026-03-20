@@ -1,10 +1,14 @@
 'use client';
-import { useState } from 'react';
+import { createClient } from '@supabase/supabase-js';
+import { useCartStore } from '@/lib/cart/store';
+const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useUserInfo } from '@/lib/hooks/use-user-info';
 
 export function UserInfoPopup() {
   const { hasInfo, setUserInfo, loaded } = useUserInfo();
+  const setCoupon = useCartStore(s => s.setCoupon);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [address1, setAddress1] = useState('');
@@ -13,8 +17,24 @@ export function UserInfoPopup() {
   const [pincode, setPincode] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [welcomeCoupon, setWelcomeCoupon] = useState('');
 
-  function handleSubmit() {
+  // Reset all fields when popup appears (e.g. after logout)
+  useEffect(() => {
+    if (loaded && !hasInfo) {
+      setName('');
+      setPhone('');
+      setAddress1('');
+      setAddress2('');
+      setCity('');
+      setPincode('');
+      setError('');
+      setSubmitting(false);
+      setWelcomeCoupon('');
+    }
+  }, [loaded, hasInfo]);
+
+  async function handleSubmit() {
     if (!phone.trim() || phone.replace(/\D/g, '').length < 10) {
       setError('Please enter a valid 10-digit phone number');
       return;
@@ -36,7 +56,8 @@ export function UserInfoPopup() {
   }
 
   if (!loaded) return null;
-  if (hasInfo) return null;
+  // Keep popup open to show welcome coupon
+  if (hasInfo && !welcomeCoupon) return null;
 
   return (
     <AnimatePresence>
@@ -159,13 +180,22 @@ export function UserInfoPopup() {
               </motion.p>
             )}
 
-            <button
-              onClick={handleSubmit}
-              disabled={submitting}
-              className="w-full rounded-xl bg-luxury-gold py-4 text-sm font-semibold text-black transition-all hover:bg-luxury-gold-light active:scale-95 disabled:opacity-70 mt-2"
-            >
-              {submitting ? '✓ Welcome!' : 'Enter Blossom Cafe →'}
-            </button>
+            {welcomeCoupon ? (
+              <button
+                onClick={() => setWelcomeCoupon('')}
+                className="w-full rounded-xl bg-luxury-gold py-4 text-sm font-semibold text-black transition-all hover:bg-luxury-gold-light active:scale-95 mt-2"
+              >
+                Start Ordering → Use {welcomeCoupon} for 10% off!
+              </button>
+            ) : (
+              <button
+                onClick={handleSubmit}
+                disabled={submitting}
+                className="w-full rounded-xl bg-luxury-gold py-4 text-sm font-semibold text-black transition-all hover:bg-luxury-gold-light active:scale-95 disabled:opacity-70 mt-2"
+              >
+                {submitting ? 'Setting up...' : 'Enter Blossom Cafe →'}
+              </button>
+            )}
 
             <p className="text-center text-[11px] text-luxury-light/25 leading-relaxed">
               Your details are stored only on your device. Fields marked * are required.

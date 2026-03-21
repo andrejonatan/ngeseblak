@@ -121,7 +121,7 @@ export const SIMPLE_MENU_ITEMS: SimpleMenuItem[] = [
   { id: 'shake-mango', name: 'Mango Shake', price: 90, category: 'Beverages' },
   { id: 'shake-strawberry', name: 'Strawberry Shake', price: 90, category: 'Beverages' },
   { id: 'shake-oreo', name: 'Oreo Shake', price: 90, category: 'Beverages' },
-  { id: 'shake-kitkat', name: 'KitKat Shake', price: 100, category: 'Beverages' },
+  { id: 'shake-kitkat', name: 'KitKat Shake', price: 90, category: 'Beverages' },
   { id: 'shake-pan', name: 'Pan Shake', price: 90, category: 'Beverages' },
   { id: 'shake-choco', name: 'Choco Shake', price: 90, category: 'Beverages' },
   // Beverages - Drinks

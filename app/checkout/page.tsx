@@ -143,7 +143,7 @@ export default function CheckoutPage() {
           body: JSON.stringify({ orderNumber, totalInr: total }),
         }).catch(() => {});
         clear();
-        router.push(`/confirmation?orderNumber=${encodeURIComponent(orderNumber)}`);
+        router.push(`/confirmation?orderNumber=${encodeURIComponent(orderNumber)}&orderType=${orderType}`);
         return;
       }
 
@@ -164,7 +164,7 @@ export default function CheckoutPage() {
             body: JSON.stringify({ orderNumber, totalInr: total }),
           }).catch(() => {});
           clear();
-          router.push(`/confirmation?orderNumber=${encodeURIComponent(orderNumber)}`);
+          router.push(`/confirmation?orderNumber=${encodeURIComponent(orderNumber)}&orderType=${orderType}`);
         },
       });
       rzp.open();

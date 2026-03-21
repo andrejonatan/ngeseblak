@@ -34,8 +34,6 @@ type CartState = {
 
 export const useCartStore = create<CartState>()(
   persist(
-    // @ts-ignore
-    
     (set, get) => ({
       lines: [],
       couponCode: null,

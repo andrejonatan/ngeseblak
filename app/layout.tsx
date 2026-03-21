@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     description: 'Experience fine dining with our diverse menu featuring Pizza, Burgers, Pasta, Sushi, Indian cuisine and more.',
     images: [
       {
-        url: 'https://bolt.new/static/og_default.png',
+        url: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1200&auto=format&fit=crop&q=80',
       },
     ],
   },
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     description: 'Experience fine dining with our diverse menu',
     images: [
       {
-        url: 'https://bolt.new/static/og_default.png',
+        url: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1200&auto=format&fit=crop&q=80',
       },
     ],
   },

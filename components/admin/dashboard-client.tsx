@@ -1406,6 +1406,7 @@ function OrdersTab() {
   const [statusFilter, setStatusFilter] = useState<'all'|'pending'|'confirmed'|'preparing'|'completed'|'cancelled'>('all');
   const [search, setSearch] = useState('');
   const [updating, setUpdating] = useState<string|null>(null);
+  const [typeFilter, setTypeFilter] = useState<'all'|'delivery'|'takeaway'|'dine-in'>('all');
 
   async function loadOrders() {
     setLoading(true);
@@ -1463,7 +1464,8 @@ function OrdersTab() {
     const phone = o.delivery_info?.phone || '';
     const num = o.order_number || '';
     const matchSearch = !search || name.includes(search.toLowerCase()) || phone.includes(search) || num.includes(search);
-    return matchStatus && matchSearch;
+    const matchType = typeFilter === 'all' || (o.delivery_info?.type || 'delivery') === typeFilter;
+    return matchStatus && matchSearch && matchType;
   });
 
   const totalRevenue = filtered
@@ -1495,6 +1497,16 @@ function OrdersTab() {
             <RefreshCw className="h-3.5 w-3.5" /> Refresh
           </button>
         </div>
+      </div>
+
+      {/* Order type filter */}
+      <div className="flex gap-2 flex-wrap">
+        {(['all', 'delivery', 'takeaway', 'dine-in'] as const).map(t => (
+          <button key={t} onClick={() => setTypeFilter(t)}
+            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-all ${typeFilter === t ? 'bg-luxury-gold text-black' : 'border border-luxury-gray-light text-luxury-light/60 hover:border-luxury-gold'}`}>
+            {t === 'all' ? '🍽 All Orders' : t === 'delivery' ? '🛵 Delivery' : t === 'takeaway' ? '🛍 Takeaway' : '🪑 Dine-in'}
+          </button>
+        ))}
       </div>
 
       {/* Period filter */}

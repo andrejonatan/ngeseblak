@@ -16,6 +16,7 @@ export type FoodCategory =
   | 'Maggie'
   | 'Parcel'
   | 'Kullar Chai'
+  | 'Ice Cream'
   | 'Beverages';
 
 export type Dietary = 'veg' | 'non-veg';

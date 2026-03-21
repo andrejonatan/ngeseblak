@@ -12,24 +12,27 @@ export default function ConfirmationPage() {
   const orderNumber = params.get('orderNumber') || 'BC0000000000';
   const orderType = params.get('orderType') || 'delivery';
 
-  const typeConfig: Record<string, { icon: React.ReactNode; title: string; message: string; eta: string }> = {
+  const typeConfig: Record<string, { icon: React.ReactNode; title: string; message: string; eta: string; showTrack: boolean }> = {
     delivery: {
       icon: <Bike className="h-8 w-8 text-luxury-gold" />,
       title: 'Your order is on the way!',
       message: 'Your order has been placed and is being prepared. Our delivery partner will bring it to your doorstep.',
-      eta: 'Estimated delivery time: 30–45 minutes',
+      eta: '⏱ Estimated delivery time: 15–20 minutes',
+      showTrack: true,
     },
     takeaway: {
       icon: <ShoppingBag className="h-8 w-8 text-luxury-gold" />,
-      title: 'Your order will be ready soon!',
-      message: 'Your order has been placed. Please come to Blossom Cafe to pick it up.',
-      eta: 'Estimated ready time: 10–20 minutes',
+      title: 'Order confirmed — Come pick it up!',
+      message: 'Your order has been placed. You can collect it from Blossom Cafe in 20–25 minutes. Please show your order ID at the counter.',
+      eta: '⏱ Ready for pickup in: 20–25 minutes',
+      showTrack: false,
     },
     'dine-in': {
       icon: <UtensilsCrossed className="h-8 w-8 text-luxury-gold" />,
-      title: 'Welcome to Blossom Cafe!',
-      message: 'Your order has been placed. Please be seated and our team will serve you shortly.',
-      eta: 'Please wait while we prepare your order',
+      title: 'Order placed — Please be seated!',
+      message: 'Your order is being prepared. Our team will serve you at your table shortly. Please wait for your turn.',
+      eta: '⏱ Your order is being prepared — wait for your turn',
+      showTrack: false,
     },
   };
 
@@ -38,6 +41,7 @@ export default function ConfirmationPage() {
     title: 'Order confirmed!',
     message: 'Your order has been placed successfully.',
     eta: '',
+    showTrack: true,
   };
 
   return (
@@ -59,21 +63,24 @@ export default function ConfirmationPage() {
 
           {config.eta && (
             <div className="mt-4 rounded-xl border border-luxury-gold/30 bg-luxury-gold/10 px-4 py-3 text-sm text-luxury-gold">
-              ⏱ {config.eta}
+              {config.eta}
             </div>
           )}
 
           <div className="mt-4 border-t border-luxury-gray-light pt-4">
             <div className="text-sm text-luxury-light/75">Your order number</div>
             <div className="mt-1 text-2xl font-semibold text-luxury-gold">{orderNumber}</div>
+            <div className="mt-1 text-xs text-luxury-light/60">Please keep this order ID for reference.</div>
           </div>
 
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-            <Link href={`/track/${encodeURIComponent(orderNumber)}`} className="w-full sm:w-auto">
-              <Button className="min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light">
-                Track order
-              </Button>
-            </Link>
+            {config.showTrack && (
+              <Link href={`/track/${encodeURIComponent(orderNumber)}`} className="w-full sm:w-auto">
+                <Button className="min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light">
+                  Track order
+                </Button>
+              </Link>
+            )}
             <Link href="/menu" className="w-full sm:w-auto">
               <Button variant="outline" className="min-h-touch w-full border-luxury-gray-light bg-luxury-dark/30 hover:border-luxury-gold">
                 Back to menu

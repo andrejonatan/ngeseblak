@@ -7,13 +7,16 @@ export function WorldGlobe() {
 
   useEffect(() => {
     if (!containerRef.current || globeRef.current) return;
+    const checkEl = containerRef.current;
+    if (!checkEl) return;
 
     let Globe: any;
     async function init() {
       const mod = await import('globe.gl');
       Globe = mod.default;
 
-      const el = containerRef.current!;
+      const el = containerRef.current;
+      if (!el) return;
       const w = el.clientWidth;
       const h = el.clientHeight;
 

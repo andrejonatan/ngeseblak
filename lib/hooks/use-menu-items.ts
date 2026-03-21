@@ -21,7 +21,7 @@ export function useMenuItems() {
           return {
             ...item,
             available: row.is_available,
-            price: row.price ?? item.price,
+            price: item.price,
           };
         });
         setItems(updated);

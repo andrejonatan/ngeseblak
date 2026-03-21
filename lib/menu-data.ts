@@ -80,7 +80,7 @@ export interface SimpleMenuItem {
 export const SIMPLE_MENU_ITEMS: SimpleMenuItem[] = [
   // Burger
   { id: 'burger-aloo-tikki', name: 'Aloo Tikki Burger', price: 40, category: 'Burger' },
-  { id: 'burger-vegless', name: 'Veg Less Burger', price: 90, category: 'Burger' },
+  { id: 'burger-vegless', name: 'Veggie Burger', price: 90, category: 'Burger' },
   { id: 'burger-chips', name: 'Chips Burger', price: 80, category: 'Burger' },
   { id: 'burger-paneer-jalapeno', name: 'Paneer Jalapeno Burger', price: 80, category: 'Burger' },
   { id: 'burger-paneer-ginger', name: 'Paneer Ginger Burger', price: 120, category: 'Burger' },

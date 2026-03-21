@@ -1,23 +1,31 @@
 import { NextResponse } from 'next/server';
-
-const statuses = ['Pending', 'Confirmed', 'Preparing', 'Ready'] as const;
-
-function makeOrders() {
-  const now = Date.now();
-  return Array.from({ length: 12 }).map((_, i) => {
-    const orderNumber = `BC${new Date().toISOString().slice(2, 10).replaceAll('-', '')}${1000 + i}`;
-    const stage = (Math.floor(now / 15000) + i) % statuses.length;
-    return {
-      orderNumber,
-      status: statuses[stage],
-      totalInr: 399 + (i % 5) * 150,
-      items: 1 + (i % 4),
-      updatedAt: new Date(now - i * 60_000).toISOString(),
-    };
-  });
-}
+import { supabaseAdmin } from '@/lib/supabase/server';
 
 export async function GET() {
-  return NextResponse.json({ orders: makeOrders(), polledAt: new Date().toISOString() });
-}
+  try {
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
 
+    const { data, error } = await supabaseAdmin
+      .from('orders')
+      .select('order_number, status, pricing, items, created_at, updated_at')
+      .gte('created_at', todayStart.toISOString())
+      .in('status', ['pending', 'confirmed', 'preparing', 'ready'])
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (error) throw error;
+
+    const orders = (data || []).map((o: any) => ({
+      orderNumber: o.order_number,
+      status: o.status,
+      totalInr: o.pricing?.total || 0,
+      items: (o.items || []).length,
+      updatedAt: o.updated_at,
+    }));
+
+    return NextResponse.json({ orders, polledAt: new Date().toISOString() });
+  } catch {
+    return NextResponse.json({ orders: [], polledAt: new Date().toISOString() });
+  }
+}

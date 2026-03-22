@@ -5,8 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useUserInfo } from '@/lib/hooks/use-user-info';
 
 export function UserInfoPopup() {
-  const { hasInfo, setUserInfo, loaded, isGuest } = useUserInfo();
-  const setCoupon = useCartStore(s => s.setCoupon);
+  const { hasInfo, setUserInfo, loaded } = useUserInfo();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [address1, setAddress1] = useState('');
@@ -14,25 +13,15 @@ export function UserInfoPopup() {
   const [city, setCity] = useState('');
   const [pincode, setPincode] = useState('');
   const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [welcomeCoupon, setWelcomeCoupon] = useState('');
 
-  // Reset all fields when popup appears (e.g. after logout)
   useEffect(() => {
     if (loaded && !hasInfo) {
-      setName('');
-      setPhone('');
-      setAddress1('');
-      setAddress2('');
-      setCity('');
-      setPincode('');
-      setError('');
-      setSubmitting(false);
-      setWelcomeCoupon('');
+      setName(''); setPhone(''); setAddress1('');
+      setAddress2(''); setCity(''); setPincode(''); setError('');
     }
   }, [loaded, hasInfo]);
 
-  async function handleSubmit() {
+  function handleSubmit() {
     if (!phone.trim() || phone.replace(/\D/g, '').length < 10) {
       setError('Please enter a valid 10-digit phone number');
       return;
@@ -42,7 +31,6 @@ export function UserInfoPopup() {
       return;
     }
     setError('');
-    setSubmitting(true);
     setUserInfo({
       name: name.trim(),
       phone: phone.replace(/\D/g, '').slice(0, 10),
@@ -50,12 +38,19 @@ export function UserInfoPopup() {
       address2: address2.trim(),
       city: city.trim(),
       pincode: pincode.trim(),
+      isGuest: false,
     });
   }
 
-  if (!loaded) return null;
-  // Keep popup open to show welcome coupon
-  if (hasInfo && !welcomeCoupon) return null;
+  function handleGuest() {
+    setUserInfo({
+      name: '', phone: '', address1: '',
+      address2: '', city: '', pincode: '',
+      isGuest: true,
+    });
+  }
+
+  if (!loaded || hasInfo) return null;
 
   return (
     <AnimatePresence>
@@ -87,129 +82,85 @@ export function UserInfoPopup() {
 
           {/* Form */}
           <div className="px-8 pb-8 space-y-3">
-            {/* Name - optional */}
             <div>
               <label className="text-xs text-luxury-light/40 uppercase tracking-widest">
                 Your Name <span className="text-luxury-light/25">(optional)</span>
               </label>
-              <input
-                type="text"
-                value={name}
-                onChange={e => setName(e.target.value)}
-                placeholder="e.g. Manik Rana"
-                autoFocus
-                className="mt-2 w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none transition-colors"
-              />
+              <input type="text" value={name} onChange={e => setName(e.target.value)}
+                placeholder="e.g. Manik Rana" autoFocus
+                className="mt-2 w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none transition-colors"/>
             </div>
 
-            {/* Phone - required */}
             <div>
               <label className="text-xs text-luxury-light/40 uppercase tracking-widest">
                 Phone Number <span className="text-red-400">*</span>
               </label>
-              <input
-                type="tel"
-                value={phone}
+              <input type="tel" value={phone}
                 onChange={e => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                 placeholder="10-digit mobile number"
-                className="mt-2 w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none transition-colors"
-              />
+                className="mt-2 w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none transition-colors"/>
             </div>
 
-            {/* Address Line 1 - required */}
             <div>
               <label className="text-xs text-luxury-light/40 uppercase tracking-widest">
                 Address Line 1 <span className="text-red-400">*</span>
               </label>
-              <input
-                type="text"
-                value={address1}
-                onChange={e => setAddress1(e.target.value)}
+              <input type="text" value={address1} onChange={e => setAddress1(e.target.value)}
                 placeholder="House/Flat No., Street, Area"
-                className="mt-2 w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none transition-colors"
-              />
+                className="mt-2 w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none transition-colors"/>
             </div>
 
-            {/* Address Line 2 - optional */}
             <div>
               <label className="text-xs text-luxury-light/40 uppercase tracking-widest">
                 Address Line 2 <span className="text-luxury-light/25">(optional)</span>
               </label>
-              <input
-                type="text"
-                value={address2}
-                onChange={e => setAddress2(e.target.value)}
+              <input type="text" value={address2} onChange={e => setAddress2(e.target.value)}
                 placeholder="Landmark, Colony"
-                className="mt-2 w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none transition-colors"
-              />
+                className="mt-2 w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none transition-colors"/>
             </div>
 
-            {/* City + Pincode */}
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs text-luxury-light/40 uppercase tracking-widest">City</label>
-                <input
-                  type="text"
-                  value={city}
-                  onChange={e => setCity(e.target.value)}
+                <input type="text" value={city} onChange={e => setCity(e.target.value)}
                   placeholder="e.g. Paonta Sahib"
-                  className="mt-2 w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none transition-colors"
-                />
+                  className="mt-2 w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none transition-colors"/>
               </div>
               <div>
                 <label className="text-xs text-luxury-light/40 uppercase tracking-widest">Pincode</label>
-                <input
-                  type="text"
-                  value={pincode}
+                <input type="text" value={pincode}
                   onChange={e => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   placeholder="6-digit pincode"
-                  className="mt-2 w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none transition-colors"
-                />
+                  className="mt-2 w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none transition-colors"/>
               </div>
             </div>
 
             {error && (
-              <motion.p
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2"
-              >
+              <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
+                className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
                 {error}
               </motion.p>
             )}
 
-            {welcomeCoupon ? (
-              <button
-                onClick={() => setWelcomeCoupon('')}
-                className="w-full rounded-xl bg-luxury-gold py-4 text-sm font-semibold text-black transition-all hover:bg-luxury-gold-light active:scale-95 mt-2"
-              >
-                Start Ordering → Use {welcomeCoupon} for 10% off!
-              </button>
-            ) : (
-              <button
-                onClick={handleSubmit}
-                disabled={submitting}
-                className="w-full rounded-xl bg-luxury-gold py-4 text-sm font-semibold text-black transition-all hover:bg-luxury-gold-light active:scale-95 disabled:opacity-70 mt-2"
-              >
-                {submitting ? 'Setting up...' : 'Enter Blossom Cafe →'}
-              </button>
-            )}
+            <button onClick={handleSubmit}
+              className="w-full rounded-xl bg-luxury-gold py-4 text-sm font-semibold text-black transition-all hover:bg-luxury-gold-light active:scale-95 mt-2">
+              Enter Blossom Cafe →
+            </button>
 
+            {/* Divider */}
             <div className="flex items-center gap-3 my-1">
               <div className="h-px flex-1 bg-luxury-gray-light/30" />
               <span className="text-xs text-luxury-light/30">or</span>
               <div className="h-px flex-1 bg-luxury-gray-light/30" />
             </div>
 
-            <button
-              onClick={() => setUserInfo({ name: '', phone: '', address1: '', address2: '', city: '', pincode: '', isGuest: true })}
-              className="w-full rounded-xl border border-luxury-gray-light/40 bg-transparent py-3 text-sm text-luxury-light/50 transition-all hover:border-luxury-gold/50 hover:text-luxury-light"
-            >
+            <button onClick={handleGuest}
+              className="w-full rounded-xl border border-luxury-gray-light/40 bg-transparent py-3 text-sm text-luxury-light/50 transition-all hover:border-luxury-gold/50 hover:text-luxury-light">
               Continue as Guest
             </button>
 
             <p className="text-center text-[11px] text-luxury-light/25 leading-relaxed">
-              Your details are stored only on your device. Fields marked * are required.
+              Guest mode: browse freely. Login required to order or book.
             </p>
           </div>
         </motion.div>

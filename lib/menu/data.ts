@@ -35,7 +35,7 @@ const PIZZA_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1565299624946-b28
 
 // ── Chinese ────────────────────────────────────────────────────────────────
 const CHINESE_IMAGES: Record<string, string> = {
-  'chinese-spring-roll': 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=400&auto=format&fit=crop&q=80',
+  'chinese-spring-roll': 'https://images.unsplash.com/photo-1607330289024-1535c6b4e1c1?w=400&auto=format&fit=crop&q=80',
   'chinese-paneer-momos': 'https://images.unsplash.com/photo-1626804475297-41608ea09aeb?w=400&auto=format&fit=crop&q=80',
   'chinese-cheese-burst-momos': 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=400&auto=format&fit=crop&q=80',
   'chinese-steam-momos': 'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=400&auto=format&fit=crop&q=80',
@@ -43,8 +43,8 @@ const CHINESE_IMAGES: Record<string, string> = {
   'chinese-kurkure-momos': 'https://images.unsplash.com/photo-1617093727343-374698b1b08d?w=400&auto=format&fit=crop&q=80',
   'chinese-veg-manchurian': 'https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?w=400&auto=format&fit=crop&q=80',
   'chinese-honey-chilli-potato': 'https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=400&auto=format&fit=crop&q=80',
-  'chinese-veg-noodles': 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&auto=format&fit=crop&q=80',
-  'chinese-hakka-noodles': 'https://images.unsplash.com/photo-1617093727343-374698b1b08d?w=400&auto=format&fit=crop&q=80',
+  'chinese-veg-noodles': 'https://images.unsplash.com/photo-1555126634-323283e090fa?w=400&auto=format&fit=crop&q=80',
+  'chinese-hakka-noodles': 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&auto=format&fit=crop&q=80',
   'chinese-szechuan-noodles': 'https://images.unsplash.com/photo-1552611052-33e04de081de?w=400&auto=format&fit=crop&q=80',
   'chinese-singaporean-noodles': 'https://images.unsplash.com/photo-1617093727343-374698b1b08d?w=400&auto=format&fit=crop&q=80',
   'chinese-chili-garlic-noodles': 'https://images.unsplash.com/photo-1602802150875-a2aebd1ddf25?w=400&auto=format&fit=crop&q=80',
@@ -64,7 +64,7 @@ const COFFEE_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1509042239860-f5
 const BURGER_IMAGES: Record<string, string> = {
   'burger-aloo-tikki': 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=400&auto=format&fit=crop&q=80',
   'burger-vegless': 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400&auto=format&fit=crop&q=80',
-  'burger-chips': 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400&auto=format&fit=crop&q=80',
+  'burger-chips': 'https://images.unsplash.com/photo-1561758033-48d52648ae8b?w=400&auto=format&fit=crop&q=80',
   'burger-paneer-jalapeno': 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=400&auto=format&fit=crop&q=80',
   'burger-paneer-ginger': 'https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?w=400&auto=format&fit=crop&q=80',
   'burger-maharaja': 'https://images.unsplash.com/photo-1622128811079-a9bab6c5f5a8?w=400&auto=format&fit=crop&q=80',
@@ -74,10 +74,10 @@ const BURGER_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1568901346375-23
 // ── Pasta ──────────────────────────────────────────────────────────────────
 const PASTA_IMAGES: Record<string, string> = {
   'pasta-red-sauce': 'https://images.unsplash.com/photo-1598866594230-a7c12756260f?w=400&auto=format&fit=crop&q=80',
-  'pasta-white-sauce': 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&auto=format&fit=crop&q=80',
+  'pasta-white-sauce': 'https://images.unsplash.com/photo-1645112411341-6c4fd023882a?w=400&auto=format&fit=crop&q=80',
   'pasta-mixed-sauce': 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=400&auto=format&fit=crop&q=80',
-  'pasta-jumbo': 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=400&auto=format&fit=crop&q=80',
-  'pasta-makhni': 'https://images.unsplash.com/photo-1604068549290-dea0e4a305ca?w=400&auto=format&fit=crop&q=80',
+  'pasta-jumbo': 'https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=400&auto=format&fit=crop&q=80',
+  'pasta-makhni': 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=400&auto=format&fit=crop&q=80',
   'pasta-tandoori': 'https://images.unsplash.com/photo-1641399756770-77c03e1c3f8b?w=400&auto=format&fit=crop&q=80',
 };
 const PASTA_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&auto=format&fit=crop&q=80';
@@ -86,8 +86,8 @@ const PASTA_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1621996346565-e3d
 const SIDES_IMAGES: Record<string, string> = {
   'side-ginger-parcel': 'https://images.unsplash.com/photo-1568471173242-461f0a730452?w=400&auto=format&fit=crop&q=80',
   'side-paneer-parcel': 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=400&auto=format&fit=crop&q=80',
-  'parcel-cheese-corn': 'https://images.unsplash.com/photo-1619531040576-f9416740661d?w=400&auto=format&fit=crop&q=80',
-  'parcel-spicy-paneer': 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=400&auto=format&fit=crop&q=80',
+  'parcel-cheese-corn': 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&auto=format&fit=crop&q=80',
+  'parcel-spicy-paneer': 'https://images.unsplash.com/photo-1568471173242-461f0a730452?w=400&auto=format&fit=crop&q=80',
 };
 const SIDES_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1619531040576-f9416740661d?w=400&auto=format&fit=crop&q=80';
 
@@ -126,28 +126,28 @@ const ICECREAM_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1563805042-768
 
 // ── Beverages ──────────────────────────────────────────────────────────────
 const BEVERAGE_IMAGES: Record<string, string> = {
-  'shake-butterscotch': 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&auto=format&fit=crop&q=80',
+  'shake-butterscotch': 'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?w=400&auto=format&fit=crop&q=80',
   'shake-vanilla': 'https://images.unsplash.com/photo-1579954115545-a95591f28bfc?w=400&auto=format&fit=crop&q=80',
-  'shake-chocolate': 'https://images.unsplash.com/photo-1579954115545-a95591f28bfc?w=400&auto=format&fit=crop&q=80',
+  'shake-chocolate': 'https://images.unsplash.com/photo-1541658016709-82535e94bc69?w=400&auto=format&fit=crop&q=80',
   'shake-mango': 'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?w=400&auto=format&fit=crop&q=80',
-  'shake-strawberry': 'https://images.unsplash.com/photo-1553361371-9b22f78e8b1d?w=400&auto=format&fit=crop&q=80',
+  'shake-strawberry': 'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=400&auto=format&fit=crop&q=80',
   'shake-oreo': 'https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=400&auto=format&fit=crop&q=80',
-  'shake-kitkat': 'https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=400&auto=format&fit=crop&q=80',
-  'shake-pan': 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&auto=format&fit=crop&q=80',
+  'shake-kitkat': 'https://images.unsplash.com/photo-1541658016709-82535e94bc69?w=400&auto=format&fit=crop&q=80',
+  'shake-pan': 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=400&auto=format&fit=crop&q=80',
   'shake-choco': 'https://images.unsplash.com/photo-1579954115545-a95591f28bfc?w=400&auto=format&fit=crop&q=80',
   'drink-fresh-lime': 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&auto=format&fit=crop&q=80',
   'drink-mint-mojito': 'https://images.unsplash.com/photo-1546171753-97d7676e4602?w=400&auto=format&fit=crop&q=80',
   'drink-watermelon': 'https://images.unsplash.com/photo-1563227812-0ea4c22e6cc8?w=400&auto=format&fit=crop&q=80',
   'drink-green-apple': 'https://images.unsplash.com/photo-1570696516188-ade861b84a49?w=400&auto=format&fit=crop&q=80',
   'drink-blue-curacao': 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&auto=format&fit=crop&q=80',
-  'drink-coke': 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=400&auto=format&fit=crop&q=80',
-  'drink-sprite': 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=400&auto=format&fit=crop&q=80',
+  'drink-coke': 'https://images.unsplash.com/photo-1554866585-cd94860890b7?w=400&auto=format&fit=crop&q=80',
+  'drink-sprite': 'https://images.unsplash.com/photo-1625772452859-1c03d884dcd7?w=400&auto=format&fit=crop&q=80',
   'drink-water': 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400&auto=format&fit=crop&q=80',
   'lassi-meethi': 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=400&auto=format&fit=crop&q=80',
-  'lassi-namkeen': 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&auto=format&fit=crop&q=80',
-  'kullar-chai-simple': 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=400&auto=format&fit=crop&q=80',
-  'kullar-chai-adrak': 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&auto=format&fit=crop&q=80',
-  'kullar-chai-elaichi': 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=400&auto=format&fit=crop&q=80',
+  'lassi-namkeen': 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400&auto=format&fit=crop&q=80',
+  'kullar-chai-simple': 'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=400&auto=format&fit=crop&q=80',
+  'kullar-chai-adrak': 'https://images.unsplash.com/photo-1597481499750-3e6b22637536?w=400&auto=format&fit=crop&q=80',
+  'kullar-chai-elaichi': 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&auto=format&fit=crop&q=80',
 };
 const BEVERAGE_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&auto=format&fit=crop&q=80';
 

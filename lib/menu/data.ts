@@ -41,7 +41,7 @@ const CHINESE_IMAGES: Record<string, string> = {
   'chinese-steam-momos': 'https://images.unsplash.com/photo-1666613710025-4b599aad148e?w=400&auto=format&fit=crop&q=80',
   'chinese-fry-momos': 'https://images.unsplash.com/photo-1738608084602-f9543952188e?w=400&auto=format&fit=crop&q=80',
   'chinese-kurkure-momos': 'https://images.unsplash.com/photo-1648146956428-c4820b34d54e?w=400&auto=format&fit=crop&q=80',
-  'chinese-veg-manchurian': 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&auto=format&fit=crop&q=80',
+  'chinese-veg-manchurian': 'https://images.unsplash.com/photo-1574653853027-5382a3d23a15?w=400&auto=format&fit=crop&q=80',
   'chinese-honey-chilli-potato': 'https://images.unsplash.com/photo-1676976197902-4a01ee87cd78?w=400&auto=format&fit=crop&q=80',
   'chinese-veg-noodles': 'https://images.unsplash.com/photo-1555126634-323283e090fa?w=400&auto=format&fit=crop&q=80',
   'chinese-hakka-noodles': 'https://images.unsplash.com/photo-1617622141573-2e00d8818f3f?w=400&auto=format&fit=crop&q=80',

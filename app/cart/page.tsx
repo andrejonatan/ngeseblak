@@ -1,7 +1,5 @@
 'use client';
 
-import type { Metadata } from 'next';
-
 import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState, useEffect } from 'react';
@@ -14,22 +12,6 @@ import { Separator } from '@/components/ui/separator';
 import { useCartStore } from '@/lib/cart/store';
 import { validateCoupon } from '@/lib/coupons';
 import { cn } from '@/lib/utils';
-
-export const metadata = {
-  title: 'Your Cart | Blossom Cafe',
-  description: 'Review your order from Blossom Cafe. Free delivery on orders above ₹500 in Paonta Sahib.',
-  openGraph: {
-    title: 'Your Cart | Blossom Cafe | Blossom Cafe',
-    description: 'Review your order from Blossom Cafe. Free delivery on orders above ₹500 in Paonta Sahib.',
-    url: 'https://blossomcafe.in/cart',
-    siteName: 'Blossom Cafe',
-    locale: 'en_IN',
-    type: 'website',
-  },
-  alternates: {
-    canonical: 'https://blossomcafe.in/cart',
-  },
-};
 
 
 

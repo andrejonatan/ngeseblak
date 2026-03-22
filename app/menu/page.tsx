@@ -1,7 +1,5 @@
 'use client';
 
-import type { Metadata } from 'next';
-
 import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
@@ -19,22 +17,6 @@ import { PIZZA_ITEMS, COFFEE_ITEMS, CHINESE_ITEMS, type PizzaSize } from '@/lib/
 import { cn } from '@/lib/utils';
 import { useCartStore } from '@/lib/cart/store';
 import type { FoodCategory } from '@/lib/types';
-
-export const metadata = {
-  title: 'Full Menu | Pizza, Momos, Burgers, Chinese & More',
-  description: 'Explore Blossom Cafe\'s full vegetarian menu in Paonta Sahib. Wood-fired pizzas, Chinese momos, burgers, pasta, shakes, coffee and more. Order online now!',
-  openGraph: {
-    title: 'Full Menu | Pizza, Momos, Burgers, Chinese & More | Blossom Cafe',
-    description: 'Explore Blossom Cafe\'s full vegetarian menu in Paonta Sahib. Wood-fired pizzas, Chinese momos, burgers, pasta, shakes, coffee and more. Order online now!',
-    url: 'https://blossomcafe.in/menu',
-    siteName: 'Blossom Cafe',
-    locale: 'en_IN',
-    type: 'website',
-  },
-  alternates: {
-    canonical: 'https://blossomcafe.in/menu',
-  },
-};
 
 
 

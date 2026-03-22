@@ -1,7 +1,5 @@
 'use client';
 
-import type { Metadata } from 'next';
-
 import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
@@ -22,22 +20,6 @@ import { PIZZA_ITEMS, COFFEE_ITEMS, CHINESE_ITEMS } from '@/lib/menu-data';
 import { useCartStore } from '@/lib/cart/store';
 import type { FoodCategory } from '@/lib/types';
 import { cn } from '@/lib/utils';
-
-export const metadata = {
-  title: 'Order Online | Fast Delivery in Paonta Sahib',
-  description: 'Order food online from Blossom Cafe Paonta Sahib. Free delivery above ₹500. 100% vegetarian. Pizza, momos, burgers, Chinese and more delivered to your door.',
-  openGraph: {
-    title: 'Order Online | Fast Delivery in Paonta Sahib | Blossom Cafe',
-    description: 'Order food online from Blossom Cafe Paonta Sahib. Free delivery above ₹500. 100% vegetarian. Pizza, momos, burgers, Chinese and more delivered to your door.',
-    url: 'https://blossomcafe.in/order',
-    siteName: 'Blossom Cafe',
-    locale: 'en_IN',
-    type: 'website',
-  },
-  alternates: {
-    canonical: 'https://blossomcafe.in/order',
-  },
-};
 
 
 

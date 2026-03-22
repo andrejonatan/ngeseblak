@@ -17,22 +17,6 @@ import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCartStore } from '@/lib/cart/store';
 
-export const metadata = {
-  title: 'Checkout | Blossom Cafe',
-  description: 'Complete your order from Blossom Cafe. Secure payment via Razorpay. Delivery and takeaway available.',
-  openGraph: {
-    title: 'Checkout | Blossom Cafe | Blossom Cafe',
-    description: 'Complete your order from Blossom Cafe. Secure payment via Razorpay. Delivery and takeaway available.',
-    url: 'https://blossomcafe.in/checkout',
-    siteName: 'Blossom Cafe',
-    locale: 'en_IN',
-    type: 'website',
-  },
-  alternates: {
-    canonical: 'https://blossomcafe.in/checkout',
-  },
-};
-
 
 
 declare global {

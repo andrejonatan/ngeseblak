@@ -1,7 +1,5 @@
 'use client';
 
-import type { Metadata } from 'next';
-
 import Script from 'next/script';
 import { useMemo, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -15,22 +13,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/lib/supabase/client';
-
-export const metadata = {
-  title: 'Book a Table | Table Reservation Paonta Sahib',
-  description: 'Book a table at Blossom Cafe Paonta Sahib. Choose your preferred table and time slot. Easy online reservation with secure deposit. Open 9 AM - 11 PM daily.',
-  openGraph: {
-    title: 'Book a Table | Table Reservation Paonta Sahib | Blossom Cafe',
-    description: 'Book a table at Blossom Cafe Paonta Sahib. Choose your preferred table and time slot. Easy online reservation with secure deposit. Open 9 AM - 11 PM daily.',
-    url: 'https://blossomcafe.in/reservation',
-    siteName: 'Blossom Cafe',
-    locale: 'en_IN',
-    type: 'website',
-  },
-  alternates: {
-    canonical: 'https://blossomcafe.in/reservation',
-  },
-};
 
 
 

@@ -64,10 +64,10 @@ const COFFEE_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1509042239860-f5
 const BURGER_IMAGES: Record<string, string> = {
   'burger-aloo-tikki': 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=400&auto=format&fit=crop&q=80',
   'burger-vegless': 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400&auto=format&fit=crop&q=80',
-  'burger-chips': 'https://images.unsplash.com/photo-1561758033-48d52648ae8b?w=400&auto=format&fit=crop&q=80',
+  'burger-chips': 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=400&auto=format&fit=crop&q=80',
   'burger-paneer-jalapeno': 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=400&auto=format&fit=crop&q=80',
   'burger-paneer-ginger': 'https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?w=400&auto=format&fit=crop&q=80',
-  'burger-maharaja': 'https://images.unsplash.com/photo-1622128811079-a9bab6c5f5a8?w=400&auto=format&fit=crop&q=80',
+  'burger-maharaja': 'https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=400&auto=format&fit=crop&q=80',
 };
 const BURGER_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&auto=format&fit=crop&q=80';
 

@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useUserInfo } from '@/lib/hooks/use-user-info';
 
 export function UserInfoPopup() {
-  const { hasInfo, setUserInfo, loaded, isGuest } = useUserInfo();
+  const { hasInfo, setUserInfo, loaded } = useUserInfo();
   const setCoupon = useCartStore(s => s.setCoupon);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -16,7 +16,6 @@ export function UserInfoPopup() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [welcomeCoupon, setWelcomeCoupon] = useState('');
-  const [dismissed, setDismissed] = useState(false);
 
   // Reset all fields when popup appears (e.g. after logout)
   useEffect(() => {
@@ -51,13 +50,11 @@ export function UserInfoPopup() {
       address2: address2.trim(),
       city: city.trim(),
       pincode: pincode.trim(),
-      isGuest: false,
     });
-    setSubmitting(false);
   }
 
   if (!loaded) return null;
-  if (dismissed) return null;
+  // Keep popup open to show welcome coupon
   if (hasInfo && !welcomeCoupon) return null;
 
   return (
@@ -198,19 +195,21 @@ export function UserInfoPopup() {
               </button>
             )}
 
-            <div className="flex items-center gap-3 mt-2">
+            <div className="flex items-center gap-3 my-1">
               <div className="h-px flex-1 bg-luxury-gray-light/30" />
               <span className="text-xs text-luxury-light/30">or</span>
               <div className="h-px flex-1 bg-luxury-gray-light/30" />
             </div>
+
             <button
-              onClick={() => { setUserInfo({ isGuest: true }); setDismissed(true); }}
-              className="w-full rounded-xl border border-luxury-gray-light bg-luxury-dark/30 py-3 text-sm text-luxury-light/70 hover:border-luxury-gold hover:text-luxury-light transition-all"
+              onClick={() => setUserInfo({ name: '', phone: '', address1: '', address2: '', city: '', pincode: '', isGuest: true })}
+              className="w-full rounded-xl border border-luxury-gray-light/40 bg-transparent py-3 text-sm text-luxury-light/50 transition-all hover:border-luxury-gold/50 hover:text-luxury-light"
             >
               Continue as Guest
             </button>
+
             <p className="text-center text-[11px] text-luxury-light/25 leading-relaxed">
-              Guest mode: browse freely. Login required to order or book.
+              Your details are stored only on your device. Fields marked * are required.
             </p>
           </div>
         </motion.div>

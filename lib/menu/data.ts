@@ -42,11 +42,11 @@ const CHINESE_IMAGES: Record<string, string> = {
   'chinese-fry-momos': 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&auto=format&fit=crop&q=80',
   'chinese-kurkure-momos': 'https://images.unsplash.com/photo-1617093727343-374698b1b08d?w=400&auto=format&fit=crop&q=80',
   'chinese-veg-manchurian': 'https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?w=400&auto=format&fit=crop&q=80',
-  'chinese-honey-chilli-potato': 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&auto=format&fit=crop&q=80',
+  'chinese-honey-chilli-potato': 'https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=400&auto=format&fit=crop&q=80',
   'chinese-veg-noodles': 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&auto=format&fit=crop&q=80',
   'chinese-hakka-noodles': 'https://images.unsplash.com/photo-1617093727343-374698b1b08d?w=400&auto=format&fit=crop&q=80',
   'chinese-szechuan-noodles': 'https://images.unsplash.com/photo-1552611052-33e04de081de?w=400&auto=format&fit=crop&q=80',
-  'chinese-singaporean-noodles': 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=400&auto=format&fit=crop&q=80',
+  'chinese-singaporean-noodles': 'https://images.unsplash.com/photo-1617093727343-374698b1b08d?w=400&auto=format&fit=crop&q=80',
   'chinese-chili-garlic-noodles': 'https://images.unsplash.com/photo-1602802150875-a2aebd1ddf25?w=400&auto=format&fit=crop&q=80',
 };
 const CHINESE_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=400&auto=format&fit=crop&q=80';
@@ -63,11 +63,11 @@ const COFFEE_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1509042239860-f5
 // ── Burgers ────────────────────────────────────────────────────────────────
 const BURGER_IMAGES: Record<string, string> = {
   'burger-aloo-tikki': 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=400&auto=format&fit=crop&q=80',
-  'burger-vegless': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&auto=format&fit=crop&q=80',
+  'burger-vegless': 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400&auto=format&fit=crop&q=80',
   'burger-chips': 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400&auto=format&fit=crop&q=80',
-  'burger-paneer-jalapeno': 'https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?w=400&auto=format&fit=crop&q=80',
-  'burger-paneer-ginger': 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=400&auto=format&fit=crop&q=80',
-  'burger-maharaja': 'https://images.unsplash.com/photo-1561758033-48d52648ae8b?w=400&auto=format&fit=crop&q=80',
+  'burger-paneer-jalapeno': 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=400&auto=format&fit=crop&q=80',
+  'burger-paneer-ginger': 'https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?w=400&auto=format&fit=crop&q=80',
+  'burger-maharaja': 'https://images.unsplash.com/photo-1622128811079-a9bab6c5f5a8?w=400&auto=format&fit=crop&q=80',
 };
 const BURGER_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&auto=format&fit=crop&q=80';
 
@@ -76,7 +76,7 @@ const PASTA_IMAGES: Record<string, string> = {
   'pasta-red-sauce': 'https://images.unsplash.com/photo-1598866594230-a7c12756260f?w=400&auto=format&fit=crop&q=80',
   'pasta-white-sauce': 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&auto=format&fit=crop&q=80',
   'pasta-mixed-sauce': 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=400&auto=format&fit=crop&q=80',
-  'pasta-jumbo': 'https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=400&auto=format&fit=crop&q=80',
+  'pasta-jumbo': 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=400&auto=format&fit=crop&q=80',
   'pasta-makhni': 'https://images.unsplash.com/photo-1604068549290-dea0e4a305ca?w=400&auto=format&fit=crop&q=80',
   'pasta-tandoori': 'https://images.unsplash.com/photo-1641399756770-77c03e1c3f8b?w=400&auto=format&fit=crop&q=80',
 };
@@ -84,7 +84,7 @@ const PASTA_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1621996346565-e3d
 
 // ── Sides ──────────────────────────────────────────────────────────────────
 const SIDES_IMAGES: Record<string, string> = {
-  'side-ginger-parcel': 'https://images.unsplash.com/photo-1619531040576-f9416740661d?w=400&auto=format&fit=crop&q=80',
+  'side-ginger-parcel': 'https://images.unsplash.com/photo-1568471173242-461f0a730452?w=400&auto=format&fit=crop&q=80',
   'side-paneer-parcel': 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=400&auto=format&fit=crop&q=80',
   'parcel-cheese-corn': 'https://images.unsplash.com/photo-1619531040576-f9416740661d?w=400&auto=format&fit=crop&q=80',
   'parcel-spicy-paneer': 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=400&auto=format&fit=crop&q=80',
@@ -164,7 +164,7 @@ const STUBS_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1573140401552-3fa
 
 // ── Maggie ─────────────────────────────────────────────────────────────────
 const MAGGIE_IMAGES: Record<string, string> = {
-  'maggie-plain': 'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=400&auto=format&fit=crop&q=80',
+  'maggie-plain': 'https://images.unsplash.com/photo-1585478259715-1c195ae2b568?w=400&auto=format&fit=crop&q=80',
   'maggie-masala': 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&auto=format&fit=crop&q=80',
   'maggie-cheese': 'https://images.unsplash.com/photo-1617093727343-374698b1b08d?w=400&auto=format&fit=crop&q=80',
   'maggie-tandoori': 'https://images.unsplash.com/photo-1552611052-33e04de081de?w=400&auto=format&fit=crop&q=80',

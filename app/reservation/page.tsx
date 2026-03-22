@@ -246,8 +246,8 @@ export default function ReservationPage() {
       });
       const order = await res.json();
       if (!window.Razorpay || order.mode==='mock') {
-        await saveBooking('mock_'+Date.now());
-        router.push('/reservation/confirmation?table=' + String(selTable) + '&slot=' + encodeURIComponent(slot) + '&date=' + format(date ?? new Date(), 'yyyy-MM-dd') + '&guests=' + String(guests) + '&name=' + encodeURIComponent(name));
+        const mockRef = await saveBooking('mock_'+Date.now());
+        router.push('/reservation/confirmation?table=' + String(selTable) + '&slot=' + encodeURIComponent(slot) + '&date=' + format(date ?? new Date(), 'yyyy-MM-dd') + '&guests=' + String(guests) + '&name=' + encodeURIComponent(name) + '&ref=' + mockRef);
         return;
       }
       const rzp = new window.Razorpay({
@@ -258,8 +258,8 @@ export default function ReservationPage() {
         prefill:{ name, contact:phone },
         theme:{ color:'#D4AF37' },
         handler: async(r:any) => {
-          await saveBooking(r.razorpay_payment_id);
-          router.push('/reservation/confirmation?table=' + String(selTable) + '&slot=' + encodeURIComponent(slot) + '&date=' + format(date ?? new Date(), 'yyyy-MM-dd') + '&guests=' + String(guests) + '&name=' + encodeURIComponent(name));
+          const ref = await saveBooking(r.razorpay_payment_id);
+          router.push('/reservation/confirmation?table=' + String(selTable) + '&slot=' + encodeURIComponent(slot) + '&date=' + format(date ?? new Date(), 'yyyy-MM-dd') + '&guests=' + String(guests) + '&name=' + encodeURIComponent(name) + '&ref=' + ref);
         },
       });
       rzp.open();

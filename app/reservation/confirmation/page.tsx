@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Card } from '@/components/ui/card';
@@ -10,10 +10,7 @@ import { CheckCircle, Download, Home, CalendarDays } from 'lucide-react';
 
 export default function ReservationConfirmationPage() {
   const sp = useSearchParams();
-  const [refNumber, setRefNumber] = useState('BLS000000');
-  useEffect(() => {
-    setRefNumber('BLS' + String(Math.floor(100000 + Math.random() * 900000)));
-  }, []);
+  const refNumber = sp.get('ref') || 'BLS' + String(Math.floor(100000 + Math.random() * 900000));
 
   const table = sp.get('table') || '—';
   const slot = sp.get('slot') || '—';

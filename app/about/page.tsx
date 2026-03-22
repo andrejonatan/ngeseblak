@@ -1,8 +1,28 @@
 'use client';
 
+import type { Metadata } from 'next';
+
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Card } from '@/components/ui/card';
+
+export const metadata = {
+  title: 'About Us | Blossom Cafe Story',
+  description: 'Blossom Cafe is Paonta Sahib\'s favourite 100% vegetarian multi-cuisine restaurant. Founded in 2025 at Valmiky Chowk, we serve over 100 dishes with love.',
+  openGraph: {
+    title: 'About Us | Blossom Cafe Story | Blossom Cafe',
+    description: 'Blossom Cafe is Paonta Sahib\'s favourite 100% vegetarian multi-cuisine restaurant. Founded in 2025 at Valmiky Chowk, we serve over 100 dishes with love.',
+    url: 'https://blossomcafe.in/about',
+    siteName: 'Blossom Cafe',
+    locale: 'en_IN',
+    type: 'website',
+  },
+  alternates: {
+    canonical: 'https://blossomcafe.in/about',
+  },
+};
+
+
 
 export default function AboutPage() {
   return (

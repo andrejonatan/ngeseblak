@@ -1,4 +1,6 @@
 'use client';
+
+import type { Metadata } from 'next';
 import { useEffect, useState } from 'react';
 import { useUserInfo } from '@/lib/hooks/use-user-info';
 import { useRouter } from 'next/navigation';
@@ -10,6 +12,24 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
+
+export const metadata = {
+  title: 'Private Events & Venue Booking | Blossom Cafe',
+  description: 'Book Blossom Cafe for your birthday party, anniversary, corporate event or private dining. Full restaurant booking available in Paonta Sahib, HP.',
+  openGraph: {
+    title: 'Private Events & Venue Booking | Blossom Cafe | Blossom Cafe',
+    description: 'Book Blossom Cafe for your birthday party, anniversary, corporate event or private dining. Full restaurant booking available in Paonta Sahib, HP.',
+    url: 'https://blossomcafe.in/events',
+    siteName: 'Blossom Cafe',
+    locale: 'en_IN',
+    type: 'website',
+  },
+  alternates: {
+    canonical: 'https://blossomcafe.in/events',
+  },
+};
+
+
 
 export default function EventsPage() {
   const router = useRouter();

@@ -1,4 +1,6 @@
 'use client';
+
+import type { Metadata } from 'next';
 import { useSiteSettings } from '@/lib/hooks/use-site-settings';
 import { supabase } from '@/lib/supabase/client';
 import { useState } from 'react';
@@ -9,6 +11,24 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+
+export const metadata = {
+  title: 'Contact Us | Blossom Cafe Paonta Sahib',
+  description: 'Contact Blossom Cafe at Valmiky Chowk, Paonta Sahib. Call +91 8894254818. Open Monday to Sunday, 9 AM to 11 PM. We\'d love to hear from you!',
+  openGraph: {
+    title: 'Contact Us | Blossom Cafe Paonta Sahib | Blossom Cafe',
+    description: 'Contact Blossom Cafe at Valmiky Chowk, Paonta Sahib. Call +91 8894254818. Open Monday to Sunday, 9 AM to 11 PM. We\'d love to hear from you!',
+    url: 'https://blossomcafe.in/contact',
+    siteName: 'Blossom Cafe',
+    locale: 'en_IN',
+    type: 'website',
+  },
+  alternates: {
+    canonical: 'https://blossomcafe.in/contact',
+  },
+};
+
+
 
 export default function ContactPage() {
   const settings = useSiteSettings();

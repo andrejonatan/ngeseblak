@@ -1,21 +1,36 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { format } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-
-const demo = [
-  { id: 'r1', name: 'Meera', guests: 4, time: '7:30 PM', phone: '+91 90000 00000' },
-  { id: 'r2', name: 'Aarav', guests: 2, time: '8:00 PM', phone: '+91 90000 00000' },
-  { id: 'r3', name: 'Kabir', guests: 6, time: '9:15 PM', phone: '+91 90000 00000' },
-];
+import { supabase } from '@/lib/supabase/client';
 
 export function AdminReservationsClient() {
   const [date, setDate] = useState<Date | undefined>(new Date());
-  const rows = useMemo(() => demo, []);
+  const [reservations, setReservations] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      setLoading(true);
+      const { data } = await supabase
+        .from('reservations')
+        .select('*')
+        .order('created_at', { ascending: false });
+      setReservations(data || []);
+      setLoading(false);
+    }
+    load();
+  }, []);
+
+  const rows = useMemo(() => {
+    if (!date) return reservations;
+    const dateStr = format(date, 'yyyy-MM-dd');
+    return reservations.filter(r => r.date === dateStr || r.reservation_date === dateStr);
+  }, [date, reservations]);
 
   return (
     <div className="px-4 pb-16">
@@ -29,43 +44,50 @@ export function AdminReservationsClient() {
           <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
             <div className="text-sm font-semibold">Select date</div>
             <div className="mt-4">
-              <Calendar
-                mode="single"
-                selected={date}
-                onSelect={setDate}
-                className="rounded-2xl border border-luxury-gray-light bg-luxury-dark/30"
-              />
+              <Calendar mode="single" selected={date} onSelect={setDate}
+                className="rounded-2xl border border-luxury-gray-light bg-luxury-dark/30" />
             </div>
             <div className="mt-3 text-xs text-luxury-light/70">
-              Showing: {date ? format(date, 'PPP') : '—'}
+              Showing: {date ? format(date, 'PPP') : '—'} · {rows.length} reservation{rows.length !== 1 ? 's' : ''}
             </div>
           </Card>
 
           <Card className="overflow-hidden border border-luxury-gray-light bg-luxury-gray/40">
-            <Table>
-              <TableHeader>
-                <TableRow className="border-luxury-gray-light">
-                  <TableHead className="text-luxury-light/80">Name</TableHead>
-                  <TableHead className="text-luxury-light/80">Guests</TableHead>
-                  <TableHead className="text-luxury-light/80">Time</TableHead>
-                  <TableHead className="text-luxury-light/80">Phone</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((r) => (
-                  <TableRow key={r.id} className="border-luxury-gray-light">
-                    <TableCell className="font-medium">{r.name}</TableCell>
-                    <TableCell className="text-luxury-gold">{r.guests}</TableCell>
-                    <TableCell className="text-luxury-light/80">{r.time}</TableCell>
-                    <TableCell className="text-luxury-light/80">{r.phone}</TableCell>
+            {loading ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="h-6 w-6 animate-spin rounded-full border-2 border-luxury-gold border-t-transparent" />
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-luxury-gray-light">
+                    <TableHead className="text-luxury-light/80">Name</TableHead>
+                    <TableHead className="text-luxury-light/80">Guests</TableHead>
+                    <TableHead className="text-luxury-light/80">Time</TableHead>
+                    <TableHead className="text-luxury-light/80">Phone</TableHead>
+                    <TableHead className="text-luxury-light/80">Status</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {rows.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="py-8 text-center text-luxury-light/40">No reservations for this date</TableCell>
+                    </TableRow>
+                  ) : rows.map((r) => (
+                    <TableRow key={r.id} className="border-luxury-gray-light">
+                      <TableCell className="font-medium">{r.customer_name || r.name || 'Guest'}</TableCell>
+                      <TableCell className="text-luxury-gold">{r.guests || r.party_size || '—'}</TableCell>
+                      <TableCell className="text-luxury-light/80">{r.time_slot || r.time || '—'}</TableCell>
+                      <TableCell className="text-luxury-light/80">{r.customer_phone || r.phone || '—'}</TableCell>
+                      <TableCell className="capitalize text-luxury-light/80">{r.status || 'pending'}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
           </Card>
         </div>
       </div>
     </div>
   );
 }
-

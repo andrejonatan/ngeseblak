@@ -73,8 +73,8 @@ const BURGER_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1568901346375-23
 
 // ── Pasta ──────────────────────────────────────────────────────────────────
 const PASTA_IMAGES: Record<string, string> = {
-  'pasta-red-sauce': 'https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=400&auto=format&fit=crop&q=80',
-  'pasta-white-sauce': 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&auto=format&fit=crop&q=80',
+  'pasta-red-sauce': 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&auto=format&fit=crop&q=80',
+  'pasta-white-sauce': 'https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=400&auto=format&fit=crop&q=80',
   'pasta-mixed-sauce': 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=400&auto=format&fit=crop&q=80',
   'pasta-jumbo': 'https://images.unsplash.com/photo-1576402738587-4f748fff5ba1?w=400&auto=format&fit=crop&q=80',
   'pasta-makhni': 'https://images.unsplash.com/photo-1598866594230-a7c12756260f?w=400&auto=format&fit=crop&q=80',

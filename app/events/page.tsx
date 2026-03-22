@@ -1,5 +1,4 @@
 'use client';
-import React from 'react';
 
 import type { Metadata } from 'next';
 import { useEffect, useState } from 'react';
@@ -27,8 +26,6 @@ export default function EventsPage() {
   const [eventDate, setEventDate] = useState('');
   const [details, setDetails] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const { isGuest } = useUserInfo();
-  const [showEvGate, setShowEvGate] = React.useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
   const [bookingNumber, setBookingNumber] = useState('');
@@ -42,7 +39,6 @@ export default function EventsPage() {
   const isFormValid = name.trim().length >= 2 && isPhoneValid && eventType.trim().length > 0;
 
   async function handleSubmit(e: React.FormEvent) {
-    if (isGuest) { e.preventDefault(); setShowEvGate(true); return; }
     e.preventDefault();
     if (!isFormValid) return;
     setSubmitting(true);
@@ -202,20 +198,6 @@ export default function EventsPage() {
           </form>
         </Card>
       </div>
-      {showEvGate && (
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4" style={{background:'rgba(0,0,0,0.92)',backdropFilter:'blur(12px)'}}>
-          <div className="w-full max-w-md rounded-3xl p-8" style={{background:'linear-gradient(135deg,rgba(20,15,5,0.99),rgba(10,8,3,0.99))',border:'1px solid rgba(212,175,55,0.3)'}}>
-            <div className="text-center mb-6">
-              <div className="text-4xl mb-3">🔐</div>
-              <h2 className="text-xl font-semibold text-luxury-gold">Login Required</h2>
-              <p className="text-sm text-luxury-light/50 mt-2">Please login to send an event query.</p>
-            </div>
-            <button onClick={()=>setShowEvGate(false)} className="w-full rounded-xl bg-luxury-gold py-4 text-sm font-semibold text-black hover:bg-luxury-gold-light">
-              OK, I understand
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

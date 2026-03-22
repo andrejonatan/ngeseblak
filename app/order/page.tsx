@@ -1,4 +1,5 @@
 'use client';
+import React from 'react';
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -390,6 +391,8 @@ function CartContents({ onClose }: { onClose?: () => void }) {
 
 // ─── Order Page ──────────────────────────────────────────────────────────────
 export default function OrderPage() {
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
   const menuItemsSeed = useMenuItems();
   const cafeOpen = useCafeStatus();
   const [category, setCategory] = useState<FoodCategory | 'All'>('All');

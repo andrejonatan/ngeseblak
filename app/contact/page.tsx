@@ -1,10 +1,8 @@
 'use client';
-import React from 'react';
 
 import type { Metadata } from 'next';
 import { useSiteSettings } from '@/lib/hooks/use-site-settings';
 import { supabase } from '@/lib/supabase/client';
-import { useUserInfo } from '@/lib/hooks/use-user-info';
 import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -23,13 +21,10 @@ export default function ContactPage() {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const { isGuest } = useUserInfo();
-  const [showConGate, setShowConGate] = React.useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
 
   async function handleSubmit(e: React.FormEvent) {
-    if (isGuest) { e.preventDefault(); setShowConGate(true); return; }
     e.preventDefault();
     if (!name.trim() || !message.trim()) {
       setError('Please enter your name and message.');
@@ -206,20 +201,6 @@ export default function ContactPage() {
           </div>
         </div>
       </div>
-      {showConGate && (
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4" style={{background:'rgba(0,0,0,0.92)',backdropFilter:'blur(12px)'}}>
-          <div className="w-full max-w-md rounded-3xl p-8" style={{background:'linear-gradient(135deg,rgba(20,15,5,0.99),rgba(10,8,3,0.99))',border:'1px solid rgba(212,175,55,0.3)'}}>
-            <div className="text-center mb-6">
-              <div className="text-4xl mb-3">🔐</div>
-              <h2 className="text-xl font-semibold text-luxury-gold">Login Required</h2>
-              <p className="text-sm text-luxury-light/50 mt-2">Please login to send a message.</p>
-            </div>
-            <button onClick={()=>setShowConGate(false)} className="w-full rounded-xl bg-luxury-gold py-4 text-sm font-semibold text-black hover:bg-luxury-gold-light">
-              OK, I understand
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

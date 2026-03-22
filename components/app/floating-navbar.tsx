@@ -32,7 +32,7 @@ export function FloatingNavbar() {
   const pathname = usePathname();
   const cartCount = useCartStore((s) => s.totalItems());
   const cafeOpen = useCafeStatus();
-  const { userInfo, clearInfo } = useUserInfo();
+  const { userInfo, clearInfo, isGuest } = useUserInfo();
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => setMounted(true), []);
 
@@ -129,12 +129,18 @@ export function FloatingNavbar() {
                       {item.label}
                     </Link>
                   ))}
-                  <button
-                    onClick={clearInfo}
-                    className="mt-2 w-full rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400 hover:border-red-500/60 text-left"
-                  >
-                    👤 {userInfo.name || userInfo.phone || 'Guest'} · Sign Out
-                  </button>
+                  {isGuest ? (
+                    <Link href="/login" className="mt-2 block w-full rounded-xl border border-luxury-gold/50 bg-luxury-gold/10 px-4 py-3 text-sm text-luxury-gold hover:border-luxury-gold text-left">
+                      👤 Sign In / Login
+                    </Link>
+                  ) : (
+                    <button
+                      onClick={clearInfo}
+                      className="mt-2 w-full rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400 hover:border-red-500/60 text-left"
+                    >
+                      👤 {userInfo.name || userInfo.phone || 'Guest'} · Sign Out
+                    </button>
+                  )}
                 </div>
               </SheetContent>
             </Sheet>

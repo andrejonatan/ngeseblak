@@ -202,7 +202,7 @@ export function UserInfoPopup() {
             </div>
 
             <button
-              onClick={() => setUserInfo({ name: 'Guest', phone: '0000000000', address1: 'Guest', address2: '', city: '', pincode: '' })}
+              onClick={() => setUserInfo({ name: '', phone: '', address1: '', address2: '', city: '', pincode: '', isGuest: true })}
               className="w-full rounded-xl border border-luxury-gray-light/40 bg-transparent py-3 text-sm text-luxury-light/50 transition-all hover:border-luxury-gold/50 hover:text-luxury-light"
             >
               Continue as Guest

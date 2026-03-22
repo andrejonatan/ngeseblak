@@ -1,4 +1,5 @@
 'use client';
+import React from 'react';
 
 import type { Metadata } from 'next';
 import { supabase } from '@/lib/supabase/client';
@@ -39,6 +40,8 @@ const AddressSchema = z.object({
 });
 
 export default function CheckoutPage() {
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
   const router = useRouter();
   const lines = useCartStore((s) => s.lines);
   const subtotal = useCartStore((s) => s.subtotal());
@@ -308,7 +311,7 @@ export default function CheckoutPage() {
               <div className="space-y-2 text-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-luxury-light/80">Subtotal</span>
-                  <span>{formatInr(subtotal)}</span>
+                  <span>{mounted ? formatInr(subtotal) : '₹0'}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-luxury-light/80">Coupon</span>
@@ -327,7 +330,7 @@ export default function CheckoutPage() {
                 <Separator className="my-2 bg-luxury-gray-light" />
                 <div className="flex items-center justify-between text-base font-semibold">
                   <span>Total</span>
-                  <span className="text-luxury-gold">{formatInr(total)}</span>
+                  <span className="text-luxury-gold">{mounted ? formatInr(total) : '₹0'}</span>
                 </div>
               </div>
 

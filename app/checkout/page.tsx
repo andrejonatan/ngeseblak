@@ -319,13 +319,13 @@ export default function CheckoutPage() {
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-luxury-light/80">Discount</span>
-                  <span className={discountInr > 0 ? 'text-emerald-300' : ''}>-{formatInr(discountInr)}</span>
+                  <span className={discountInr > 0 ? 'text-emerald-300' : ''}>-{mounted ? formatInr(discountInr) : '₹0'}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-luxury-light/80">
                     Delivery fee {orderType === 'delivery' ? '(10–16 km radius)' : ''}
                   </span>
-                  <span>{formatInr(deliveryFee)}</span>
+                  <span>{mounted ? formatInr(deliveryFee) : '₹0'}</span>
                 </div>
                 <Separator className="my-2 bg-luxury-gray-light" />
                 <div className="flex items-center justify-between text-base font-semibold">

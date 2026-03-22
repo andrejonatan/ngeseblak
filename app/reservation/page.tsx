@@ -1,4 +1,5 @@
 'use client';
+import React from 'react';
 
 import Script from 'next/script';
 import { useMemo, useState, useEffect } from 'react';
@@ -159,6 +160,8 @@ function CafeFloorPlan({ sel, onSel }: { sel: number|null; onSel: (id:number)=>v
 
 export default function ReservationPage() {
   const router = useRouter();
+  const { isGuest } = useUserInfo();
+  const [showResGate, setShowResGate] = React.useState(false);
   const today = startOfDay(new Date());
   const maxDate = addDays(today, 7);
 
@@ -417,7 +420,7 @@ export default function ReservationPage() {
             <div>
               <Button
                 className="min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light disabled:cursor-not-allowed disabled:opacity-40"
-                onClick={payDeposit} disabled={!canSubmit}>
+                onClick={()=>{if(isGuest){setShowResGate(true);}else{payDeposit();}}} disabled={!canSubmit}>
                 {busy ? 'Processing…' : canSubmit ? `Confirm Booking · Pay ₹${depositInr}` : 'Fill all required fields'}
               </Button>
               {!selTable && <p className="mt-1 text-center text-xs text-amber-400">Please select a table</p>}
@@ -426,6 +429,21 @@ export default function ReservationPage() {
           </div>
         </div>
       </div>
+      {showResGate && (
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4" style={{background:'rgba(0,0,0,0.92)',backdropFilter:'blur(12px)'}}>
+          <div className="w-full max-w-md rounded-3xl p-8" style={{background:'linear-gradient(135deg,rgba(20,15,5,0.99),rgba(10,8,3,0.99))',border:'1px solid rgba(212,175,55,0.3)'}}>
+            <div className="text-center mb-6">
+              <div className="text-4xl mb-3">🔐</div>
+              <h2 className="text-xl font-semibold text-luxury-gold">Login Required</h2>
+              <p className="text-sm text-luxury-light/50 mt-2">Please login to book a table.</p>
+            </div>
+            <button onClick={()=>setShowResGate(false)} className="w-full rounded-xl bg-luxury-gold py-4 text-sm font-semibold text-black hover:bg-luxury-gold-light mb-3">
+              OK, I understand
+            </button>
+            <p className="text-center text-xs text-luxury-light/30">Fill your details in the welcome screen to continue</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

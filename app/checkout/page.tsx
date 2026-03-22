@@ -3,10 +3,10 @@ import React from 'react';
 
 import type { Metadata } from 'next';
 import { supabase } from '@/lib/supabase/client';
+import { useUserInfo } from '@/lib/hooks/use-user-info';
 import Link from 'next/link';
 import Script from 'next/script';
 import { useMemo, useState, useEffect } from 'react';
-import { useUserInfo } from '@/lib/hooks/use-user-info';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { z } from 'zod';
@@ -48,6 +48,8 @@ export default function CheckoutPage() {
   const discountInr = useCartStore((s) => s.discountInr);
   const couponCode = useCartStore((s) => s.couponCode);
   const clear = useCartStore((s) => s.clear);
+  const { isGuest, setUserInfo: setUI } = useUserInfo();
+  const [showLoginGate, setShowLoginGate] = React.useState(false);
 
   const [orderType, setOrderType] = useState<'delivery' | 'takeaway' | 'dine-in'>('delivery');
   const [form, setForm] = useState({
@@ -335,7 +337,7 @@ export default function CheckoutPage() {
               </div>
 
               <Button
-                onClick={pay}
+                onClick={() => { if (isGuest) { setShowLoginGate(true); } else { pay(); } }}
                 className="mt-4 min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light"
                 disabled={busy || lines.length === 0}
               >
@@ -354,7 +356,32 @@ export default function CheckoutPage() {
           </aside>
         </div>
       </div>
+      {showLoginGate && (
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4" style={{background:'rgba(0,0,0,0.92)',backdropFilter:'blur(12px)'}}>
+          <div className="w-full max-w-md rounded-3xl p-8" style={{background:'linear-gradient(135deg,rgba(20,15,5,0.99),rgba(10,8,3,0.99))',border:'1px solid rgba(212,175,55,0.3)'}}>
+            <div className="text-center mb-6">
+              <div className="text-4xl mb-3">🔐</div>
+              <h2 className="text-xl font-semibold text-luxury-gold">Login Required</h2>
+              <p className="text-sm text-luxury-light/50 mt-2">Please enter your details to place your order.</p>
+            </div>
+            <div className="space-y-3">
+              <input type="text" placeholder="Your name (optional)" onChange={e=>setUI({name:e.target.value})}
+                className="w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none"/>
+              <input type="tel" placeholder="10-digit phone number *" maxLength={10} onChange={e=>setUI({phone:e.target.value.replace(/\D/g,'').slice(0,10)})}
+                className="w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none"/>
+              <input type="text" placeholder="Address *" onChange={e=>setUI({address1:e.target.value})}
+                className="w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none"/>
+              <input type="text" placeholder="City" onChange={e=>setUI({city:e.target.value})}
+                className="w-full rounded-xl border border-luxury-gray-light bg-black/40 px-4 py-3 text-sm text-luxury-light placeholder:text-luxury-light/20 focus:border-luxury-gold focus:outline-none"/>
+              <button onClick={()=>{setUI({isGuest:false});setShowLoginGate(false);pay();}}
+                className="w-full rounded-xl bg-luxury-gold py-4 text-sm font-semibold text-black hover:bg-luxury-gold-light">
+                Login & Place Order →
+              </button>
+              <button onClick={()=>setShowLoginGate(false)} className="w-full text-center text-xs text-luxury-light/30 hover:text-luxury-light/50 py-1">Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-

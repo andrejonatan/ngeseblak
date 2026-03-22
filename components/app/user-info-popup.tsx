@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useUserInfo } from '@/lib/hooks/use-user-info';
 
 export function UserInfoPopup() {
-  const { hasInfo, setUserInfo, loaded } = useUserInfo();
+  const { hasInfo, setUserInfo, loaded, isGuest } = useUserInfo();
   const setCoupon = useCartStore(s => s.setCoupon);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');

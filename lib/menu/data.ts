@@ -35,19 +35,19 @@ const PIZZA_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1565299624946-b28
 
 // ── Chinese ────────────────────────────────────────────────────────────────
 const CHINESE_IMAGES: Record<string, string> = {
-  'chinese-spring-roll': 'https://images.unsplash.com/photo-1607330289024-1535c6b4e1c1?w=400&auto=format&fit=crop&q=80',
-  'chinese-paneer-momos': 'https://images.unsplash.com/photo-1626804475297-41608ea09aeb?w=400&auto=format&fit=crop&q=80',
-  'chinese-cheese-burst-momos': 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=400&auto=format&fit=crop&q=80',
-  'chinese-steam-momos': 'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=400&auto=format&fit=crop&q=80',
-  'chinese-fry-momos': 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&auto=format&fit=crop&q=80',
-  'chinese-kurkure-momos': 'https://images.unsplash.com/photo-1617093727343-374698b1b08d?w=400&auto=format&fit=crop&q=80',
-  'chinese-veg-manchurian': 'https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?w=400&auto=format&fit=crop&q=80',
-  'chinese-honey-chilli-potato': 'https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=400&auto=format&fit=crop&q=80',
+  'chinese-spring-roll': 'https://images.unsplash.com/photo-1669340781012-ae89fbac9fc3?w=400&auto=format&fit=crop&q=80',
+  'chinese-paneer-momos': 'https://images.unsplash.com/photo-1656759637476-1ea88a76d104?w=400&auto=format&fit=crop&q=80',
+  'chinese-cheese-burst-momos': 'https://images.unsplash.com/photo-1565311456123-0c9ace220ee2?w=400&auto=format&fit=crop&q=80',
+  'chinese-steam-momos': 'https://images.unsplash.com/photo-1666613710025-4b599aad148e?w=400&auto=format&fit=crop&q=80',
+  'chinese-fry-momos': 'https://images.unsplash.com/photo-1738608084602-f9543952188e?w=400&auto=format&fit=crop&q=80',
+  'chinese-kurkure-momos': 'https://images.unsplash.com/photo-1648146956428-c4820b34d54e?w=400&auto=format&fit=crop&q=80',
+  'chinese-veg-manchurian': 'https://images.unsplash.com/photo-1625398407796-82650a8c135f?w=400&auto=format&fit=crop&q=80',
+  'chinese-honey-chilli-potato': 'https://images.unsplash.com/photo-1676976197902-4a01ee87cd78?w=400&auto=format&fit=crop&q=80',
   'chinese-veg-noodles': 'https://images.unsplash.com/photo-1555126634-323283e090fa?w=400&auto=format&fit=crop&q=80',
-  'chinese-hakka-noodles': 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&auto=format&fit=crop&q=80',
-  'chinese-szechuan-noodles': 'https://images.unsplash.com/photo-1552611052-33e04de081de?w=400&auto=format&fit=crop&q=80',
-  'chinese-singaporean-noodles': 'https://images.unsplash.com/photo-1617093727343-374698b1b08d?w=400&auto=format&fit=crop&q=80',
-  'chinese-chili-garlic-noodles': 'https://images.unsplash.com/photo-1602802150875-a2aebd1ddf25?w=400&auto=format&fit=crop&q=80',
+  'chinese-hakka-noodles': 'https://images.unsplash.com/photo-1617622141573-2e00d8818f3f?w=400&auto=format&fit=crop&q=80',
+  'chinese-szechuan-noodles': 'https://images.unsplash.com/photo-1730043033893-1516fd37ef04?w=400&auto=format&fit=crop&q=80',
+  'chinese-singaporean-noodles': 'https://images.unsplash.com/photo-1565976469782-7c92daebc42e?w=400&auto=format&fit=crop&q=80',
+  'chinese-chili-garlic-noodles': 'https://images.unsplash.com/photo-1617622141573-2e00d8818f3f?w=400&auto=format&fit=crop&q=80',
 };
 const CHINESE_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=400&auto=format&fit=crop&q=80';
 

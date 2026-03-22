@@ -144,7 +144,7 @@ const BEVERAGE_IMAGES: Record<string, string> = {
   'drink-sprite': 'https://images.unsplash.com/photo-1721780793069-5576631f1b46?w=400&auto=format&fit=crop&q=80',
   'drink-water': 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400&auto=format&fit=crop&q=80',
   'lassi-meethi': 'https://images.unsplash.com/photo-1738986589529-4e64555b399a?w=400&auto=format&fit=crop&q=80',
-  'lassi-namkeen': 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400&auto=format&fit=crop&q=80',
+  'lassi-namkeen': 'https://images.unsplash.com/photo-1692620609860-be6717812f71?w=400&auto=format&fit=crop&q=80',
   'kullar-chai-simple': 'https://images.unsplash.com/photo-1630748662359-40a2105640c7?w=400&auto=format&fit=crop&q=80',
   'kullar-chai-adrak': 'https://images.unsplash.com/photo-1666196389175-630e3b80ad91?w=400&auto=format&fit=crop&q=80',
   'kullar-chai-elaichi': 'https://images.unsplash.com/photo-1708782340355-5402aaf57201?w=400&auto=format&fit=crop&q=80',

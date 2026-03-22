@@ -152,13 +152,13 @@ const BEVERAGE_IMAGES: Record<string, string> = {
 const BEVERAGE_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&auto=format&fit=crop&q=80';
 
 // ── Tacos ──────────────────────────────────────────────────────────────────
-const TACOS_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=400&auto=format&fit=crop&q=80';
+const TACOS_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1703073185774-a38e4e68c205?w=400&auto=format&fit=crop&q=80';
 
 // ── Stubs ──────────────────────────────────────────────────────────────────
 const STUBS_IMAGES: Record<string, string> = {
   'stub-plain-garlic-bread': 'https://images.unsplash.com/photo-1573140401552-3fab0b24306f?w=400&auto=format&fit=crop&q=80',
   'stub-stuffed-garlic-bread': 'https://images.unsplash.com/photo-1772223460178-409a9ae69c99?w=400&auto=format&fit=crop&q=80',
-  'stub-calzone-pocket': 'https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=400&auto=format&fit=crop&q=80',
+  'stub-calzone-pocket': 'https://images.unsplash.com/photo-1753656681797-3234c89d6d4d?w=400&auto=format&fit=crop&q=80',
 };
 const STUBS_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1573140401552-3fab0b24306f?w=400&auto=format&fit=crop&q=80';
 

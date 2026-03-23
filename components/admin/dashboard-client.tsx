@@ -1,4 +1,5 @@
 'use client';
+import { supabase } from '@/lib/supabase/client';
 import { addDays, format } from 'date-fns';
 import { OrderBell, stopOrderBell } from '@/components/admin/order-bell';
 import { SplineBackground } from '@/components/admin/spline-background';
@@ -21,12 +22,7 @@ import {
   ShoppingBag, Users, TrendingUp, Clock, MapPin,
   ChefHat, ArrowLeft, RefreshCw,
 } from 'lucide-react';
-import { createClient } from '@supabase/supabase-js';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 type DashboardStats = {

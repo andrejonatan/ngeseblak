@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useUserInfo } from '@/lib/hooks/use-user-info';
 
 export function UserInfoPopup() {
-  const { hasInfo, setUserInfo, loaded } = useUserInfo();
+  const { hasInfo, setUserInfo, loaded, isGuest } = useUserInfo();
   const setCoupon = useCartStore(s => s.setCoupon);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -54,7 +54,7 @@ export function UserInfoPopup() {
   }
 
   if (!loaded) return null;
-  // Keep popup open to show welcome coupon
+  if (isGuest) return null;
   if (hasInfo && !welcomeCoupon) return null;
 
   return (
@@ -195,6 +195,17 @@ export function UserInfoPopup() {
               </button>
             )}
 
+            <div className="flex items-center gap-3 mt-2">
+              <div className="h-px flex-1 bg-luxury-gray-light/30" />
+              <span className="text-xs text-luxury-light/30">or</span>
+              <div className="h-px flex-1 bg-luxury-gray-light/30" />
+            </div>
+            <button
+              onClick={() => setUserInfo({ isGuest: true })}
+              className="w-full rounded-xl border border-luxury-gray-light bg-luxury-dark/30 py-3 text-sm text-luxury-light/70 hover:border-luxury-gold hover:text-luxury-light transition-all"
+            >
+              Continue as Guest
+            </button>
             <p className="text-center text-[11px] text-luxury-light/25 leading-relaxed">
               Your details are stored only on your device. Fields marked * are required.
             </p>

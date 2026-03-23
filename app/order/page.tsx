@@ -327,6 +327,8 @@ function ChineseDialog({
 
 // ─── Cart Contents ───────────────────────────────────────────────────────────
 function CartContents({ onClose }: { onClose?: () => void }) {
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
   const lines = useCartStore((s) => s.lines);
   const inc = useCartStore((s) => s.inc);
   const dec = useCartStore((s) => s.dec);
@@ -377,7 +379,7 @@ function CartContents({ onClose }: { onClose?: () => void }) {
       <div className="mt-4 rounded-2xl border border-luxury-gray-light bg-luxury-gray/40 p-4">
         <div className="flex items-center justify-between text-sm">
           <span className="text-luxury-light/80">Subtotal</span>
-          <span className="font-medium">{formatInr(subtotal)}</span>
+          <span className="font-medium">{mounted ? formatInr(subtotal) : '₹0'}</span>
         </div>
         <Link href="/cart" onClick={onClose}>
           <Button className="mt-4 min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light">
@@ -535,7 +537,7 @@ export default function OrderPage() {
         <div className="mx-auto flex w-full max-w-6xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <div className="text-sm font-medium">{cartCount} items</div>
-            <div className="text-xs text-luxury-light/70">{formatInr(subtotal)}</div>
+            <div className="text-xs text-luxury-light/70">{mounted ? formatInr(subtotal) : '₹0'}</div>
           </div>
           <Sheet>
             <SheetTrigger asChild>

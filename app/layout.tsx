@@ -15,7 +15,7 @@ const playfair = Playfair_Display({
   display: 'swap',
 });
 
-const BASE_URL = 'https://blossomcafe.in';
+const BASE_URL = 'https://theblossomcafe.in';
 const OG_IMAGE = 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1200&auto=format&fit=crop&q=80';
 
 export const metadata: Metadata = {

@@ -4,7 +4,6 @@ import { useMemo } from 'react';
 import { usePathname } from 'next/navigation';
 import { FloatingNavbar } from '@/components/app/floating-navbar';
 import { SiteFooter } from '@/components/app/site-footer';
-import { WhatsAppFloat } from '@/components/app/whatsapp-float';
 import { UserInfoProvider } from '@/lib/hooks/use-user-info';
 import { UserInfoPopup } from '@/components/app/user-info-popup';
 
@@ -28,7 +27,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {!isAdminRoute && (
         <>
           <SiteFooter />
-          <WhatsAppFloat />
         </>
       )}
     </div>

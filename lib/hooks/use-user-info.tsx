@@ -64,7 +64,7 @@ export function UserInfoProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const isGuest = loaded && !!userInfo.isGuest;
-  const hasInfo = loaded && (!!(userInfo.phone && !userInfo.isGuest) || !!userInfo.isGuest);
+  const hasInfo = loaded && !!(userInfo.phone && !userInfo.isGuest);
 
   return (
     <UserInfoContext.Provider value={{ userInfo, setUserInfo, hasInfo, isGuest, clearInfo, loaded }}>

@@ -63,12 +63,12 @@ export function UserInfoPopup() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         className="fixed inset-0 z-[99999] flex items-center justify-center p-4"
-        style={{ background: 'rgba(0,0,0,0.92)', backdropFilter: 'blur(12px)' }}
+        style={{ background: 'rgba(0,0,0,0.85)' }}
       >
         <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 24 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ type: 'spring', damping: 20, delay: 0.1 }}
+          transition={{ type: 'tween', duration: 0.2 }}
           className="w-full max-w-md overflow-hidden rounded-3xl overflow-y-auto max-h-[90dvh]"
           style={{
             background: 'linear-gradient(135deg, rgba(20,15,5,0.99) 0%, rgba(10,8,3,0.99) 100%)',

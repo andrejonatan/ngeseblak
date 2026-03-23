@@ -2,6 +2,7 @@
 
 import type { Metadata } from 'next';
 import { supabase } from '@/lib/supabase/client';
+import { GuestGuard } from '@/components/app/guest-guard';
 import Link from 'next/link';
 import Script from 'next/script';
 import { useMemo, useState, useEffect } from 'react';

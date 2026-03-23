@@ -33,6 +33,7 @@ export function FloatingNavbar() {
   const cartCount = useCartStore((s) => s.totalItems());
   const cafeOpen = useCafeStatus();
   const { userInfo, clearInfo, isGuest } = useUserInfo();
+  const [sheetOpen, setSheetOpen] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => setMounted(true), []);
 
@@ -102,7 +103,7 @@ export function FloatingNavbar() {
           </Link>
 
           <div className="md:hidden">
-            <Sheet>
+            <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
               <SheetTrigger asChild>
                 <Button
                   variant="outline"
@@ -131,14 +132,14 @@ export function FloatingNavbar() {
                   ))}
                   {isGuest ? (
                     <button
-                      onClick={clearInfo}
+                      onClick={() => { setSheetOpen(false); setTimeout(clearInfo, 300); }}
                       className="mt-2 w-full rounded-xl border border-luxury-gold/40 bg-luxury-gold/10 px-4 py-3 text-sm text-luxury-gold hover:border-luxury-gold text-left"
                     >
                       👤 Sign In / Login
                     </button>
                   ) : (
                     <button
-                      onClick={clearInfo}
+                      onClick={() => { setSheetOpen(false); setTimeout(clearInfo, 300); }}
                       className="mt-2 w-full rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400 hover:border-red-500/60 text-left"
                     >
                       👤 {userInfo.name || userInfo.phone || 'Guest'} · Sign Out

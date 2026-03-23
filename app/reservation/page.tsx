@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/lib/supabase/client';
+import { GuestGuard } from '@/components/app/guest-guard';
 
 
 
@@ -415,11 +416,13 @@ export default function ReservationPage() {
             )}
 
             <div>
+              <GuestGuard message="Please login to book a table.">
               <Button
                 className="min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light disabled:cursor-not-allowed disabled:opacity-40"
                 onClick={payDeposit} disabled={!canSubmit}>
                 {busy ? 'Processing…' : canSubmit ? `Confirm Booking · Pay ₹${depositInr}` : 'Fill all required fields'}
               </Button>
+              </GuestGuard>
               {!selTable && <p className="mt-1 text-center text-xs text-amber-400">Please select a table</p>}
               <p className="mt-2 text-center text-xs text-luxury-light/40">Deposit adjusted in final bill at cafe</p>
             </div>

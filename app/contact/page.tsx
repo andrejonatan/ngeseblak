@@ -5,6 +5,7 @@ import { useSiteSettings } from '@/lib/hooks/use-site-settings';
 import { supabase } from '@/lib/supabase/client';
 import { useState } from 'react';
 import Link from 'next/link';
+import { GuestGuard } from '@/components/app/guest-guard';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -126,6 +127,7 @@ export default function ContactPage() {
                     {error}
                   </div>
                 )}
+                <GuestGuard message="Please login to send a message.">
                 <Button
                   type="submit"
                   disabled={submitting}
@@ -133,6 +135,7 @@ export default function ContactPage() {
                 >
                   {submitting ? 'Sending…' : 'Send Message'}
                 </Button>
+                </GuestGuard>
               </form>
             )}
           </Card>

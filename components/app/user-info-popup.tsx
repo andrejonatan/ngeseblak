@@ -195,19 +195,6 @@ export function UserInfoPopup() {
               </button>
             )}
 
-            <div className="flex items-center gap-3 my-1">
-              <div className="h-px flex-1 bg-luxury-gray-light/30" />
-              <span className="text-xs text-luxury-light/30">or</span>
-              <div className="h-px flex-1 bg-luxury-gray-light/30" />
-            </div>
-
-            <button
-              onClick={() => setUserInfo({ name: '', phone: '', address1: '', address2: '', city: '', pincode: '', isGuest: true })}
-              className="w-full rounded-xl border border-luxury-gray-light/40 bg-transparent py-3 text-sm text-luxury-light/50 transition-all hover:border-luxury-gold/50 hover:text-luxury-light"
-            >
-              Continue as Guest
-            </button>
-
             <p className="text-center text-[11px] text-luxury-light/25 leading-relaxed">
               Your details are stored only on your device. Fields marked * are required.
             </p>

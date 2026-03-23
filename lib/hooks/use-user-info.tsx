@@ -9,18 +9,16 @@ export interface UserInfo {
   address2: string;
   city: string;
   pincode: string;
-  isGuest?: boolean;
 }
 
 const defaultInfo: UserInfo = {
-  name: '', phone: '', address1: '', address2: '', city: '', pincode: '', isGuest: false
+  name: '', phone: '', address1: '', address2: '', city: '', pincode: ''
 };
 
 interface UserInfoContextType {
   userInfo: UserInfo;
   setUserInfo: (info: Partial<UserInfo>) => void;
   hasInfo: boolean;
-  isGuest: boolean;
   clearInfo: () => void;
   loaded: boolean;
 }
@@ -29,7 +27,6 @@ const UserInfoContext = createContext<UserInfoContextType>({
   userInfo: defaultInfo,
   setUserInfo: () => {},
   hasInfo: false,
-  isGuest: false,
   clearInfo: () => {},
   loaded: false,
 });
@@ -43,7 +40,7 @@ export function UserInfoProvider({ children }: { children: React.ReactNode }) {
       const saved = localStorage.getItem('blossom_user_info');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.phone || parsed.isGuest) setUserInfoState(parsed);
+        if (parsed.name && parsed.phone) setUserInfoState(parsed);
       }
     } catch {}
     setLoaded(true);
@@ -63,11 +60,10 @@ export function UserInfoProvider({ children }: { children: React.ReactNode }) {
     try { useCartStore.getState().clear(); } catch {}
   }, []);
 
-  const isGuest = loaded && !!userInfo.isGuest;
-  const hasInfo = loaded && !!(userInfo.phone && !userInfo.isGuest);
+  const hasInfo = loaded && !!(userInfo.name && userInfo.phone);
 
   return (
-    <UserInfoContext.Provider value={{ userInfo, setUserInfo, hasInfo, isGuest, clearInfo, loaded }}>
+    <UserInfoContext.Provider value={{ userInfo, setUserInfo, hasInfo, clearInfo, loaded }}>
       {children}
     </UserInfoContext.Provider>
   );

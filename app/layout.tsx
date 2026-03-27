@@ -16,10 +16,14 @@ const playfair = Playfair_Display({
 });
 
 const BASE_URL = 'https://theblossomcafe.in';
-const OG_IMAGE = 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1200&auto=format&fit=crop&q=80';
+const OG_IMAGE = '/logo.jpg';
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
+  icons: {
+    icon: '/logo.jpg',
+    apple: '/logo.jpg',
+  },
 
   title: {
     default: 'Blossom Cafe | 100% Veg Restaurant in Paonta Sahib | Pizza, Chinese, Burgers',

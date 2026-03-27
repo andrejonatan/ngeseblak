@@ -45,10 +45,10 @@ export default function AboutPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             {[
-              'https://images.unsplash.com/photo-1541544181074-e07ce70d4f08?auto=format&fit=crop&w=1200&q=70',
-              'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=70',
-              'https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&w=1200&q=70',
-              'https://images.unsplash.com/photo-1525097487452-6278ff080c31?auto=format&fit=crop&w=1200&q=70',
+              '/cafe1.jpg',
+              '/cafe2.jpg',
+              '/cafe3.jpg',
+              '/cafe4.jpg',
             ].map((src) => (
               <div key={src} className="relative h-44 overflow-hidden rounded-2xl border border-luxury-gray-light">
                 <Image src={src} alt="Blossom gallery" fill className="object-cover" />

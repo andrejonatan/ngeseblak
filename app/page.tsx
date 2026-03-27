@@ -305,10 +305,10 @@ export default function HomePage() {
             className="grid gap-3 sm:grid-cols-2"
           >
             {[
-              'https://images.unsplash.com/photo-1525268323446-0505b6fe7778?auto=format&fit=crop&w=1200&q=70',
-              'https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1200&q=70',
-              'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=70',
-              'https://images.unsplash.com/photo-1532634896-26909d0d4b3d?auto=format&fit=crop&w=1200&q=70',
+              '/cafe1.jpg',
+              '/cafe2.jpg',
+              '/cafe3.jpg',
+              '/cafe4.jpg',
             ].map((src) => (
               <div key={src} className="relative h-40 overflow-hidden rounded-2xl border border-luxury-gray-light">
                 <Image src={src} alt="Gallery" fill className="object-cover" />

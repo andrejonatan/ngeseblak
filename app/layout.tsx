@@ -21,7 +21,7 @@ const OG_IMAGE = '/logo.jpg';
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   icons: {
-    icon: '/logo.jpg',
+    icon: '/favicon.ico',
     apple: '/logo.jpg',
   },
 
@@ -216,7 +216,7 @@ export default function RootLayout({
         <meta name="theme-color" content="#D4AF37" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="Blossom Cafe" />
+        <meta name="apple-mobile-web-app-title" content="The Blossom Cafe" />
         {/* Language */}
         <meta httpEquiv="content-language" content="en-IN" />
       </head>

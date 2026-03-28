@@ -101,6 +101,24 @@ export default function CheckoutPage() {
         special_instructions: '',
       });
       if (error) console.error('Save order error:', error);
+
+      // Increment coupon used_count if coupon was applied
+      if (couponCode) {
+        await supabase
+          .from('coupons')
+          .rpc('increment_used_count', { coupon_code: couponCode })
+          .then(async () => {
+            // Check if usage limit reached and deactivate
+            const { data: c } = await supabase
+              .from('coupons')
+              .select('used_count, usage_limit')
+              .eq('code', couponCode)
+              .single();
+            if (c && c.usage_limit && c.used_count >= c.usage_limit) {
+              await supabase.from('coupons').update({ is_active: false }).eq('code', couponCode);
+            }
+          });
+      }
     } catch(err) { console.error('Save order error:', err); }
   }
 

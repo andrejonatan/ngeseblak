@@ -79,12 +79,12 @@ export const useCartStore = create<CartState>()(
       totalItems: () => get().lines.reduce((sum, l) => sum + l.qty, 0),
     }),
     {
-      name: 'blossom-cart-v1',
+      name: 'blossom-cart-v2',
       version: 1,
       partialize: (s) => ({
         lines: s.lines,
-        couponCode: s.couponCode,
-        discountInr: s.discountInr,
+        // couponCode and discountInr not persisted — clears on reload
+        // discountInr not persisted — clears on reload
       }),
     }
   )

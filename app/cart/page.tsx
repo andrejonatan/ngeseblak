@@ -35,7 +35,7 @@ export default function CartPage() {
 
   useEffect(() => {
     setMounted(true);
-    if (couponCode) setCode(couponCode);
+    // Coupon clears on reload — user must re-enter
   }, []);
 
   // Auto-validate coupon when mounted
@@ -57,6 +57,16 @@ export default function CartPage() {
   }, [orderType, subtotal]);
 
   const total = Math.max(0, subtotal - discountInr + deliveryFee);
+
+  if (!mounted) return (
+    <div className="px-4 pb-16">
+      <div className="mx-auto w-full max-w-5xl pt-6">
+        <div className="flex h-64 items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-luxury-gold border-t-transparent" />
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div className="px-4 pb-16">
@@ -169,7 +179,7 @@ export default function CartPage() {
               <div className="mt-3 flex gap-2">
                 <Input
                   value={code}
-                  onChange={(e) => setCode(e.target.value)}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
                   placeholder="Enter code (e.g. BLOSSOM100)"
                   className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light placeholder:text-luxury-light/50"
                 />

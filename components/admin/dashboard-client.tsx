@@ -2319,29 +2319,7 @@ export function AdminDashboardClient() {
     supabase.from('settings').select('value').eq('key', 'cafe_open').single()
       .then(({ data }) => setCafeOpen(data?.value !== 'false'));
 
-    // Auto open at 9am, auto close at 10pm — check every minute
-    async function checkAutoHours() {
-      const now = new Date();
-      const hour = now.getHours();
-      const isBusinessHours = hour >= 9 && hour < 22; // 9am to 10pm
-
-      const { data } = await supabase.from('settings').select('value').eq('key', 'cafe_open').single();
-      const currentlyOpen = data?.value !== 'false';
-
-      if (isBusinessHours && !currentlyOpen) {
-        // Auto open at 9am
-        await supabase.from('settings').upsert({ key: 'cafe_open', value: 'true', updated_at: new Date().toISOString() });
-        setCafeOpen(true);
-      } else if (!isBusinessHours && currentlyOpen) {
-        // Auto close at 10pm
-        await supabase.from('settings').upsert({ key: 'cafe_open', value: 'false', updated_at: new Date().toISOString() });
-        setCafeOpen(false);
-      }
-    }
-
-    checkAutoHours(); // Run immediately on load
-    const interval = setInterval(checkAutoHours, 60 * 1000); // Check every minute
-    return () => clearInterval(interval);
+    return () => {};
   }, []);
 
   async function toggleCafeStatus() {

@@ -153,6 +153,12 @@ export const SIMPLE_MENU_ITEMS: SimpleMenuItem[] = [
   { id: 'maggie-masala', name: 'Masala Maggie', price: 80, category: 'Maggie' },
   { id: 'maggie-cheese', name: 'Cheese Maggie', price: 110, category: 'Maggie' },
   { id: 'maggie-tandoori', name: 'Tandoori Maggie', price: 130, category: 'Maggie' },
+  // Sandwich
+  { id: 'sandwich-veggies', name: 'Veggies Sandwich', price: 80, category: 'Sandwich' },
+  { id: 'sandwich-grilled-corn', name: 'Grilled Corn Sandwich', price: 90, category: 'Sandwich' },
+  { id: 'sandwich-paneer-grilled', name: 'Paneer Grilled Sandwich', price: 110, category: 'Sandwich' },
+  { id: 'sandwich-cheesy-grilled', name: 'Cheesy Grilled Sandwich', price: 110, category: 'Sandwich' },
+  { id: 'sandwich-chips', name: 'Chips Sandwich', price: 90, category: 'Sandwich' },
 ];
 
 export const MENU_CATEGORY_ORDER: FoodCategory[] = [
@@ -170,4 +176,5 @@ export const MENU_CATEGORY_ORDER: FoodCategory[] = [
   'Maggie',
   'Coffee',
   'Beverages',
+  'Sandwich',
 ];

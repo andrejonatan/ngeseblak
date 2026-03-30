@@ -169,6 +169,7 @@ const MAGGIE_IMAGES: Record<string, string> = {
   'maggie-cheese': 'https://images.unsplash.com/photo-1585410304004-56ae05651552?w=400&auto=format&fit=crop&q=80',
   'maggie-tandoori': 'https://images.unsplash.com/photo-1622289211869-4bf123249abf?w=400&auto=format&fit=crop&q=80',
 };
+const SANDWICH_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400&auto=format&fit=crop&q=80';
 const MAGGIE_IMAGE_DEFAULT = 'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=400&auto=format&fit=crop&q=80';
 
 export const menuItemsSeed: MenuItem[] = [
@@ -248,6 +249,9 @@ export const menuItemsSeed: MenuItem[] = [
         break;
       case 'Maggie':
         imageUrl = MAGGIE_IMAGES[i.id] ?? MAGGIE_IMAGE_DEFAULT;
+        break;
+      case 'Sandwich':
+        imageUrl = SANDWICH_IMAGE_DEFAULT;
         break;
       default:
         imageUrl = undefined;

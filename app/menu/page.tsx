@@ -136,22 +136,7 @@ export default function MenuPage() {
                       NEW
                     </div>
                   )}
-                  <Button
-                    onClick={() => {
-                      if (item.category === 'Pizza') {
-                        setPizzaDialog({ open: true, itemId: item.id });
-                      } else if (item.category === 'Coffee') {
-                        setCoffeeDialog({ open: true, itemId: item.id });
-                      } else if (item.category === 'Chinese') {
-                        setChineseDialog({ open: true, itemId: item.id });
-                      } else {
-                        add(item, 1);
-                      }
-                    }}
-                    className="min-h-touch bg-luxury-gold text-black hover:bg-luxury-gold-light"
-                  >
-                    Add
-                  </Button>
+
                 </div>
               </div>
             </Card>

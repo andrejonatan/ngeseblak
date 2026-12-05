@@ -1,371 +1,441 @@
 'use client';
 
-import type { Metadata } from 'next';
-import { supabase } from '@/lib/supabase/client';
-import { GuestGuard } from '@/components/app/guest-guard';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Script from 'next/script';
-import { useMemo, useState, useEffect } from 'react';
-import { useUserInfo } from '@/lib/hooks/use-user-info';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { z } from 'zod';
+import { toast } from 'sonner';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Flame,
+  ImagePlus,
+  Loader2,
+  Minus,
+  Plus,
+  QrCode,
+  ShoppingBag,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import { supabase } from '@/lib/supabase/client';
+import { useCartStore } from '@/lib/cart/store';
+import { formatRupiah } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useCartStore } from '@/lib/cart/store';
-
-
-
-declare global {
-  interface Window {
-    Razorpay?: any;
-  }
-}
-
-function formatInr(v: number) {
-  return `₹${v.toFixed(0)}`;
-}
-
-const AddressSchema = z.object({
-  name: z.string().min(2),
-  phone: z.string().min(10),
-  line1: z.string().min(3),
-  line2: z.string().optional(),
-  city: z.string().min(2),
-  pincode: z.string().min(5),
-});
 
 export default function CheckoutPage() {
   const router = useRouter();
   const lines = useCartStore((s) => s.lines);
-  const subtotal = useCartStore((s) => s.subtotal());
-  const discountInr = useCartStore((s) => s.discountInr);
-  const couponCode = useCartStore((s) => s.couponCode);
+  const inc = useCartStore((s) => s.inc);
+  const dec = useCartStore((s) => s.dec);
+  const remove = useCartStore((s) => s.remove);
   const clear = useCartStore((s) => s.clear);
+  const subtotal = useCartStore((s) => s.subtotal());
 
-  const [orderType, setOrderType] = useState<'delivery' | 'takeaway' | 'dine-in'>('delivery');
-  const [form, setForm] = useState({
-    name: '',
-    phone: '',
-    line1: '',
-    line2: '',
-    city: '',
-    pincode: '',
-    tablePreference: '',
-  });
-  const { userInfo } = useUserInfo();
+  const [mounted, setMounted] = useState(false);
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [qrisSrc, setQrisSrc] = useState('/qris-merchant.jpeg');
 
-  // Auto-fill form from saved user info
   useEffect(() => {
-    if (userInfo.phone || userInfo.name) {
-      setForm(prev => ({
-        ...prev,
-        name: prev.name || userInfo.name || '',
-        phone: prev.phone || userInfo.phone || '',
-        line1: prev.line1 || userInfo.address1 || '',
-        line2: prev.line2 || userInfo.address2 || '',
-        city: prev.city || userInfo.city || '',
-        pincode: prev.pincode || userInfo.pincode || '',
-      }));
-    }
-  }, [userInfo]);
+    setMounted(true);
+  }, []);
 
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
-  const deliveryFee = useMemo(() => {
-    if (orderType !== 'delivery') return 0;
-    if (subtotal === 0) return 0;
-    return subtotal < 500 ? 100 : 0;
-  }, [orderType, subtotal]);
-  const total = Math.max(0, subtotal - discountInr + deliveryFee);
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-  async function saveOrder(orderNumber: string) {
-    try {
-      const { error } = await supabase.from('orders').insert({
-        order_number: orderNumber,
-        status: 'pending',
-        items: lines.map(l => ({ id: l.itemId, name: l.name, qty: l.qty, price: l.unitPrice })),
-        pricing: { subtotal, deliveryFee, discount: discountInr, total },
-        delivery_info: {
-          type: orderType,
-          name: form.name,
-          phone: form.phone,
-          address: orderType === 'delivery' ? [form.line1, form.line2, form.city, form.pincode].filter(Boolean).join(', ') : '',
-        },
-        payment_info: { method: 'razorpay', status: 'paid', amount: total },
-        special_instructions: '',
-      });
-      if (error) console.error('Save order error:', error);
-
-      // Increment coupon used_count if coupon was applied
-      if (couponCode) {
-        await supabase.rpc('increment_used_count', { coupon_code: couponCode });
-        const { data: c } = await supabase
-          .from('coupons')
-          .select('used_count, usage_limit')
-          .eq('code', couponCode)
-          .single();
-        if (c && c.usage_limit && c.used_count >= c.usage_limit) {
-          await supabase.from('coupons').update({ is_active: false }).eq('code', couponCode);
-        }
-      }
-    } catch(err) { console.error('Save order error:', err); }
-  }
-
-  async function pay() {
-    setError(null);
-    if (lines.length === 0) {
-      setError('Your cart is empty.');
+    if (!file.type.startsWith('image/')) {
+      toast.error('File harus berupa gambar (JPG, PNG, WEBP, dll).');
       return;
     }
-    if (orderType === 'delivery') {
-      const parsed = AddressSchema.safeParse(form);
-      if (!parsed.success) {
-        setError('Please fill in a valid delivery address and phone number.');
-        return;
-      }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Ukuran gambar maksimal 5 MB.');
+      return;
     }
 
-    setBusy(true);
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setProofFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    toast.success('Screenshot bukti transfer dipilih.');
+  }
+
+  async function handleSubmitOrder() {
+    if (lines.length === 0) {
+      toast.error('Keranjang masih kosong. Pilih menu terlebih dahulu.');
+      return;
+    }
+    if (!proofFile) {
+      toast.error('Harap upload screenshot bukti pembayaran QRIS terlebih dahulu.');
+      return;
+    }
+
+    setSubmitting(true);
     try {
-      const receipt = `blossom_${Date.now()}`;
-      const orderRes = await fetch('/api/razorpay/order', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ amountInr: total, receipt }),
-      });
-      if (!orderRes.ok) throw new Error('Could not create payment order.');
-      const order = await orderRes.json();
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
 
-      const orderNumber = `BC${new Date().toISOString().slice(2, 10).replaceAll('-', '')}${String(
-        Math.floor(Math.random() * 9000) + 1000
-      )}`;
-
-      const key =
-        process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
-        (typeof order?.key === 'string' ? order.key : '');
-
-      // If Razorpay script or keys aren't configured, complete in mock mode.
-      if (!window.Razorpay || !key || order.mode === 'mock') {
-        await saveOrder(orderNumber);
-        await fetch('/api/notifications/whatsapp/order-placed', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ orderNumber, totalInr: total }),
-        }).catch(() => {});
-        clear();
-        router.push(`/confirmation?orderNumber=${encodeURIComponent(orderNumber)}&orderType=${orderType}`);
+      if (userError || !user) {
+        toast.error('Sesi login tidak ditemukan. Silakan login terlebih dahulu.');
+        router.push('/login?redirect=/checkout');
         return;
       }
 
-      const rzp = new window.Razorpay({
-        key,
-        amount: order.amount,
-        currency: order.currency || 'INR',
-        name: 'Blossom Cafe',
-        description: 'Order payment',
-        order_id: order.orderId,
-        prefill: { name: form.name, contact: form.phone },
-        theme: { color: '#D4AF37' },
-        handler: async () => {
-          await saveOrder(orderNumber);
-          await fetch('/api/notifications/whatsapp/order-placed', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ orderNumber, totalInr: total }),
-          }).catch(() => {});
-          clear();
-          router.push(`/confirmation?orderNumber=${encodeURIComponent(orderNumber)}&orderType=${orderType}`);
-        },
-      });
-      rzp.open();
-    } catch (e: any) {
-      setError(e?.message || 'Payment failed. Please try again.');
+      // 1. Upload bukti bayar ke bucket payment-proofs
+      const fileExt = proofFile.name.split('.').pop()?.toLowerCase() || 'jpg';
+      const filePath = `${user.id}/${Date.now()}-${Math.random()
+        .toString(36)
+        .slice(2, 8)}.${fileExt}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('payment-proofs')
+        .upload(filePath, proofFile, {
+          cacheControl: '3600',
+          upsert: false,
+        });
+
+      if (uploadError) {
+        throw new Error(`Gagal upload bukti bayar: ${uploadError.message}`);
+      }
+
+      const { data: urlData } = supabase.storage
+        .from('payment-proofs')
+        .getPublicUrl(filePath);
+
+      const paymentProofUrl = urlData.publicUrl;
+
+      // 2. Insert ke tabel orders (queue_number diisi otomatis oleh trigger DB)
+      const { data: orderData, error: orderError } = await supabase
+        .from('orders')
+        .insert({
+          user_id: user.id,
+          total_price: subtotal,
+          payment_proof_url: paymentProofUrl,
+        })
+        .select('id, queue_number')
+        .single();
+
+      if (orderError || !orderData) {
+        throw new Error(
+          `Gagal menyimpan pesanan: ${orderError?.message || 'Unknown error'}`
+        );
+      }
+
+      // 3. Insert semua item ke order_items (memicu trigger pengurangan stok di DB)
+      const orderItemsPayload = lines.map((line) => ({
+        order_id: orderData.id,
+        menu_id: line.menuId || line.itemId,
+        quantity: line.qty,
+        spicy_level: line.spicyLevel ?? 0,
+        selected_toppings: (line.selectedToppings ?? []).map((t) => ({
+          id: t.id,
+          name: t.name,
+          price: t.price,
+          ingredient_id: t.ingredient_id,
+        })),
+        notes: line.notes?.trim() || null,
+        subtotal: line.unitPrice * line.qty,
+      }));
+
+      const { error: itemsError } = await supabase
+        .from('order_items')
+        .insert(orderItemsPayload);
+
+      if (itemsError) {
+        throw new Error(
+          `Pesanan dibuat, tetapi gagal menyimpan detail item: ${itemsError.message}`
+        );
+      }
+
+      // 4. Kosongkan keranjang & arahkan ke /orders
+      clear();
+      toast.success(
+        `Pesanan berhasil dikirim! Nomor antrean kamu: ${
+          orderData.queue_number || 'Sedang diproses'
+        }`
+      );
+      router.push('/orders');
+      router.refresh();
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Terjadi kesalahan saat mengirim pesanan.';
+      toast.error(msg);
     } finally {
-      setBusy(false);
+      setSubmitting(false);
     }
+  }
+
+  if (!mounted) {
+    return (
+      <div className="flex min-h-[60dvh] items-center justify-center px-4">
+        <Loader2 className="h-8 w-8 animate-spin text-seblak-amber" />
+      </div>
+    );
   }
 
   return (
     <div className="px-4 pb-16">
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
       <div className="mx-auto w-full max-w-5xl pt-6">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-          <h1 className="text-3xl sm:text-4xl">Checkout</h1>
-          <p className="mt-2 text-sm text-luxury-light/75">
-            Enter details and pay securely with Razorpay.
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+        >
+          <Link
+            href="/menu"
+            className="inline-flex items-center gap-1.5 text-sm text-seblak-light/70 transition hover:text-seblak-amber"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Kembali ke Menu
+          </Link>
+          <h1 className="mt-3 font-playfair text-3xl font-bold text-seblak-light sm:text-4xl">
+            Checkout <span className="text-seblak-amber">QRIS</span>
+          </h1>
+          <p className="mt-1.5 text-sm text-seblak-light/70">
+            Periksa ringkasan pesanan, scan QRIS Warung Seblak Ibu Mimin Aminah,
+            dan upload bukti pembayaran.
           </p>
         </motion.div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
-          <div className="space-y-3">
-            <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
-              <div className="text-sm font-semibold">Order type</div>
-              <Tabs value={orderType} onValueChange={(v) => setOrderType(v as any)} className="mt-3">
-                <TabsList className="grid w-full grid-cols-3 bg-transparent p-0">
-                  <TabsTrigger className="min-h-touch rounded-xl border border-luxury-gray-light bg-luxury-dark/30 text-luxury-light data-[state=active]:border-luxury-gold data-[state=active]:bg-luxury-gray/50" value="delivery">
-                    Delivery
-                  </TabsTrigger>
-                  <TabsTrigger className="min-h-touch rounded-xl border border-luxury-gray-light bg-luxury-dark/30 text-luxury-light data-[state=active]:border-luxury-gold data-[state=active]:bg-luxury-gray/50" value="takeaway">
-                    Takeaway
-                  </TabsTrigger>
-                  <TabsTrigger className="min-h-touch rounded-xl border border-luxury-gray-light bg-luxury-dark/30 text-luxury-light data-[state=active]:border-luxury-gold data-[state=active]:bg-luxury-gray/50" value="dine-in">
-                    Dine-in
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
-            </Card>
-
-            {orderType === 'delivery' ? (
-              <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
-                <div className="text-sm font-semibold">Delivery address</div>
-                <div className="mt-4 grid gap-3">
-                  <div className="grid gap-2">
-                    <Label>Name</Label>
-                    <Input className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light" value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label>Phone</Label>
-                    <Input className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light" value={form.phone} onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))} />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label>Address line 1</Label>
-                    <Input className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light" value={form.line1} onChange={(e) => setForm((p) => ({ ...p, line1: e.target.value }))} />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label>Address line 2 (optional)</Label>
-                    <Input className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light" value={form.line2} onChange={(e) => setForm((p) => ({ ...p, line2: e.target.value }))} />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="grid gap-2">
-                      <Label>City</Label>
-                      <Input className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light" value={form.city} onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))} />
-                    </div>
-                    <div className="grid gap-2">
-                      <Label>Pincode</Label>
-                      <Input className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light" value={form.pincode} onChange={(e) => setForm((p) => ({ ...p, pincode: e.target.value }))} />
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            ) : orderType === 'takeaway' ? (
-              <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
-                <div className="text-sm font-semibold">Takeaway details</div>
-                <div className="mt-4 grid gap-3">
-                  <div className="grid gap-2">
-                    <Label>Name</Label>
-                    <Input
-                      className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light"
-                      value={form.name}
-                      onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label>Phone</Label>
-                    <Input
-                      className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light"
-                      value={form.phone}
-                      onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-                    />
-                  </div>
-                </div>
-              </Card>
-            ) : (
-              <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
-                <div className="text-sm font-semibold">Dine-in details</div>
-                <div className="mt-4 grid gap-3">
-                  <div className="grid gap-2">
-                    <Label>Name</Label>
-                    <Input
-                      className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light"
-                      value={form.name}
-                      onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label>Phone</Label>
-                    <Input
-                      className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light"
-                      value={form.phone}
-                      onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label>Table preference</Label>
-                    <Input
-                      placeholder="e.g. Window side, 2-seater"
-                      className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light"
-                      value={form.tablePreference}
-                      onChange={(e) => setForm((p) => ({ ...p, tablePreference: e.target.value }))}
-                    />
-                  </div>
-                </div>
-              </Card>
-            )}
-
-            {error && (
-              <Card className="border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-100">
-                {error}
-              </Card>
-            )}
-          </div>
-
-          <aside className="space-y-3">
-            <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
-              <div className="text-sm font-semibold">Summary</div>
-              <Separator className="my-4 bg-luxury-gray-light" />
-              <div className="space-y-2 text-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-luxury-light/80">Subtotal</span>
-                  <span>{formatInr(subtotal)}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-luxury-light/80">Coupon</span>
-                  <span className="text-luxury-light/70">{couponCode ?? '—'}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-luxury-light/80">Discount</span>
-                  <span className={discountInr > 0 ? 'text-emerald-300' : ''}>-{formatInr(discountInr)}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-luxury-light/80">
-                    Delivery fee {orderType === 'delivery' ? '(10–16 km radius)' : ''}
-                  </span>
-                  <span>{formatInr(deliveryFee)}</span>
-                </div>
-                <Separator className="my-2 bg-luxury-gray-light" />
-                <div className="flex items-center justify-between text-base font-semibold">
-                  <span>Total</span>
-                  <span className="text-luxury-gold">{formatInr(total)}</span>
-                </div>
-              </div>
-
-              <Button
-                onClick={pay}
-                className="mt-4 min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light"
-                disabled={busy || lines.length === 0}
-              >
-                {busy ? 'Processing…' : 'Pay with Razorpay'}
+        {lines.length === 0 ? (
+          <Card className="mt-8 border border-seblak-border bg-seblak-card/70 p-8 text-center">
+            <ShoppingBag className="mx-auto h-10 w-10 text-seblak-light/35" />
+            <h2 className="mt-3 font-playfair text-xl font-semibold text-seblak-light">
+              Keranjangmu masih kosong
+            </h2>
+            <p className="mt-1 text-sm text-seblak-light/65">
+              Yuk pilih paket seblak terlebih dahulu sebelum melakukan checkout.
+            </p>
+            <Link href="/menu" className="mt-5 inline-block">
+              <Button className="min-h-touch bg-gradient-to-r from-seblak-red to-seblak-orange px-6 font-semibold text-white">
+                Lihat Menu Seblak
               </Button>
+            </Link>
+          </Card>
+        ) : (
+          <div className="mt-6 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+            {/* Left Column: Ringkasan Pesanan */}
+            <div className="space-y-4">
+              <Card className="border border-seblak-border bg-seblak-card/80 p-5">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-playfair text-lg font-semibold text-seblak-light">
+                    Ringkasan Pesanan
+                  </h2>
+                  <span className="text-xs text-seblak-light/65">
+                    {lines.length} varian item
+                  </span>
+                </div>
+                <Separator className="my-4 bg-seblak-border" />
 
-              <Link href="/cart" className="block">
+                <div className="space-y-3">
+                  {lines.map((line) => (
+                    <div
+                      key={line.itemId}
+                      className="rounded-xl border border-seblak-border bg-seblak-dark/50 p-3.5"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-seblak-light">
+                            {line.name}
+                          </div>
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-seblak-red/15 px-2 py-0.5 font-medium text-seblak-warm">
+                              <Flame className="h-3 w-3" />
+                              Level {line.spicyLevel ?? 0}
+                            </span>
+                            <span className="text-seblak-light/60">
+                              {formatRupiah(line.unitPrice)} / porsi
+                            </span>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => remove(line.itemId)}
+                          className="rounded-lg p-1.5 text-seblak-light/50 transition hover:bg-red-500/10 hover:text-red-400"
+                          aria-label={`Hapus ${line.name}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+
+                      {line.selectedToppings &&
+                        line.selectedToppings.length > 0 && (
+                          <div className="mt-2 text-xs text-seblak-light/75">
+                            Topping:{' '}
+                            {line.selectedToppings
+                              .map(
+                                (t) => `${t.name} (+${formatRupiah(t.price)})`
+                              )
+                              .join(', ')}
+                          </div>
+                        )}
+
+                      {line.notes && (
+                        <div className="mt-1 text-xs italic text-seblak-light/65">
+                          Catatan: &ldquo;{line.notes}&rdquo;
+                        </div>
+                      )}
+
+                      <div className="mt-3 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            onClick={() => dec(line.itemId)}
+                            className="h-8 w-8 border-seblak-border bg-seblak-card/60 hover:border-seblak-orange"
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </Button>
+                          <span className="w-6 text-center text-sm font-medium">
+                            {line.qty}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            onClick={() => inc(line.itemId)}
+                            className="h-8 w-8 border-seblak-border bg-seblak-card/60 hover:border-seblak-orange"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+
+                        <div className="text-sm font-bold text-seblak-amber">
+                          {formatRupiah(line.unitPrice * line.qty)}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <Separator className="my-4 bg-seblak-border" />
+                <div className="flex items-center justify-between text-base font-bold">
+                  <span className="text-seblak-light">Total Pembayaran</span>
+                  <span className="text-xl text-seblak-amber">
+                    {formatRupiah(subtotal)}
+                  </span>
+                </div>
+              </Card>
+            </div>
+
+            {/* Right Column: QRIS & Upload Bukti */}
+            <div className="space-y-4">
+              <Card className="border border-seblak-border bg-seblak-card/80 p-5">
+                <div className="flex items-center gap-2">
+                  <QrCode className="h-5 w-5 text-seblak-amber" />
+                  <h2 className="font-playfair text-lg font-semibold text-seblak-light">
+                    Pembayaran QRIS
+                  </h2>
+                </div>
+                <p className="mt-1 text-xs text-seblak-light/65">
+                  Scan QRIS di bawah menggunakan GoPay, OVO, DANA, ShopeePay,
+                  atau Mobile Banking sebesar{' '}
+                  <strong className="text-seblak-amber">
+                    {formatRupiah(subtotal)}
+                  </strong>
+                  .
+                </p>
+
+                <div className="mt-4 overflow-hidden rounded-2xl border border-seblak-border bg-white p-3 text-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={qrisSrc}
+                    alt="QRIS Warung Seblak Ibu Mimin Aminah"
+                    onError={() => {
+                      if (qrisSrc !== '/qris-merchant.png') {
+                        setQrisSrc('/qris-merchant.png');
+                      }
+                    }}
+                    className="mx-auto max-h-72 w-auto rounded-lg object-contain"
+                  />
+                </div>
+
+                <Separator className="my-4 bg-seblak-border" />
+
+                {/* Upload Screenshot Bukti Bayar */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold text-seblak-light">
+                      Upload Bukti Transfer <span className="text-red-400">*</span>
+                    </span>
+                    {proofFile && (
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Siap dikirim
+                      </span>
+                    )}
+                  </div>
+
+                  <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-seblak-border bg-seblak-dark/50 p-4 text-center transition hover:border-seblak-orange">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                    {previewUrl ? (
+                      <div className="w-full space-y-2">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={previewUrl}
+                          alt="Preview bukti transfer"
+                          className="mx-auto max-h-52 rounded-xl object-contain"
+                        />
+                        <div className="flex items-center justify-center gap-1.5 text-xs text-seblak-amber">
+                          <Upload className="h-3.5 w-3.5" />
+                          <span>Ganti gambar ({proofFile?.name})</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="py-3">
+                        <ImagePlus className="mx-auto h-8 w-8 text-seblak-amber/80" />
+                        <div className="mt-2 text-sm font-medium text-seblak-light">
+                          Pilih Screenshot Bukti Bayar
+                        </div>
+                        <div className="mt-0.5 text-xs text-seblak-light/55">
+                          Format JPG / PNG / WEBP · Maks. 5 MB
+                        </div>
+                      </div>
+                    )}
+                  </label>
+                </div>
+
                 <Button
-                  variant="outline"
-                  className="mt-3 min-h-touch w-full border-luxury-gray-light bg-luxury-dark/30 hover:border-luxury-gold"
+                  type="button"
+                  disabled={submitting || !proofFile || lines.length === 0}
+                  onClick={handleSubmitOrder}
+                  className="mt-5 min-h-touch w-full bg-gradient-to-r from-seblak-red to-seblak-orange text-base font-semibold text-white shadow-lg shadow-seblak-orange/20 hover:opacity-90 disabled:opacity-50"
                 >
-                  Back to cart
+                  {submitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Mengirim Pesanan...
+                    </>
+                  ) : (
+                    `Kirim Pesanan · ${formatRupiah(subtotal)}`
+                  )}
                 </Button>
-              </Link>
-            </Card>
-          </aside>
-        </div>
+              </Card>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
 }
-

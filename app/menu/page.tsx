@@ -1,507 +1,583 @@
 'use client';
 
-import Image from 'next/image';
-import { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Search } from 'lucide-react';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Input } from '@/components/ui/input';
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { toast } from 'sonner';
+import {
+  AlertCircle,
+  Flame,
+  Loader2,
+  Minus,
+  Plus,
+  RefreshCw,
+  ShoppingBag,
+  Soup,
+  Sparkles,
+} from 'lucide-react';
+import { supabase } from '@/lib/supabase/client';
+import { useCartStore, type SeblakTopping } from '@/lib/cart/store';
+import { formatRupiah, SPICY_LABELS } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { MENU_CATEGORIES, menuItemsSeed as menuItemsLocal } from '@/lib/menu/data';
-import { useMenuItems } from '@/lib/hooks/use-menu-items';
-import { useCafeStatus } from '@/lib/hooks/use-cafe-status';
-import { PIZZA_ITEMS, COFFEE_ITEMS, CHINESE_ITEMS, type PizzaSize } from '@/lib/menu-data';
-import { cn } from '@/lib/utils';
-import { useCartStore } from '@/lib/cart/store';
-import type { FoodCategory } from '@/lib/types';
+import { Separator } from '@/components/ui/separator';
+import { CartDrawer } from '@/components/app/cart-drawer';
 
+type MenuRow = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  image_url: string | null;
+  is_available: boolean;
+};
 
+function getLocalMenuImage(name: string): string | null {
+  const n = name.toLowerCase();
+  if (n.includes('original')) return '/card-seblak-original.png';
+  if (n.includes('mie')) return '/card-seblak-mie.png';
+  if (n.includes('ceker')) return '/card-seblak-ceker.png';
+  if (n.includes('komplit')) return '/card-seblak-komplit.png';
+  return null;
+}
 
 export default function MenuPage() {
-  const menuItemsSeed = useMenuItems();
-  const cafeOpen = useCafeStatus();
-  const menuItemsLocal = useMenuItems();
-  const [category, setCategory] = useState<FoodCategory | 'All'>('All');
-  const [query, setQuery] = useState('');
-  const add = useCartStore((s) => s.add);
-  const [pizzaDialog, setPizzaDialog] = useState<{
-    open: boolean;
-    itemId?: string;
-  }>({ open: false });
-  const [coffeeDialog, setCoffeeDialog] = useState<{ open: boolean; itemId?: string }>({
-    open: false,
-  });
-  const [chineseDialog, setChineseDialog] = useState<{ open: boolean; itemId?: string }>({
-    open: false,
-  });
+  const [menus, setMenus] = useState<MenuRow[]>([]);
+  const [toppings, setToppings] = useState<SeblakTopping[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
-  const items = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const beveragesCategories: FoodCategory[] = ['Beverages', 'Coffee'];
+  const [selectedMenu, setSelectedMenu] = useState<MenuRow | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
-    return menuItemsSeed
-      .filter((m) => m.available)
-      .filter((m) => {
-        if (category === 'All') return true;
-        if (category === 'Beverages') {
-          return beveragesCategories.includes(m.category);
-        }
-        return m.category === category;
-      })
-      .filter((m) =>
-        q.length === 0
-          ? true
-          : `${m.name} ${m.description}`.toLowerCase().includes(q)
+  const totalItems = useCartStore((s) => s.totalItems());
+  const cartSubtotal = useCartStore((s) => s.subtotal());
+
+  async function loadCatalog() {
+    setLoading(true);
+    setFetchError(null);
+    try {
+      const [menusRes, toppingsRes] = await Promise.all([
+        supabase
+          .from('menus')
+          .select('id, name, description, price, image_url, is_available')
+          .eq('is_available', true)
+          .order('price', { ascending: true }),
+        supabase
+          .from('toppings')
+          .select('id, name, price, ingredient_id, is_available')
+          .eq('is_available', true)
+          .order('price', { ascending: true }),
+      ]);
+
+      if (menusRes.error) {
+        throw new Error(`Supabase menus error: ${menusRes.error.message}`);
+      }
+      if (toppingsRes.error) {
+        throw new Error(`Supabase toppings error: ${toppingsRes.error.message}`);
+      }
+
+      setMenus(menusRes.data ?? []);
+      setToppings(
+        (toppingsRes.data ?? []).map((t) => ({
+          id: t.id,
+          name: t.name,
+          price: Number(t.price),
+          ingredient_id: t.ingredient_id ?? null,
+        }))
       );
-  }, [category, query, menuItemsSeed]);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Gagal memuat daftar menu dari Supabase.';
+      setFetchError(msg);
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    setMounted(true);
+    loadCatalog();
+  }, []);
+
+  function openCustomize(menu: MenuRow) {
+    setSelectedMenu(menu);
+    setDialogOpen(true);
+  }
 
   return (
-    <div className="px-4 pb-16">
+    <div className="px-4 pb-32">
       <div className="mx-auto w-full max-w-6xl">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45 }}
-          className="pt-6"
-        >
-          <h1 className="text-3xl sm:text-4xl">Menu</h1>
-          <p className="mt-2 text-sm text-luxury-light/75">
-            Search, filter, and add favourites to your cart.
-          </p>
-        </motion.div>
-
-        <div className="mt-6 grid gap-3 rounded-2xl border border-luxury-gray-light bg-luxury-gray/40 p-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-luxury-light/60" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search dishes..."
-              className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 pl-9 text-luxury-light placeholder:text-luxury-light/50"
-            />
+        {/* Hero Header */}
+        <div className="pt-8">
+          <div className="inline-flex items-center gap-2 rounded-full border border-seblak-orange/40 bg-seblak-orange/10 px-3 py-1 text-xs font-medium text-seblak-warm">
+            <Flame className="h-3.5 w-3.5" />
+            Warung Seblak Ibu Mimin Aminah
           </div>
-          <Tabs value={category} onValueChange={(v) => setCategory(v as any)}>
-            <TabsList className="h-auto w-full flex-wrap justify-start gap-2 bg-transparent p-0">
-              <TabsTrigger
-                value="All"
-                className="min-h-touch rounded-xl border border-luxury-gray-light bg-luxury-dark/30 text-luxury-light data-[state=active]:border-luxury-gold data-[state=active]:bg-luxury-gray/50"
-              >
-                All
-              </TabsTrigger>
-              {MENU_CATEGORIES.map((c) => (
-                <TabsTrigger
-                  key={c}
-                  value={c}
-                  className="min-h-touch rounded-xl border border-luxury-gray-light bg-luxury-dark/30 text-luxury-light data-[state=active]:border-luxury-gold data-[state=active]:bg-luxury-gray/50"
-                >
-                  {c}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+          <h1 className="mt-3 font-playfair text-3xl font-bold text-seblak-light sm:text-4xl">
+            Menu Paket <span className="text-seblak-amber">Seblak</span>
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-seblak-light/70">
+            Pilih paket seblak favoritmu, tentukan level kepedasan 0–5, dan
+            tambahkan topping sesuai selera.
+          </p>
         </div>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item) => (
-            <Card
-              key={item.id}
-              className="overflow-hidden border border-luxury-gray-light bg-luxury-gray/40 transition-colors hover:border-luxury-gold"
-            >
-              <div className="relative h-40 w-full">
-                {item.imageUrl ? (
-                  <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
-                ) : (
-                  <div className="h-full w-full bg-black/20" />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] leading-none text-emerald-400">●</span>
-                      <div className="truncate text-base font-semibold">{item.name}</div>
-                    </div>
-                    <div className="mt-1 text-xs text-luxury-light/80">{item.category}</div>
+        {/* Loading State */}
+        {loading && (
+          <div className="mt-8 space-y-4">
+            <div className="flex items-center gap-2 text-sm text-seblak-light/70">
+              <Loader2 className="h-4 w-4 animate-spin text-seblak-amber" />
+              Memuat menu seblak dari Supabase...
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <Card
+                  key={idx}
+                  className="overflow-hidden border border-seblak-border bg-seblak-card/60"
+                >
+                  <div className="h-48 animate-pulse bg-seblak-border/50" />
+                  <div className="space-y-3 p-5">
+                    <div className="h-5 w-2/3 animate-pulse rounded bg-seblak-border/60" />
+                    <div className="h-4 w-full animate-pulse rounded bg-seblak-border/40" />
+                    <div className="h-10 w-full animate-pulse rounded-xl bg-seblak-border/50" />
                   </div>
-                  <div className="shrink-0 text-sm font-medium text-luxury-gold">₹{item.price}</div>
-                </div>
-              </div>
-              <div className="space-y-3 p-4">
-                <p className="text-sm text-luxury-light/75">{item.description}</p>
-                <div className="flex items-center justify-between gap-3">
-                  {item.badge === 'NEW' && (
-                    <div className="rounded-full bg-luxury-gold/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-luxury-gold">
-                      NEW
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Error State */}
+        {!loading && fetchError && (
+          <Card className="mt-8 border border-red-500/40 bg-red-500/10 p-6 text-center">
+            <AlertCircle className="mx-auto h-10 w-10 text-red-400" />
+            <h2 className="mt-3 text-base font-semibold text-red-300">
+              Gagal Mengambil Data Menu
+            </h2>
+            <p className="mt-1 text-sm text-red-200/80">{fetchError}</p>
+            <Button
+              type="button"
+              onClick={loadCatalog}
+              className="mt-4 min-h-touch bg-gradient-to-r from-seblak-red to-seblak-orange text-white"
+            >
+              <RefreshCw className="mr-2 h-4 w-4" />
+              Coba Lagi
+            </Button>
+          </Card>
+        )}
+
+        {/* Empty State */}
+        {!loading && !fetchError && menus.length === 0 && (
+          <Card className="mt-8 border border-seblak-orange/30 bg-seblak-card/70 p-8 text-center">
+            <Soup className="mx-auto h-10 w-10 text-seblak-amber" />
+            <h2 className="mt-3 font-playfair text-xl font-semibold text-seblak-light">
+              Data Menu Seblak Belum Tersedia
+            </h2>
+            <p className="mx-auto mt-2 max-w-lg text-sm text-seblak-light/70">
+              Query ke tabel <code className="text-seblak-amber">menus</code>{' '}
+              berhasil, tetapi belum ada baris dengan{' '}
+              <code className="text-seblak-amber">is_available = true</code>{' '}
+              (atau policy RLS SELECT belum mengizinkan akses). Pastikan tabel{' '}
+              <code className="text-seblak-amber">menus</code> dan{' '}
+              <code className="text-seblak-amber">toppings</code> di Supabase
+              sudah diisi data seed.
+            </p>
+            <Button
+              type="button"
+              onClick={loadCatalog}
+              variant="outline"
+              className="mt-5 min-h-touch border-seblak-border bg-seblak-dark/60 hover:border-seblak-orange"
+            >
+              <RefreshCw className="mr-2 h-4 w-4" />
+              Muat Ulang Menu
+            </Button>
+          </Card>
+        )}
+
+        {/* Menu Grid */}
+        {!loading && !fetchError && menus.length > 0 && (
+          <div className="mt-8 grid gap-5 sm:grid-cols-2">
+            {menus.map((menu) => {
+              const cardImg = menu.image_url || getLocalMenuImage(menu.name);
+              return (
+              <Card
+                key={menu.id}
+                className="group flex h-full flex-col overflow-hidden border border-seblak-border bg-seblak-card/85 transition hover:border-seblak-orange"
+              >
+                <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-seblak-red/20 via-seblak-orange/10 to-seblak-dark p-2">
+                  {cardImg ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={cardImg}
+                      alt={menu.name}
+                      className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center">
+                      <Soup className="h-14 w-14 text-seblak-amber/50" />
                     </div>
                   )}
-
+                  <div className="absolute inset-0 bg-gradient-to-t from-seblak-dark/90 via-seblak-dark/25 to-transparent" />
+                  <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
+                    <div>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-seblak-dark/80 px-2.5 py-0.5 text-[11px] font-medium text-seblak-warm backdrop-blur">
+                        <Sparkles className="h-3 w-3" />
+                        Level 0–5
+                      </span>
+                      <h2 className="mt-1 font-playfair text-xl font-bold text-seblak-light">
+                        {menu.name}
+                      </h2>
+                    </div>
+                    <div className="shrink-0 rounded-xl bg-seblak-dark/90 px-3 py-1.5 text-sm font-bold text-seblak-amber backdrop-blur">
+                      {formatRupiah(menu.price)}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </Card>
-          ))}
-        </div>
 
-        {items.length === 0 && (
-          <div className="mt-10 rounded-2xl border border-luxury-gray-light bg-luxury-gray/40 p-6 text-sm text-luxury-light/75">
-            No items found. Try a different search or category.
+                <div className="flex flex-1 flex-col justify-between gap-4 p-5">
+                  <p className="text-sm leading-relaxed text-seblak-light/75">
+                    {menu.description ||
+                      'Seblak kuah rempah kencur autentik dengan isian lengkap yang dimasak hangat.'}
+                  </p>
+
+                  <Button
+                    type="button"
+                    onClick={() => openCustomize(menu)}
+                    className="min-h-touch w-full bg-gradient-to-r from-seblak-red to-seblak-orange font-semibold text-white shadow-sm shadow-seblak-orange/20 hover:opacity-90"
+                  >
+                    <Plus className="mr-2 h-4 w-4" />
+                    Pesan
+                  </Button>
+                </div>
+              </Card>
+              );
+            })}
           </div>
         )}
       </div>
 
-      {/* Pizza dialog */}
-      <PizzaDialog
-        state={pizzaDialog}
-        onOpenChange={(open) => setPizzaDialog((s) => ({ ...s, open }))}
+      {/* Sticky Bottom Cart Bar */}
+      {mounted && totalItems > 0 && (
+        <div className="fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-2xl">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-seblak-orange/50 bg-seblak-card/95 p-3 shadow-2xl shadow-black/70 backdrop-blur-md">
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="flex min-w-0 flex-1 items-center gap-3 text-left"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-seblak-red to-seblak-orange text-white">
+                <ShoppingBag className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs text-seblak-light/70">
+                  {totalItems} porsi di keranjang · Tap untuk ubah
+                </div>
+                <div className="truncate text-base font-bold text-seblak-amber">
+                  {formatRupiah(cartSubtotal)}
+                </div>
+              </div>
+            </button>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setCartOpen(true)}
+                className="min-h-touch border-seblak-border bg-seblak-dark/60 text-xs hover:border-seblak-orange"
+              >
+                Lihat
+              </Button>
+              <Link href="/checkout">
+                <Button className="min-h-touch bg-gradient-to-r from-seblak-red to-seblak-orange px-4 text-sm font-semibold text-white hover:opacity-90">
+                  Checkout
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Customization Modal */}
+      <CustomizeDialog
+        menu={selectedMenu}
+        toppings={toppings}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
       />
 
-      {/* Coffee dialog */}
-      <CoffeeDialog
-        state={coffeeDialog}
-        onOpenChange={(open) => setCoffeeDialog((s) => ({ ...s, open }))}
-      />
-
-      {/* Chinese dialog */}
-      <ChineseDialog
-        state={chineseDialog}
-        onOpenChange={(open) => setChineseDialog((s) => ({ ...s, open }))}
-      />
+      {/* Cart Drawer */}
+      <CartDrawer open={cartOpen} onOpenChange={setCartOpen} />
     </div>
   );
 }
 
-type DialogState = { open: boolean; itemId?: string };
-
-function PizzaDialog({
-  state,
+function CustomizeDialog({
+  menu,
+  toppings,
+  open,
   onOpenChange,
 }: {
-  state: DialogState;
+  menu: MenuRow | null;
+  toppings: SeblakTopping[];
+  open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const add = useCartStore((s) => s.add);
-  const item = state.itemId ? menuItemsLocal.find((m) => m.id === state.itemId) : undefined;
-  const def = state.itemId ? PIZZA_ITEMS.find((p) => p.id === state.itemId) : undefined;
-  const [size, setSize] = useState<PizzaSize>('Regular');
-  const [qty, setQty] = useState(1);
-  const [instructions, setInstructions] = useState('');
-  const [toppings, setToppings] = useState<string[]>([]);
+  const addSeblakItem = useCartStore((s) => s.addSeblakItem);
+  const [spicyLevel, setSpicyLevel] = useState<number>(2);
+  const [selectedToppingIds, setSelectedToppingIds] = useState<string[]>([]);
+  const [notes, setNotes] = useState('');
+  const [quantity, setQuantity] = useState(1);
+  const [adding, setAdding] = useState(false);
 
-  if (!item || !def) {
-    return null;
-  }
+  useEffect(() => {
+    if (open) {
+      setSpicyLevel(2);
+      setSelectedToppingIds([]);
+      setNotes('');
+      setQuantity(1);
+    }
+  }, [open, menu?.id]);
 
-  const basePrice = def.prices[size];
+  const selectedToppings = useMemo(
+    () => toppings.filter((t) => selectedToppingIds.includes(t.id)),
+    [toppings, selectedToppingIds]
+  );
 
-  const toppingOptions: Record<
-    PizzaSize,
-    { id: string; label: string; extra: number }[]
-  > = {
-    Regular: [
-      { id: 'black-olives', label: 'Black Olives', extra: 30 },
-      { id: 'onion', label: 'Onion', extra: 30 },
-      { id: 'extra-cheese', label: 'Extra Cheese', extra: 30 },
-    ],
-    Medium: [
-      { id: 'capsicum', label: 'Capsicum', extra: 50 },
-      { id: 'paneer', label: 'Paneer', extra: 50 },
-      { id: 'extra-cheese', label: 'Extra Cheese', extra: 50 },
-    ],
-    Large: [
-      { id: 'mushroom', label: 'Mushroom', extra: 70 },
-      { id: 'golden-corn', label: 'Golden Corn', extra: 70 },
-      { id: 'fresh-tomato', label: 'Fresh Tomato', extra: 70 },
-      { id: 'jalapeno', label: 'Jalapeno', extra: 70 },
-      { id: 'extra-cheese', label: 'Extra Cheese', extra: 70 },
-    ],
-  };
+  const toppingsUnitTotal = useMemo(
+    () => selectedToppings.reduce((sum, t) => sum + t.price, 0),
+    [selectedToppings]
+  );
 
-  const optionsForSize = toppingOptions[size];
-  const toppingsTotal =
-    qty *
-    toppings.reduce((sum, id) => {
-      const opt = optionsForSize.find((o) => o.id === id);
-      return sum + (opt?.extra ?? 0);
-    }, 0);
-  const lineTotal = qty * basePrice + toppingsTotal;
+  const unitPrice = (menu?.price ?? 0) + toppingsUnitTotal;
+  const subtotal = unitPrice * quantity;
 
   function toggleTopping(id: string) {
-    setToppings((prev) =>
-      prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]
+    setSelectedToppingIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   }
 
-  function handleAdd() {
-    const toppingsLabel = toppings
-      .map((id) => optionsForSize.find((o) => o.id === id)?.label)
-      .filter(Boolean)
-      .join(', ');
-    const variantLabel = `${size}${toppingsLabel ? ` · ${toppingsLabel}` : ''}`;
-    const perUnit = lineTotal / qty || basePrice;
-
-    add(
-      {
-        ...item!,
-        price: perUnit,
-      },
-      qty
-    );
-    onOpenChange(false);
+  function handleAddToCart() {
+    if (!menu) return;
+    setAdding(true);
+    try {
+      addSeblakItem({
+        menuId: menu.id,
+        name: menu.name,
+        basePrice: Number(menu.price),
+        imageUrl: menu.image_url,
+        spicyLevel,
+        selectedToppings,
+        notes,
+        quantity,
+      });
+      toast.success(`${menu.name} (${quantity}x) ditambahkan ke keranjang!`);
+      onOpenChange(false);
+    } finally {
+      setAdding(false);
+    }
   }
+
+  if (!menu) return null;
 
   return (
-    <Dialog open={state.open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-luxury-dark text-luxury-light">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto border-seblak-border bg-seblak-dark text-seblak-light sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{item.name}</DialogTitle>
+          <DialogTitle className="font-playfair text-2xl text-seblak-light">
+            {menu.name}
+          </DialogTitle>
+          <DialogDescription className="text-seblak-light/70">
+            Harga dasar {formatRupiah(menu.price)} · Sesuaikan level pedas dan
+            topping pilihanmu.
+          </DialogDescription>
         </DialogHeader>
-        <div className="space-y-4 text-sm">
-          <div className="flex gap-2">
-            {(['Regular', 'Medium', 'Large'] as PizzaSize[]).map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => {
-                  setSize(s);
-                  setToppings([]);
-                }}
-                className={cn(
-                  'flex-1 rounded-xl border px-3 py-2 text-xs',
-                  size === s
-                    ? 'border-luxury-gold bg-luxury-gray/60 text-luxury-gold'
-                    : 'border-luxury-gray-light bg-luxury-gray/30 text-luxury-light'
-                )}
-              >
-                <div className="font-medium">{s}</div>
-                <div className="text-[11px] text-luxury-light/70">₹{def.prices[s]}</div>
-              </button>
-            ))}
-          </div>
 
-          <div>
-            <div className="text-xs font-semibold text-luxury-light/80">
-              Extra toppings for {size}
+        <div className="space-y-5 pt-2">
+          {/* Level Kepedasan 0-5 */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <Label className="text-sm font-semibold text-seblak-light">
+                Level Kepedasan
+              </Label>
+              <span className="text-xs font-medium text-seblak-amber">
+                Level {spicyLevel} · {SPICY_LABELS[spicyLevel]}
+              </span>
             </div>
-            <div className="mt-2 space-y-2">
-              {optionsForSize.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => toggleTopping(opt.id)}
-                  className={cn(
-                    'flex w-full items-center justify-between rounded-lg border px-3 py-2 text-xs',
-                    toppings.includes(opt.id)
-                      ? 'border-luxury-gold bg-luxury-gray/60'
-                      : 'border-luxury-gray-light bg-luxury-gray/30'
-                  )}
-                >
-                  <span>{opt.label}</span>
-                  <span className="text-luxury-gold">+₹{opt.extra}</span>
-                </button>
-              ))}
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+              {[0, 1, 2, 3, 4, 5].map((lvl) => {
+                const active = spicyLevel === lvl;
+                return (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => setSpicyLevel(lvl)}
+                    className={cn(
+                      'flex min-h-touch flex-col items-center justify-center rounded-xl border px-2 py-2 text-xs transition',
+                      active
+                        ? 'border-seblak-orange bg-gradient-to-br from-seblak-red/25 to-seblak-orange/25 font-semibold text-seblak-warm'
+                        : 'border-seblak-border bg-seblak-card/60 text-seblak-light/75 hover:border-seblak-orange/50'
+                    )}
+                  >
+                    <span className="text-sm font-bold">{lvl}</span>
+                    <span className="mt-0.5 text-[10px] leading-tight opacity-80">
+                      {lvl === 0
+                        ? 'Ori'
+                        : lvl <= 2
+                        ? 'Sedang'
+                        : lvl <= 4
+                        ? 'Pedas'
+                        : 'Super'}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="grid grid-cols-[auto_1fr] items-center gap-3">
-            <span className="text-xs text-luxury-light/75">Quantity</span>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                className="min-h-touch h-8 w-8 border-luxury-gray-light bg-luxury-dark/40"
-                onClick={() => setQty((q) => Math.max(1, q - 1))}
-              >
-                −
-              </Button>
-              <div className="w-8 text-center text-sm">{qty}</div>
-              <Button
-                variant="outline"
-                className="min-h-touch h-8 w-8 border-luxury-gray-light bg-luxury-dark/40"
-                onClick={() => setQty((q) => Math.min(10, q + 1))}
-              >
-                +
-              </Button>
-            </div>
+          <Separator className="bg-seblak-border" />
+
+          {/* Topping Tambahan */}
+          <div className="space-y-2.5">
+            <Label className="text-sm font-semibold text-seblak-light">
+              Topping Tambahan{' '}
+              <span className="text-xs font-normal text-seblak-light/55">
+                (Opsional)
+              </span>
+            </Label>
+            {toppings.length === 0 ? (
+              <p className="text-xs text-seblak-light/55">
+                Belum ada topping tersedia saat ini.
+              </p>
+            ) : (
+              <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto pr-1">
+                {toppings.map((topping) => {
+                  const checked = selectedToppingIds.includes(topping.id);
+                  return (
+                    <label
+                      key={topping.id}
+                      className={cn(
+                        'flex min-h-touch cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2 transition',
+                        checked
+                          ? 'border-seblak-orange bg-seblak-orange/10'
+                          : 'border-seblak-border bg-seblak-card/50 hover:border-seblak-orange/40'
+                      )}
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <Checkbox
+                          checked={checked}
+                          onCheckedChange={() => toggleTopping(topping.id)}
+                          className="shrink-0 border-seblak-orange data-[state=checked]:bg-seblak-orange data-[state=checked]:text-white"
+                        />
+                        <span className="truncate text-xs font-medium text-seblak-light sm:text-sm">
+                          {topping.name}
+                        </span>
+                      </div>
+                      <span className="shrink-0 text-xs font-semibold text-seblak-amber">
+                        +{formatRupiah(topping.price)}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          <div className="grid gap-2">
-            <span className="text-xs text-luxury-light/75">Special instructions</span>
+          <Separator className="bg-seblak-border" />
+
+          {/* Catatan Khusus */}
+          <div className="space-y-2">
+            <Label
+              htmlFor="notes"
+              className="text-sm font-semibold text-seblak-light"
+            >
+              Catatan Khusus{' '}
+              <span className="text-xs font-normal text-seblak-light/55">
+                (Opsional)
+              </span>
+            </Label>
             <Textarea
+              id="notes"
               rows={2}
-              placeholder="E.g. Extra crispy base, cut into 8 slices"
-              value={instructions}
-              onChange={(e) => setInstructions(e.target.value)}
-              className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-xs text-luxury-light"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Contoh: kuah banyak, tanpa daun bawang..."
+              className="border-seblak-border bg-seblak-card/60 text-sm text-seblak-light placeholder:text-seblak-light/40 focus-visible:ring-seblak-orange"
             />
           </div>
 
-          <div className="mt-2 flex items-center justify-between gap-3">
-            <div className="text-xs text-luxury-light/70">
-              Total ({qty} {qty === 1 ? 'pizza' : 'pizzas'})
+          {/* Quantity & Subtotal */}
+          <div className="flex items-center justify-between rounded-2xl border border-seblak-border bg-seblak-card/70 p-3.5">
+            <div>
+              <div className="text-xs text-seblak-light/65">Jumlah Porsi</div>
+              <div className="mt-1 flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  className="h-9 w-9 border-seblak-border bg-seblak-dark/70 hover:border-seblak-orange"
+                  aria-label="Kurangi porsi"
+                >
+                  <Minus className="h-4 w-4" />
+                </Button>
+                <span className="w-8 text-center text-base font-bold">
+                  {quantity}
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setQuantity((q) => Math.min(99, q + 1))}
+                  className="h-9 w-9 border-seblak-border bg-seblak-dark/70 hover:border-seblak-orange"
+                  aria-label="Tambah porsi"
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
-            <div className="text-lg font-semibold text-luxury-gold">₹{lineTotal}</div>
+
+            <div className="text-right">
+              <div className="text-xs text-seblak-light/65">Subtotal</div>
+              <div className="text-xl font-bold text-seblak-amber">
+                {formatRupiah(subtotal)}
+              </div>
+            </div>
           </div>
 
           <Button
-            className="mt-1 min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light"
-            onClick={handleAdd}
+            type="button"
+            disabled={adding}
+            onClick={handleAddToCart}
+            className="min-h-touch w-full bg-gradient-to-r from-seblak-red to-seblak-orange text-base font-semibold text-white hover:opacity-90"
           >
-            Add to cart · ₹{lineTotal}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function CoffeeDialog({
-  state,
-  onOpenChange,
-}: {
-  state: DialogState;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const add = useCartStore((s) => s.add);
-  const item = state.itemId ? menuItemsLocal.find((m) => m.id === state.itemId) : undefined;
-  const def = state.itemId ? COFFEE_ITEMS.find((c) => c.id === state.itemId) : undefined;
-  const [variant, setVariant] = useState<'hot' | 'cold'>('hot');
-
-  if (!item || !def) return null;
-
-  const price = variant === 'hot' ? def.hotPrice : def.coldPrice;
-
-  function handleAdd() {
-    add(
-      {
-        ...item!,
-        price,
-      },
-      1
-    );
-    onOpenChange(false);
-  }
-
-  return (
-    <Dialog open={state.open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-luxury-dark text-luxury-light">
-        <DialogHeader>
-          <DialogTitle>{item.name}</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4 text-sm">
-          <div className="flex gap-2">
-            {(['hot', 'cold'] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setVariant(v)}
-                className={cn(
-                  'flex-1 rounded-xl border px-3 py-2 text-xs uppercase tracking-wide',
-                  variant === v
-                    ? 'border-luxury-gold bg-luxury-gray/60 text-luxury-gold'
-                    : 'border-luxury-gray-light bg-luxury-gray/30 text-luxury-light'
-                )}
-              >
-                {v === 'hot' ? 'Hot' : 'Cold'}
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-luxury-light/70">Price</span>
-            <span className="text-lg font-semibold text-luxury-gold">₹{price}</span>
-          </div>
-          <Button
-            className="min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light"
-            onClick={handleAdd}
-          >
-            Add to cart · ₹{price}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function ChineseDialog({
-  state,
-  onOpenChange,
-}: {
-  state: DialogState;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const add = useCartStore((s) => s.add);
-  const item = state.itemId ? menuItemsLocal.find((m) => m.id === state.itemId) : undefined;
-  const def = state.itemId ? CHINESE_ITEMS.find((c) => c.id === state.itemId) : undefined;
-  const [portion, setPortion] = useState<'half' | 'full'>('full');
-
-  if (!item || !def) return null;
-
-  const showHalf = def.hasHalf && typeof def.halfPrice === 'number';
-  const price =
-    portion === 'half' && showHalf && def.halfPrice ? def.halfPrice : def.fullPrice;
-
-  function handleAdd() {
-    add(
-      {
-        ...item!,
-        price,
-      },
-      1
-    );
-    onOpenChange(false);
-  }
-
-  return (
-    <Dialog open={state.open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-luxury-dark text-luxury-light">
-        <DialogHeader>
-          <DialogTitle>{item.name}</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4 text-sm">
-          <div className="flex gap-2">
-            {showHalf && (
-              <button
-                type="button"
-                onClick={() => setPortion('half')}
-                className={cn(
-                  'flex-1 rounded-xl border px-3 py-2 text-xs uppercase tracking-wide',
-                  portion === 'half'
-                    ? 'border-luxury-gold bg-luxury-gray/60 text-luxury-gold'
-                    : 'border-luxury-gray-light bg-luxury-gray/30 text-luxury-light'
-                )}
-              >
-                Half · ₹{def.halfPrice}
-              </button>
+            {adding ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Menambahkan...
+              </>
+            ) : (
+              `Tambah ke Keranjang · ${formatRupiah(subtotal)}`
             )}
-            <button
-              type="button"
-              onClick={() => setPortion('full')}
-              className={cn(
-                'flex-1 rounded-xl border px-3 py-2 text-xs uppercase tracking-wide',
-                (!showHalf || portion === 'full')
-                  ? 'border-luxury-gold bg-luxury-gray/60 text-luxury-gold'
-                  : 'border-luxury-gray-light bg-luxury-gray/30 text-luxury-light'
-              )}
-            >
-              Full · ₹{def.fullPrice}
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-luxury-light/70">
-              Selected {showHalf ? (portion === 'half' ? 'Half' : 'Full') : 'Full only'}
-            </span>
-            <span className="text-lg font-semibold text-luxury-gold">₹{price}</span>
-          </div>
-
-          <Button
-            className="min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light"
-            onClick={handleAdd}
-          >
-            Add to cart · ₹{price}
           </Button>
         </div>
       </DialogContent>
     </Dialog>
   );
 }
-

@@ -15,183 +15,43 @@ const playfair = Playfair_Display({
   display: 'swap',
 });
 
-const BASE_URL = 'https://theblossomcafe.in';
-const OG_IMAGE = '/logo.jpg';
-
 export const metadata: Metadata = {
-  metadataBase: new URL(BASE_URL),
   icons: {
     icon: '/favicon.ico',
-    apple: '/logo.jpg',
+    apple: '/logo.png',
   },
-
   title: {
-    default: 'Blossom Cafe | 100% Veg Restaurant in Paonta Sahib | Pizza, Chinese, Burgers',
-    template: '%s | Blossom Cafe Paonta Sahib',
+    default: 'Nge-Seblak | Warung Seblak Ibu Mimin Aminah',
+    template: '%s | Nge-Seblak',
   },
-
   description:
-    'Blossom Cafe — Paonta Sahib\'s best 100% vegetarian multi-cuisine restaurant. Enjoy wood-fired pizzas, momos, burgers, pasta, Chinese, coffee & more. Order online or book a table. Open daily 9 AM–11 PM at Valmiky Chowk, Paonta Sahib, Himachal Pradesh.',
-
+    'Nge-Seblak — Pesan seblak favorit dari Warung Seblak Ibu Mimin Aminah secara online. Pilih paket, atur level pedas 0–5, tambah topping, bayar via QRIS, dan pantau antrean real-time.',
   keywords: [
-    // Local SEO — most important
-    'restaurant in Paonta Sahib',
-    'cafe in Paonta Sahib',
-    'veg restaurant Paonta Sahib',
-    'vegetarian restaurant Paonta Sahib',
-    'best restaurant Paonta Sahib',
-    'food delivery Paonta Sahib',
-    'pizza in Paonta Sahib',
-    'momos in Paonta Sahib',
-    'Chinese food Paonta Sahib',
-    'cafe near me Paonta Sahib',
-    'restaurant near Valmiky Chowk',
-    'Himachal Pradesh restaurant',
-    // Brand
-    'Blossom Cafe',
-    'Blossom Cafe Paonta Sahib',
-    'Blossom Cafe menu',
-    'Blossom Cafe online order',
-    // Menu items people search
-    'wood fired pizza Paonta Sahib',
-    'paneer pizza Paonta Sahib',
-    'veg momos Paonta Sahib',
-    'burger Paonta Sahib',
-    'pasta cafe Paonta Sahib',
-    'coffee shop Paonta Sahib',
-    'shake cafe Paonta Sahib',
-    // General
-    '100% veg restaurant',
-    'pure veg restaurant',
-    'multi cuisine restaurant',
-    'table booking restaurant',
-    'online food order Paonta Sahib',
+    'Nge-Seblak',
+    'Warung Seblak Ibu Mimin Aminah',
+    'seblak online',
+    'pesan seblak',
+    'seblak pedas',
+    'seblak ceker',
+    'seblak mie',
+    'QRIS seblak',
   ],
-
-  authors: [{ name: 'Blossom Cafe', url: BASE_URL }],
-  creator: 'Blossom Cafe',
-  publisher: 'Blossom Cafe',
-
-  category: 'Restaurant',
-
-  alternates: {
-    canonical: BASE_URL,
-  },
-
+  authors: [{ name: 'Nge-Seblak' }],
+  creator: 'Warung Seblak Ibu Mimin Aminah',
+  publisher: 'Nge-Seblak',
+  category: 'Food & Beverage',
   openGraph: {
     type: 'website',
-    locale: 'en_IN',
-    url: BASE_URL,
-    siteName: 'Blossom Cafe',
-    title: 'Blossom Cafe | 100% Veg Restaurant in Paonta Sahib',
+    locale: 'id_ID',
+    siteName: 'Nge-Seblak',
+    title: 'Nge-Seblak | Warung Seblak Ibu Mimin Aminah',
     description:
-      'Best vegetarian multi-cuisine restaurant in Paonta Sahib, Himachal Pradesh. Pizza, Chinese, Burgers, Pasta, Coffee & more. Order online or book a table today!',
-    images: [
-      {
-        url: OG_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: 'Blossom Cafe — Premium Veg Restaurant in Paonta Sahib',
-      },
-    ],
+      'Pesan seblak autentik dengan level pedas & topping pilihan, bayar QRIS, dan pantau nomor antrean secara real-time.',
   },
-
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Blossom Cafe | 100% Veg Restaurant in Paonta Sahib',
-    description:
-      'Best vegetarian multi-cuisine restaurant in Paonta Sahib. Pizza, Chinese, Burgers, Coffee & more. Order online!',
-    images: [OG_IMAGE],
-  },
-
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
   },
-
-  verification: {
-    // Add your Google Search Console verification code here when you get it
-    // google: 'your-google-verification-code',
-  },
-};
-
-// Local Business Structured Data for Google
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Restaurant',
-  name: 'Blossom Cafe',
-  description:
-    '100% vegetarian multi-cuisine restaurant in Paonta Sahib offering pizza, Chinese, burgers, pasta, coffee and more.',
-  url: BASE_URL,
-  telephone: '+918894254818',
-  email: 'blossomcafe@email.com',
-  image: OG_IMAGE,
-  priceRange: '₹₹',
-  servesCuisine: [
-    'Pizza',
-    'Chinese',
-    'Burgers',
-    'Pasta',
-    'Indian',
-    'Beverages',
-    'Multi-Cuisine',
-  ],
-  hasMenu: `${BASE_URL}/menu`,
-  acceptsReservations: true,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Valmiky Chowk',
-    addressLocality: 'Paonta Sahib',
-    addressRegion: 'Himachal Pradesh',
-    postalCode: '173025',
-    addressCountry: 'IN',
-  },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: 30.4378987,
-    longitude: 77.6199092,
-  },
-  openingHoursSpecification: [
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: [
-        'Monday','Tuesday','Wednesday','Thursday',
-        'Friday','Saturday','Sunday',
-      ],
-      opens: '09:00',
-      closes: '23:00',
-    },
-  ],
-  contactPoint: [
-    {
-      '@type': 'ContactPoint',
-      telephone: '+918894254818',
-      contactType: 'customer service',
-    },
-    {
-      '@type': 'ContactPoint',
-      telephone: '+918894644818',
-      contactType: 'customer service',
-    },
-  ],
-  sameAs: [],
-  menu: `${BASE_URL}/menu`,
-  currenciesAccepted: 'INR',
-  paymentAccepted: 'Cash, Credit Card, Debit Card, UPI',
-  amenityFeature: [
-    { '@type': 'LocationFeatureSpecification', name: 'Vegetarian', value: true },
-    { '@type': 'LocationFeatureSpecification', name: 'Online Ordering', value: true },
-    { '@type': 'LocationFeatureSpecification', name: 'Table Reservation', value: true },
-    { '@type': 'LocationFeatureSpecification', name: 'Takeaway', value: true },
-    { '@type': 'LocationFeatureSpecification', name: 'Delivery', value: true },
-  ],
 };
 
 export default function RootLayout({
@@ -200,29 +60,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="id" className={`${inter.variable} ${playfair.variable} scroll-smooth`}>
       <head>
-        {/* Structured Data for Google Local Business */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
-        {/* Geo tags for local SEO */}
-        <meta name="geo.region" content="IN-HP" />
-        <meta name="geo.placename" content="Paonta Sahib, Himachal Pradesh" />
-        <meta name="geo.position" content="30.4378987;77.6199092" />
-        <meta name="ICBM" content="30.4378987, 77.6199092" />
-        {/* Mobile optimization */}
-        <meta name="theme-color" content="#D4AF37" />
+        <meta name="theme-color" content="#EA580C" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="The Blossom Cafe" />
-        {/* Language */}
-        <meta httpEquiv="content-language" content="en-IN" />
+        <meta name="apple-mobile-web-app-title" content="Nge-Seblak" />
       </head>
       <body
         suppressHydrationWarning
-        className={`${inter.className} bg-luxury-dark text-luxury-light antialiased`}
+        className={`${inter.className} bg-seblak-dark text-seblak-light antialiased`}
       >
         <AppShell>{children}</AppShell>
       </body>

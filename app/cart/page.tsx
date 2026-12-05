@@ -1,23 +1,13 @@
 'use client';
 
-import Image from 'next/image';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useMemo, useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Trash2 } from 'lucide-react';
+import { Flame, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import { useCartStore } from '@/lib/cart/store';
+import { formatRupiah } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { useCartStore } from '@/lib/cart/store';
-import { validateCoupon } from '@/lib/coupons';
-import { cn } from '@/lib/utils';
-
-
-
-function formatInr(v: number) {
-  return `₹${v.toFixed(0)}`;
-}
 
 export default function CartPage() {
   const lines = useCartStore((s) => s.lines);
@@ -26,222 +16,145 @@ export default function CartPage() {
   const remove = useCartStore((s) => s.remove);
   const clear = useCartStore((s) => s.clear);
   const subtotal = useCartStore((s) => s.subtotal());
-  const couponCode = useCartStore((s) => s.couponCode);
-  const discountInr = useCartStore((s) => s.discountInr);
-  const setCoupon = useCartStore((s) => s.setCoupon);
-
-  const [code, setCode] = useState('');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    // Coupon clears on reload — user must re-enter
   }, []);
 
-  // Auto-validate coupon when mounted
-  useEffect(() => {
-    if (mounted && couponCode && subtotal > 0) {
-      validateCoupon(couponCode, subtotal).then(res => {
-        if (res.ok) setCoupon(res.code, res.discountInr);
-      });
-    }
-  }, [mounted, couponCode, subtotal]);
-  const [msg, setMsg] = useState<string | null>(null);
-
-  const [orderType, setOrderType] = useState<'delivery' | 'takeaway' | 'dine-in'>('delivery');
-
-  const deliveryFee = useMemo(() => {
-    if (orderType !== 'delivery') return 0;
-    if (subtotal === 0) return 0;
-    return subtotal < 500 ? 100 : 0;
-  }, [orderType, subtotal]);
-
-  const total = Math.max(0, subtotal - discountInr + deliveryFee);
-
-  if (!mounted) return (
-    <div className="px-4 pb-16">
-      <div className="mx-auto w-full max-w-5xl pt-6">
-        <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-luxury-gold border-t-transparent" />
-        </div>
+  if (!mounted) {
+    return (
+      <div className="flex min-h-[60dvh] items-center justify-center px-4">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-seblak-orange border-t-transparent" />
       </div>
-    </div>
-  );
+    );
+  }
 
   return (
     <div className="px-4 pb-16">
-      <div className="mx-auto w-full max-w-5xl pt-6">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-          <h1 className="text-3xl sm:text-4xl">Cart</h1>
-          <p className="mt-2 text-sm text-luxury-light/75">Review items, apply coupons, and checkout.</p>
-        </motion.div>
+      <div className="mx-auto w-full max-w-4xl pt-6">
+        <h1 className="font-playfair text-3xl font-bold text-seblak-light sm:text-4xl">
+          Keranjang <span className="text-seblak-amber">Belanja</span>
+        </h1>
+        <p className="mt-1.5 text-sm text-seblak-light/70">
+          Periksa kembali pesanan seblak kamu sebelum lanjut ke pembayaran QRIS.
+        </p>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
-          <div className="space-y-3">
-            {lines.length === 0 ? (
-              <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-6">
-                <div className="text-sm text-luxury-light/75">Your cart is empty.</div>
-                <Link href="/menu">
-                  <Button className="mt-4 min-h-touch bg-luxury-gold text-black hover:bg-luxury-gold-light">
-                    Browse menu
-                  </Button>
-                </Link>
-              </Card>
-            ) : (
-              <>
-                {lines.map((l) => (
-                  <Card
-                    key={l.itemId}
-                    className="border border-luxury-gray-light bg-luxury-gray/40 p-4 transition-colors hover:border-luxury-gold"
-                  >
-                    <div className="flex gap-4">
-                      <div className="relative h-16 w-16 overflow-hidden rounded-2xl border border-luxury-gray-light bg-black/20">
-                        {l.imageUrl ? <Image src={l.imageUrl} alt={l.name} fill className="object-cover" /> : null}
+        {lines.length === 0 ? (
+          <Card className="mt-6 border border-seblak-border bg-seblak-card/70 p-8 text-center">
+            <ShoppingBag className="mx-auto h-10 w-10 text-seblak-light/35" />
+            <p className="mt-3 text-sm text-seblak-light/75">
+              Keranjang kamu masih kosong.
+            </p>
+            <Link href="/menu" className="mt-4 inline-block">
+              <Button className="min-h-touch bg-gradient-to-r from-seblak-red to-seblak-orange font-semibold text-white">
+                Jelajahi Menu Seblak
+              </Button>
+            </Link>
+          </Card>
+        ) : (
+          <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+            <div className="space-y-3">
+              {lines.map((line) => (
+                <Card
+                  key={line.itemId}
+                  className="border border-seblak-border bg-seblak-card/80 p-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="font-semibold text-seblak-light">
+                        {line.name}
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="truncate text-sm font-semibold">{l.name}</div>
-                            <div className="mt-1 text-xs text-luxury-light/70">
-                              {formatInr(l.unitPrice)} · {l.dietary === 'veg' ? 'Veg' : 'Non-veg'}
-                            </div>
-                          </div>
-                          <Button
-                            variant="ghost"
-                            className="min-h-touch text-luxury-light/70 hover:text-luxury-gold"
-                            onClick={() => remove(l.itemId)}
-                            aria-label={`Remove ${l.name}`}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-
-                        <div className="mt-3 flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-2">
-                            <Button
-                              variant="outline"
-                              className="min-h-touch border-luxury-gray-light bg-luxury-dark/30"
-                              onClick={() => dec(l.itemId)}
-                            >
-                              −
-                            </Button>
-                            <div className="w-10 text-center text-sm">{l.qty}</div>
-                            <Button
-                              variant="outline"
-                              className="min-h-touch border-luxury-gray-light bg-luxury-dark/30"
-                              onClick={() => inc(l.itemId)}
-                            >
-                              +
-                            </Button>
-                          </div>
-                          <div className="text-sm font-medium text-luxury-gold">{formatInr(l.unitPrice * l.qty)}</div>
-                        </div>
+                      <div className="mt-1 flex items-center gap-2 text-xs">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-seblak-red/15 px-2 py-0.5 text-seblak-warm">
+                          <Flame className="h-3 w-3" />
+                          Level {line.spicyLevel ?? 0}
+                        </span>
+                        <span className="text-seblak-light/65">
+                          {formatRupiah(line.unitPrice)} / porsi
+                        </span>
                       </div>
+                      {line.selectedToppings && line.selectedToppings.length > 0 && (
+                        <p className="mt-2 text-xs text-seblak-light/75">
+                          Topping: {line.selectedToppings.map((t) => t.name).join(', ')}
+                        </p>
+                      )}
+                      {line.notes && (
+                        <p className="mt-1 text-xs italic text-seblak-light/65">
+                          Catatan: &ldquo;{line.notes}&rdquo;
+                        </p>
+                      )}
                     </div>
-                  </Card>
-                ))}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => remove(line.itemId)}
+                      className="text-seblak-light/60 hover:text-red-400"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
 
-                <Button
-                  variant="outline"
-                  className="min-h-touch w-full border-luxury-gray-light bg-luxury-dark/30 hover:border-luxury-gold"
-                  onClick={() => clear()}
-                >
-                  Clear cart
-                </Button>
-              </>
-            )}
-          </div>
+                  <div className="mt-3 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => dec(line.itemId)}
+                        className="h-8 w-8 border-seblak-border bg-seblak-dark/60"
+                      >
+                        <Minus className="h-3.5 w-3.5" />
+                      </Button>
+                      <span className="w-8 text-center text-sm font-medium">
+                        {line.qty}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => inc(line.itemId)}
+                        className="h-8 w-8 border-seblak-border bg-seblak-dark/60"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                    <div className="font-bold text-seblak-amber">
+                      {formatRupiah(line.unitPrice * line.qty)}
+                    </div>
+                  </div>
+                </Card>
+              ))}
 
-          <aside className="space-y-3">
-            <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
-              <div className="text-sm font-semibold">Order type</div>
-              <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-                {(['delivery', 'takeaway', 'dine-in'] as const).map((type) => (
-                  <button
-                    key={type}
-                    type="button"
-                    onClick={() => setOrderType(type)}
-                    className={cn(
-                      'min-h-touch rounded-xl border px-3 py-2 capitalize',
-                      orderType === type
-                        ? 'border-luxury-gold bg-luxury-gray/60 text-luxury-gold'
-                        : 'border-luxury-gray-light bg-luxury-dark/30 text-luxury-light'
-                    )}
-                  >
-                    {type === 'delivery' ? 'Delivery' : type === 'takeaway' ? 'Takeaway' : 'Dine-in'}
-                  </button>
-                ))}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={clear}
+                className="min-h-touch w-full border-seblak-border bg-seblak-dark/40 text-seblak-light/75 hover:border-red-500/50 hover:text-red-400"
+              >
+                Kosongkan Keranjang
+              </Button>
+            </div>
+
+            <Card className="h-fit border border-seblak-border bg-seblak-card/80 p-5">
+              <div className="font-playfair text-lg font-semibold">
+                Ringkasan Biaya
               </div>
-            </Card>
-
-            <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
-              <div className="text-sm font-semibold">Coupon</div>
-              <div className="mt-3 flex gap-2">
-                <Input
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.toUpperCase())}
-                  placeholder="Enter code (e.g. BLOSSOM100)"
-                  className="min-h-touch border-luxury-gray-light bg-luxury-dark/40 text-luxury-light placeholder:text-luxury-light/50"
-                />
-                <Button
-                  className="min-h-touch bg-luxury-gold text-black hover:bg-luxury-gold-light"
-                  onClick={async () => {
-                    const res = await validateCoupon(code, subtotal);
-                    setMsg(res.message);
-                    if (res.ok) setCoupon(res.code, res.discountInr);
-                    else setCoupon(null, 0);
-                  }}
-                  disabled={subtotal <= 0}
-                >
-                  Apply
-                </Button>
+              <Separator className="my-4 bg-seblak-border" />
+              <div className="flex items-center justify-between text-base font-bold">
+                <span>Total</span>
+                <span className="text-seblak-amber">{formatRupiah(subtotal)}</span>
               </div>
-              {msg && <div className="mt-2 text-xs text-luxury-light/70">{msg}</div>}
-            </Card>
-
-            <Card className="border border-luxury-gray-light bg-luxury-gray/40 p-4">
-              <div className="text-sm font-semibold">Price breakdown</div>
-              <Separator className="my-4 bg-luxury-gray-light" />
-              <div className="space-y-2 text-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-luxury-light/80">Subtotal</span>
-                  <span>{formatInr(subtotal)}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-luxury-light/80">Discount</span>
-                  <span className={discountInr > 0 ? 'text-emerald-300' : ''}>
-                    -{formatInr(discountInr)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-luxury-light/80">
-                    Delivery fee {orderType === 'delivery' ? '(10–16 km radius)' : ''}
-                  </span>
-                  <span>{formatInr(deliveryFee)}</span>
-                </div>
-                <Separator className="my-2 bg-luxury-gray-light" />
-                <div className="flex items-center justify-between text-base font-semibold">
-                  <span>Total</span>
-                  <span className="text-luxury-gold">{formatInr(total)}</span>
-                </div>
-              </div>
-
-              <Link href="/checkout">
-                <Button
-                  className="mt-4 min-h-touch w-full bg-luxury-gold text-black hover:bg-luxury-gold-light"
-                  disabled={lines.length === 0}
-                >
-                  Checkout
+              <Link href="/checkout" className="mt-5 block">
+                <Button className="min-h-touch w-full bg-gradient-to-r from-seblak-red to-seblak-orange font-semibold text-white hover:opacity-90">
+                  Lanjut ke Checkout QRIS
                 </Button>
               </Link>
-              <div className="mt-2 text-xs text-luxury-light/60">
-                Free delivery on orders above ₹500. ₹100 charge below ₹500. Delivery radius 10–16 km.
-              </div>
             </Card>
-          </aside>
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
 }
-

@@ -2,35 +2,28 @@
 
 import { useMemo } from 'react';
 import { usePathname } from 'next/navigation';
-import { FloatingNavbar } from '@/components/app/floating-navbar';
+import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/app/site-footer';
+import { Toaster } from '@/components/ui/sonner';
 import { UserInfoProvider } from '@/lib/hooks/use-user-info';
-import { UserInfoPopup } from '@/components/app/user-info-popup';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   const isAdminRoute = useMemo(() => pathname?.startsWith('/admin'), [pathname]);
-  const isFullscreenRoute = useMemo(
-    () => pathname?.startsWith('/admin/kitchen'),
+  const isAuthRoute = useMemo(
+    () => pathname === '/login' || pathname === '/register',
     [pathname]
   );
 
   return (
     <UserInfoProvider>
-    <div className="min-h-dvh bg-luxury-dark text-luxury-light">
-      {!isAdminRoute && <UserInfoPopup />}
-      {!isAdminRoute && <FloatingNavbar />}
-      <main className={isFullscreenRoute ? 'min-h-dvh' : 'min-h-dvh pt-20'}>
-        {children}
-      </main>
-      {!isAdminRoute && (
-        <>
-          <SiteFooter />
-        </>
-      )}
-    </div>
+      <div className="flex min-h-dvh flex-col bg-seblak-dark text-seblak-light">
+        {!isAdminRoute && <Navbar />}
+        <main className="flex-1">{children}</main>
+        {!isAdminRoute && !isAuthRoute && <SiteFooter />}
+        <Toaster theme="dark" richColors position="top-center" />
+      </div>
     </UserInfoProvider>
   );
 }
-

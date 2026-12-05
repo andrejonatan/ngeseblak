@@ -57,7 +57,7 @@ export default function ContactPage() {
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
           <h1 className="text-3xl sm:text-4xl">Contact</h1>
           <p className="mt-2 text-sm text-luxury-light/75">
-            Questions, feedback, or catering? We're here.
+            Questions, feedback, or catering? We&apos;re here.
           </p>
         </motion.div>
 
@@ -72,7 +72,7 @@ export default function ContactPage() {
               >
                 <div className="text-2xl">🌸</div>
                 <div className="mt-2 text-sm font-semibold text-emerald-400">Message sent!</div>
-                <div className="mt-1 text-xs text-luxury-light/60">We'll get back to you soon.</div>
+                <div className="mt-1 text-xs text-luxury-light/60">We&apos;ll get back to you soon.</div>
                 <Button
                   onClick={() => setSuccess(false)}
                   className="mt-4 bg-luxury-gold text-black hover:bg-luxury-gold-light"

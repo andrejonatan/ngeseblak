@@ -7,9 +7,9 @@ export function SiteFooter() {
   return (
     <footer
       id="lokasi"
-      className="scroll-mt-20 border-t border-seblak-border bg-seblak-dark px-4 pt-10"
+      className="scroll-mt-20 border-t border-seblak-border bg-seblak-dark px-6 pt-10"
     >
-      <div className="mx-auto w-full max-w-6xl">
+      <div className="mx-auto w-full max-w-5xl">
         <div className="grid gap-8 pb-10 md:grid-cols-3">
           {/* Brand */}
           <div className="space-y-3">

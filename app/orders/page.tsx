@@ -237,8 +237,8 @@ export default function OrdersPage() {
   }, [userId, fetchOrders]);
 
   return (
-    <div className="px-4 pb-16">
-      <div className="mx-auto w-full max-w-4xl pt-8">
+    <div className="px-6 pb-14">
+      <div className="mx-auto w-full max-w-5xl pt-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">

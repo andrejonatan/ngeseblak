@@ -126,14 +126,14 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-black/70 backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-6">
           {/* Brand Logo */}
           <Link href="/" className="flex shrink-0 items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.png"
               alt="Logo Nge-Seblak"
-              className="h-10 w-10 rounded-full bg-white p-0.5 object-contain shadow-md shadow-seblak-orange/20"
+              className="h-8 w-8 rounded-full bg-white p-0.5 object-contain shadow-md shadow-seblak-orange/20"
             />
             <div className="flex flex-col leading-none">
               <span className="font-playfair text-lg font-bold tracking-wide text-seblak-light">

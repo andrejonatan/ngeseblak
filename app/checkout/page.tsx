@@ -188,7 +188,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="px-4 pb-16">
+    <div className="px-6 pb-14">
       <div className="mx-auto w-full max-w-5xl pt-6">
         <motion.div
           initial={{ opacity: 0, y: 10 }}

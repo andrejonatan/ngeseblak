@@ -143,7 +143,7 @@ export default async function HomePage() {
   return (
     <div className="bg-seblak-dark text-seblak-light">
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-seblak-border/70 px-4 py-14 sm:py-20">
+      <section className="relative overflow-hidden border-b border-seblak-border/70 px-6 py-10 lg:py-12">
         {/* Background Image */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -156,7 +156,7 @@ export default async function HomePage() {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(234,88,12,0.18),_transparent_55%)]" />
         </div>
 
-        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="relative mx-auto grid w-full max-w-5xl items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-seblak-orange/40 bg-seblak-orange/10 px-3.5 py-1.5 text-xs font-medium text-seblak-warm">
               <Flame className="h-3.5 w-3.5 text-seblak-amber" />
@@ -195,14 +195,14 @@ export default async function HomePage() {
           </div>
 
           {/* Right Highlight Card */}
-          <Card className="border border-seblak-border bg-seblak-card/85 p-6 shadow-2xl shadow-black/40 backdrop-blur">
-            <div className="flex items-center justify-between border-b border-seblak-border pb-4">
+          <Card className="border border-seblak-border bg-seblak-card/85 p-4 sm:p-5 shadow-2xl shadow-black/40 backdrop-blur">
+            <div className="flex items-center justify-between border-b border-seblak-border pb-3">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-seblak-red to-seblak-orange text-white">
-                  <Soup className="h-6 w-6" />
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-seblak-red to-seblak-orange text-white">
+                  <Soup className="h-5 w-5" />
                 </span>
                 <div>
-                  <div className="font-playfair text-lg font-bold text-seblak-light">
+                  <div className="font-playfair text-base font-bold text-seblak-light">
                     Cara Pesan Mudah
                   </div>
                   <div className="text-xs text-seblak-light/60">
@@ -215,7 +215,7 @@ export default async function HomePage() {
               </span>
             </div>
 
-            <div className="mt-5 space-y-4">
+            <div className="mt-4 space-y-2.5">
               {[
                 {
                   step: '01',
@@ -246,7 +246,7 @@ export default async function HomePage() {
                 return (
                   <div
                     key={item.step}
-                    className="flex items-start gap-3.5 rounded-xl border border-seblak-border/70 bg-seblak-dark/50 p-3"
+                    className="flex items-start gap-3 rounded-xl border border-seblak-border/70 bg-seblak-dark/50 p-2.5"
                   >
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-seblak-orange/15 text-seblak-amber">
                       <Icon className="h-4 w-4" />
@@ -268,7 +268,7 @@ export default async function HomePage() {
       </section>
 
       {/* Menu Preview Section */}
-      <section className="relative overflow-hidden border-b border-seblak-border/60 px-4 py-14">
+      <section className="relative overflow-hidden border-b border-seblak-border/60 px-6 py-10 lg:py-12">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -278,7 +278,7 @@ export default async function HomePage() {
           />
           <div className="absolute inset-0 bg-seblak-dark/80" />
         </div>
-        <div className="relative mx-auto w-full max-w-6xl">
+        <div className="relative mx-auto w-full max-w-5xl">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h2 className="font-playfair text-2xl font-bold text-seblak-light sm:text-3xl">
@@ -316,7 +316,7 @@ export default async function HomePage() {
                       className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
                     />
                   </div>
-                  <div className="p-5 pb-0">
+                  <div className="p-4 pb-0">
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-block rounded-full bg-seblak-red/15 px-2.5 py-1 text-[11px] font-medium text-seblak-warm">
                         {item.tag}
@@ -325,15 +325,15 @@ export default async function HomePage() {
                         {item.price}
                       </span>
                     </div>
-                    <h3 className="mt-3 font-playfair text-xl font-bold text-seblak-light">
+                    <h3 className="mt-2.5 font-playfair text-lg font-bold text-seblak-light">
                       {item.name}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-seblak-light/70">
+                    <p className="mt-1.5 text-xs leading-relaxed text-seblak-light/70 sm:text-sm">
                       {item.desc}
                     </p>
                   </div>
                 </div>
-                <div className="p-5 pt-4">
+                <div className="p-4 pt-3">
                   <Link href="/menu" className="block">
                     <Button className="w-full bg-gradient-to-r from-seblak-red to-seblak-orange font-semibold text-white hover:opacity-90">
                       Pesan di Menu
@@ -347,7 +347,7 @@ export default async function HomePage() {
       </section>
 
       {/* Section: Pilihan Topping Tambahan */}
-      <section className="relative overflow-hidden border-b border-seblak-border/60 px-4 py-14">
+      <section className="relative overflow-hidden border-b border-seblak-border/60 px-6 py-10 lg:py-12">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -357,7 +357,7 @@ export default async function HomePage() {
           />
           <div className="absolute inset-0 bg-seblak-dark/80" />
         </div>
-        <div className="relative mx-auto w-full max-w-6xl">
+        <div className="relative mx-auto w-full max-w-5xl">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full border border-seblak-orange/35 bg-seblak-orange/10 px-3 py-1 text-xs font-medium text-seblak-warm">
@@ -440,7 +440,7 @@ export default async function HomePage() {
       {/* Section: Tentang Kami */}
       <section
         id="tentang-kami"
-        className="relative scroll-mt-20 overflow-hidden px-4 py-14"
+        className="relative scroll-mt-20 overflow-hidden px-6 py-10 lg:py-12"
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -451,7 +451,7 @@ export default async function HomePage() {
           />
           <div className="absolute inset-0 bg-seblak-dark/85" />
         </div>
-        <div className="relative mx-auto grid w-full max-w-6xl gap-8 lg:grid-cols-2 lg:items-start">
+        <div className="relative mx-auto grid w-full max-w-5xl gap-8 lg:grid-cols-2 lg:items-start">
           {/* Kolom Kiri: Profil Warung */}
           <div className="space-y-5">
             <div>

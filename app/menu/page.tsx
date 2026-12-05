@@ -121,8 +121,8 @@ export default function MenuPage() {
   }
 
   return (
-    <div className="px-4 pb-32">
-      <div className="mx-auto w-full max-w-6xl">
+    <div className="px-6 pb-28">
+      <div className="mx-auto w-full max-w-5xl">
         {/* Hero Header */}
         <div className="pt-8">
           <div className="inline-flex items-center gap-2 rounded-full border border-seblak-orange/40 bg-seblak-orange/10 px-3 py-1 text-xs font-medium text-seblak-warm">
@@ -250,7 +250,7 @@ export default function MenuPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between gap-4 p-5">
+                <div className="flex flex-1 flex-col justify-between gap-3 p-4">
                   <p className="text-sm leading-relaxed text-seblak-light/75">
                     {menu.description ||
                       'Seblak kuah rempah kencur autentik dengan isian lengkap yang dimasak hangat.'}

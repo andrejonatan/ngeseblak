@@ -236,8 +236,8 @@ export default function ProfilePage() {
   const displayedAvatar = avatarPreview || avatarUrl;
 
   return (
-    <div className="px-4 pb-16">
-      <div className="mx-auto w-full max-w-5xl space-y-8 pt-8">
+    <div className="px-6 pb-14">
+      <div className="mx-auto w-full max-w-5xl space-y-6 pt-6">
         <div>
           <h1 className="font-playfair text-3xl font-bold text-seblak-light sm:text-4xl">
             Profil <span className="text-seblak-amber">Saya</span>

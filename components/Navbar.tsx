@@ -140,7 +140,7 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-black/70 backdrop-blur-md">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-6">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4">
           {/* Brand Logo */}
           <Link href="/" className="flex shrink-0 items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -174,7 +174,7 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+                    'whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
                     active
                       ? 'bg-seblak-orange/15 text-seblak-amber'
                       : 'text-seblak-light/80 hover:bg-white/5 hover:text-seblak-amber'
@@ -187,12 +187,12 @@ export function Navbar() {
           </nav>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {authLoaded && userRole === 'admin' && (
               <Link href="/admin" className="hidden md:inline-flex">
                 <Button
                   size="sm"
-                  className="h-10 bg-gradient-to-r from-seblak-red to-seblak-orange text-xs font-semibold text-white hover:opacity-90"
+                  className="h-9 whitespace-nowrap bg-gradient-to-r from-seblak-red to-seblak-orange px-3 text-xs font-semibold text-white hover:opacity-90"
                 >
                   <LayoutDashboard className="mr-1.5 h-3.5 w-3.5" />
                   Dashboard Admin
@@ -204,7 +204,7 @@ export function Navbar() {
               type="button"
               variant="outline"
               onClick={handleCartClick}
-              className="relative h-10 border-seblak-border bg-seblak-card/80 text-seblak-light hover:border-seblak-orange hover:bg-seblak-card"
+              className="relative h-9 whitespace-nowrap border-seblak-border bg-seblak-card/80 px-3 text-seblak-light hover:border-seblak-orange hover:bg-seblak-card"
               aria-label="Buka keranjang"
             >
               <ShoppingCart className="h-4 w-4 text-seblak-amber" />
@@ -217,11 +217,11 @@ export function Navbar() {
             </Button>
 
             {authLoaded && userEmail ? (
-              <div className="hidden items-center gap-2 md:flex">
+              <div className="hidden items-center gap-1.5 md:flex">
                 <Link
                   href="/profil"
                   className={cn(
-                    'flex h-10 items-center gap-2 rounded-xl border px-3 text-xs transition',
+                    'flex h-9 items-center gap-2 whitespace-nowrap rounded-xl border px-2.5 text-xs transition',
                     pathname === '/profil'
                       ? 'border-seblak-orange bg-seblak-orange/15 text-seblak-amber'
                       : 'border-seblak-border bg-seblak-card/70 text-seblak-light/90 hover:border-seblak-orange hover:text-seblak-amber'
@@ -238,7 +238,7 @@ export function Navbar() {
                   ) : (
                     <User className="h-4 w-4 text-seblak-amber" />
                   )}
-                  <span className="max-w-[120px] truncate font-medium">
+                  <span className="max-w-[110px] truncate font-medium">
                     {displayName}
                   </span>
                 </Link>
@@ -247,25 +247,25 @@ export function Navbar() {
                   type="button"
                   variant="outline"
                   onClick={handleLogout}
-                  className="h-10 border-seblak-border bg-seblak-card/80 text-xs text-red-400 hover:border-red-500/60 hover:bg-red-500/10 hover:text-red-300"
+                  className="h-9 whitespace-nowrap border-seblak-border bg-seblak-card/80 px-3 text-xs text-red-400 hover:border-red-500/60 hover:bg-red-500/10 hover:text-red-300"
                 >
                   <LogOut className="mr-1.5 h-3.5 w-3.5" />
                   Logout
                 </Button>
               </div>
             ) : (
-              <div className="hidden items-center gap-2 md:flex">
+              <div className="hidden items-center gap-1.5 md:flex">
                 <Link href="/login">
                   <Button
                     variant="outline"
-                    className="h-10 border-seblak-border bg-seblak-card/80 text-sm text-seblak-light hover:border-seblak-orange hover:text-seblak-amber"
+                    className="h-9 whitespace-nowrap border-seblak-border bg-seblak-card/80 px-3 text-sm text-seblak-light hover:border-seblak-orange hover:text-seblak-amber"
                   >
                     <LogIn className="mr-1.5 h-4 w-4" />
                     Login
                   </Button>
                 </Link>
                 <Link href="/register">
-                  <Button className="h-10 bg-gradient-to-r from-seblak-red to-seblak-orange text-sm font-semibold text-white hover:opacity-90">
+                  <Button className="h-9 whitespace-nowrap bg-gradient-to-r from-seblak-red to-seblak-orange px-3 text-sm font-semibold text-white hover:opacity-90">
                     <UserPlus className="mr-1.5 h-4 w-4" />
                     Daftar
                   </Button>

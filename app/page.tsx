@@ -33,7 +33,7 @@ const highlightMenus = [
     price: 'Rp 15.000',
     image: '/card-seblak-mie.png',
     desc: 'Paket original dipadukan dengan mie kuning lembut yang menyerap kuah pedas gurih.',
-    tag: 'Porsi Mengenyangkan',
+    tag: 'Porsi Kenyang',
   },
   {
     name: 'Seblak Ceker',
@@ -305,9 +305,9 @@ export default async function HomePage() {
             {highlightMenus.map((item) => (
               <Card
                 key={item.name}
-                className="group flex flex-col justify-between overflow-hidden border border-seblak-border bg-seblak-card/75 transition hover:border-seblak-orange"
+                className="group flex h-full flex-col justify-between overflow-hidden border border-seblak-border bg-seblak-card/75 transition hover:border-seblak-orange"
               >
-                <div>
+                <div className="flex flex-1 flex-col">
                   <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-seblak-dark/90 p-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -316,24 +316,24 @@ export default async function HomePage() {
                       className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
                     />
                   </div>
-                  <div className="p-4 pb-0">
+                  <div className="flex flex-1 flex-col p-4 pb-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-block rounded-full bg-seblak-red/15 px-2.5 py-1 text-[11px] font-medium text-seblak-warm">
+                      <span className="whitespace-nowrap text-[11px] font-semibold text-seblak-warm">
                         {item.tag}
                       </span>
-                      <span className="text-sm font-bold text-seblak-amber">
+                      <span className="shrink-0 whitespace-nowrap text-sm font-bold text-seblak-amber">
                         {item.price}
                       </span>
                     </div>
-                    <h3 className="mt-2.5 font-playfair text-lg font-bold text-seblak-light">
+                    <h3 className="mt-2.5 truncate whitespace-nowrap font-playfair text-lg font-bold text-seblak-light">
                       {item.name}
                     </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-seblak-light/70 sm:text-sm">
+                    <p className="mt-1.5 line-clamp-3 flex-1 text-xs leading-relaxed text-seblak-light/70 sm:text-sm">
                       {item.desc}
                     </p>
                   </div>
                 </div>
-                <div className="p-4 pt-3">
+                <div className="mt-auto p-4 pt-3">
                   <Link href="/menu" className="block">
                     <Button className="w-full bg-gradient-to-r from-seblak-red to-seblak-orange font-semibold text-white hover:opacity-90">
                       Pesan di Menu
@@ -390,9 +390,9 @@ export default async function HomePage() {
               return (
                 <Card
                   key={t.id}
-                  className="group flex flex-col justify-between border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm transition hover:border-seblak-orange"
+                  className="group flex h-full flex-col justify-between border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm transition hover:border-seblak-orange"
                 >
-                  <div>
+                  <div className="flex flex-1 flex-col">
                     {toppingImg && (
                       <div className="mb-3 flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-transparent">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -403,18 +403,18 @@ export default async function HomePage() {
                         />
                       </div>
                     )}
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <h3 className="font-playfair text-base font-bold text-seblak-light sm:text-lg">
+                    <div className="flex flex-nowrap items-center justify-between gap-2">
+                      <h3 className="min-w-0 truncate font-playfair text-sm font-semibold text-seblak-light sm:text-base">
                         {t.name}
                       </h3>
                       <Badge
                         variant="outline"
-                        className="shrink-0 border-seblak-orange/40 bg-seblak-orange/15 text-[11px] font-semibold text-seblak-amber"
+                        className="shrink-0 whitespace-nowrap border-seblak-orange/40 bg-seblak-orange/15 px-2 py-0.5 text-xs font-semibold text-seblak-amber"
                       >
                         +{formatRupiah(t.price)}
                       </Badge>
                     </div>
-                    <p className="mt-2 text-xs leading-relaxed text-seblak-light/70 sm:text-sm">
+                    <p className="mt-2 flex-1 text-xs leading-relaxed text-seblak-light/70 sm:text-sm">
                       {getToppingDescription(t.name)}
                     </p>
                   </div>

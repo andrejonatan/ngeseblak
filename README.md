@@ -118,8 +118,8 @@ nge-seblak/
 ### Step 1 — Clone Repository
 
 ```bash
-git clone https://github.com/<USERNAME>/<NAMA-REPO>.git
-cd <NAMA-REPO>
+git clone https://github.com/andrejonatan/ngeseblak.git
+cd ngeseblak
 ```
 
 ### Step 2 — Install Dependencies
@@ -197,14 +197,12 @@ Buka browser dan akses **[http://localhost:3000](http://localhost:3000)**.
 
 ## Preview / Screenshot
 
-> *Ganti placeholder gambar di bawah dengan tangkapan layar aplikasi Anda (misalnya disimpan di folder `docs/screenshots/`).*
-
 | Halaman | Preview |
 |---|---|
-| **Landing Page (`/`)** | ![Landing Page](https://placehold.co/600x360/1C1715/F97316?text=Screenshot+Landing+Page) |
-| **Katalog & Modal Pesan (`/menu`)** | ![Halaman Menu](https://placehold.co/600x360/1C1715/F97316?text=Screenshot+Menu+%26+Modal+Pesan) |
-| **Checkout QRIS (`/checkout`)** | ![Checkout QRIS](https://placehold.co/600x360/1C1715/F97316?text=Screenshot+Checkout+QRIS) |
-| **Dashboard Admin (`/admin`)** | ![Dashboard Admin](https://placehold.co/600x360/1C1715/F97316?text=Screenshot+Dashboard+Admin) |
+| **Landing Page (`/`)** | ![Landing Page](./docs/ss/landing-page.png) |
+| **Katalog & Modal Pesan (`/menu`)** | ![Halaman Menu](./docs/ss/menu.png) |
+| **Checkout QRIS (`/checkout`)** | ![Checkout QRIS](./docs/ss/checkout-qris.png) |
+| **Dashboard Admin (`/admin`)** | ![Dashboard Admin](./docs/ss/admin-dashboard.png) |
 
 ---
 

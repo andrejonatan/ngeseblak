@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import { useCartStore } from '@/lib/cart/store';
-import { formatRupiah } from '@/lib/format';
+import { formatRupiah, getTodayWIB } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -127,6 +127,7 @@ export default function CheckoutPage() {
         .from('orders')
         .insert({
           user_id: user.id,
+          order_date: getTodayWIB(),
           total_price: subtotal,
           payment_proof_url: paymentProofUrl,
         })

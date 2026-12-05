@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
-import { formatRupiah } from '@/lib/format';
+import { formatRupiah, getTodayWIB } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -65,6 +65,7 @@ type AdminOrder = {
 };
 
 type FilterTab = 'all' | 'waiting' | 'kitchen' | 'done';
+type DateFilter = 'today' | 'all';
 
 function normalizeStatus(status: string): string {
   const s = (status || '').toLowerCase();
@@ -116,15 +117,6 @@ function getMenuName(menus: AdminOrderItem['menus']): string {
   return menus.name || 'Paket Seblak';
 }
 
-function getTodayWIBDate(): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-}
-
 function getSupabaseErrorMessage(err: unknown, fallback: string): string {
   if (err instanceof Error && err.message) return err.message;
   if (err && typeof err === 'object' && 'message' in err) {
@@ -139,6 +131,7 @@ export default function AdminOrdersQueuePage() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [filterTab, setFilterTab] = useState<FilterTab>('all');
+  const [dateFilter, setDateFilter] = useState<DateFilter>('today');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [proofModal, setProofModal] = useState<{
     open: boolean;
@@ -147,12 +140,11 @@ export default function AdminOrdersQueuePage() {
     customerName: string;
   }>({ open: false, url: null, queueNumber: null, customerName: '' });
 
-  const fetchTodayOrders = useCallback(async (silent = false) => {
+  const fetchOrders = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     setErrorMsg(null);
     try {
-      const todayWib = getTodayWIBDate();
-      const { data, error } = await supabase
+      let query = supabase
         .from('orders')
         .select(
           `
@@ -179,31 +171,39 @@ export default function AdminOrdersQueuePage() {
             )
           )
         `
-        )
-        .eq('order_date', todayWib)
-        .order('created_at', { ascending: true });
+        );
+
+      if (dateFilter === 'today') {
+        query = query
+          .eq('order_date', getTodayWIB())
+          .order('created_at', { ascending: true });
+      } else {
+        query = query.order('created_at', { ascending: false });
+      }
+
+      const { data, error } = await query;
 
       if (error) {
-        console.error('Supabase fetchTodayOrders error:', error);
+        console.error('Supabase fetchOrders error:', error);
         throw error;
       }
       setOrders((data as unknown as AdminOrder[]) ?? []);
     } catch (err: unknown) {
-      console.error('Gagal mengambil daftar pesanan hari ini:', err);
+      console.error('Gagal mengambil daftar pesanan:', err);
       const msg = getSupabaseErrorMessage(
         err,
-        'Gagal mengambil daftar pesanan hari ini.'
+        'Gagal mengambil daftar pesanan.'
       );
       setErrorMsg(msg);
       toast.error(msg);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [dateFilter]);
 
   useEffect(() => {
-    fetchTodayOrders();
-  }, [fetchTodayOrders]);
+    fetchOrders();
+  }, [fetchOrders]);
 
   // Realtime: pesanan baru & update status langsung muncul tanpa reload
   useEffect(() => {
@@ -223,7 +223,7 @@ export default function AdminOrdersQueuePage() {
               `Pesanan baru masuk! Antrean ${newOrder?.queue_number || ''}`
             );
           }
-          fetchTodayOrders(true);
+          fetchOrders(true);
         }
       )
       .subscribe();
@@ -231,7 +231,7 @@ export default function AdminOrdersQueuePage() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [fetchTodayOrders]);
+  }, [fetchOrders]);
 
   async function updateOrderStatus(
     orderId: string,
@@ -305,23 +305,53 @@ export default function AdminOrdersQueuePage() {
             <span className="text-seblak-amber">Verifikasi QRIS</span>
           </h1>
           <p className="mt-1 text-sm text-seblak-light/70">
-            Pesanan hari ini diurutkan berdasarkan waktu masuk paling awal
-            (FIFO).
+            {dateFilter === 'today'
+              ? `Pesanan hari ini (${getTodayWIB()} WIB) diurutkan FIFO.`
+              : 'Menampilkan seluruh riwayat pesanan dari semua tanggal.'}
           </p>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => fetchTodayOrders()}
-          disabled={loading}
-          className="min-h-touch border-seblak-border bg-seblak-card/70 hover:border-seblak-orange"
-        >
-          <RefreshCw
-            className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`}
-          />
-          Refresh Data
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-xl border border-seblak-border bg-seblak-card/70 p-1">
+            <button
+              type="button"
+              onClick={() => setDateFilter('today')}
+              className={cn(
+                'rounded-lg px-3 py-1.5 text-xs font-medium transition',
+                dateFilter === 'today'
+                  ? 'bg-gradient-to-r from-seblak-red to-seblak-orange text-white'
+                  : 'text-seblak-light/75 hover:text-seblak-amber'
+              )}
+            >
+              Hari Ini
+            </button>
+            <button
+              type="button"
+              onClick={() => setDateFilter('all')}
+              className={cn(
+                'rounded-lg px-3 py-1.5 text-xs font-medium transition',
+                dateFilter === 'all'
+                  ? 'bg-gradient-to-r from-seblak-red to-seblak-orange text-white'
+                  : 'text-seblak-light/75 hover:text-seblak-amber'
+              )}
+            >
+              Semua Pesanan
+            </button>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => fetchOrders()}
+            disabled={loading}
+            className="min-h-touch border-seblak-border bg-seblak-card/70 hover:border-seblak-orange"
+          >
+            <RefreshCw
+              className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`}
+            />
+            Refresh Data
+          </Button>
+        </div>
       </div>
 
       {/* Filter Tabs */}
@@ -372,7 +402,7 @@ export default function AdminOrdersQueuePage() {
           <p className="mt-2 text-sm text-red-200">{errorMsg}</p>
           <Button
             type="button"
-            onClick={() => fetchTodayOrders()}
+            onClick={() => fetchOrders()}
             className="mt-4 bg-gradient-to-r from-seblak-red to-seblak-orange text-white"
           >
             Coba Lagi

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import { formatRupiah } from '@/lib/format';
+import { getTodayWIB } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -109,15 +110,6 @@ function getMenuName(menus: OrderItemRow['menus']): string {
   return menus.name || 'Paket Seblak';
 }
 
-function getTodayWIBDate(): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-}
-
 export default function OrdersPage() {
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [activeQueue, setActiveQueue] = useState<ActiveQueueRow[]>([]);
@@ -143,7 +135,7 @@ export default function OrdersPage() {
       }
 
       setUserId(user.id);
-      const todayWib = getTodayWIBDate();
+      const todayWib = getTodayWIB();
 
       const [myOrdersRes, queueRes] = await Promise.all([
         supabase

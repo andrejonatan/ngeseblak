@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import {
   LayoutDashboard,
   LogIn,
@@ -112,6 +113,19 @@ export function Navbar() {
     };
   }, [loadUser]);
 
+  async function handleCartClick() {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      toast.error('Silakan login terlebih dahulu untuk memesan seblak.');
+      router.push('/login?redirect=/menu');
+      return;
+    }
+    setCartOpen(true);
+  }
+
   async function handleLogout() {
     await supabase.auth.signOut();
     setUserEmail(null);
@@ -146,7 +160,7 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1 md:flex">
+          <nav className="hidden items-center gap-1 md:flex">
             {navItems.map((item) => {
               const active =
                 item.href === '/'
@@ -160,10 +174,10 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'rounded-full px-3.5 py-1.5 text-sm font-medium transition-all',
+                    'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
                     active
-                      ? 'bg-gradient-to-r from-seblak-red to-seblak-orange text-white shadow-sm shadow-seblak-orange/30'
-                      : 'text-seblak-light/85 hover:bg-white/10 hover:text-seblak-amber'
+                      ? 'bg-seblak-orange/15 text-seblak-amber'
+                      : 'text-seblak-light/80 hover:bg-white/5 hover:text-seblak-amber'
                   )}
                 >
                   {item.label}
@@ -189,7 +203,7 @@ export function Navbar() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => setCartOpen(true)}
+              onClick={handleCartClick}
               className="relative h-10 border-seblak-border bg-seblak-card/80 text-seblak-light hover:border-seblak-orange hover:bg-seblak-card"
               aria-label="Buka keranjang"
             >

@@ -39,7 +39,19 @@ export default function LoginPage() {
         .eq('id', data.user.id)
         .single();
 
-      const destination = profile?.role === 'admin' ? '/admin' : '/menu';
+      const redirectParam =
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('redirect')
+          : null;
+      const safeRedirect =
+        redirectParam &&
+        redirectParam.startsWith('/') &&
+        !redirectParam.startsWith('//')
+          ? redirectParam
+          : null;
+
+      const destination =
+        profile?.role === 'admin' ? '/admin' : safeRedirect || '/menu';
       router.push(destination);
       router.refresh();
     } catch (err: unknown) {

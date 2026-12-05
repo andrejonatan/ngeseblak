@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import {
   AlertCircle,
@@ -338,6 +339,7 @@ function CustomizeDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const router = useRouter();
   const addSeblakItem = useCartStore((s) => s.addSeblakItem);
   const [spicyLevel, setSpicyLevel] = useState<number>(2);
   const [selectedToppingIds, setSelectedToppingIds] = useState<string[]>([]);
@@ -373,10 +375,21 @@ function CustomizeDialog({
     );
   }
 
-  function handleAddToCart() {
+  async function handleAddToCart() {
     if (!menu) return;
     setAdding(true);
     try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        toast.error('Silakan login terlebih dahulu untuk memesan seblak.');
+        onOpenChange(false);
+        router.push('/login?redirect=/menu');
+        return;
+      }
+
       addSeblakItem({
         menuId: menu.id,
         name: menu.name,

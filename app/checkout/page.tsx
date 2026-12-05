@@ -42,7 +42,13 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!user) {
+        toast.error('Silakan login terlebih dahulu untuk memesan seblak.');
+        router.push('/login?redirect=/checkout');
+      }
+    });
+  }, [router]);
 
   useEffect(() => {
     return () => {

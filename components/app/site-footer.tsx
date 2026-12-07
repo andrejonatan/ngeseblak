@@ -7,7 +7,7 @@ export function SiteFooter() {
   return (
     <footer
       id="lokasi"
-      className="scroll-mt-20 border-t border-seblak-border bg-seblak-dark px-6 pt-10"
+      className="scroll-mt-20 border-t border-stone-800 bg-stone-900 px-6 pt-10 text-stone-200 dark:bg-black"
     >
       <div className="mx-auto w-full max-w-5xl">
         <div className="grid gap-8 pb-10 md:grid-cols-3">
@@ -18,47 +18,45 @@ export function SiteFooter() {
               <img
                 src="/logo.png"
                 alt="Logo Nge-Seblak"
-                className="h-10 w-10 rounded-full bg-white p-0.5 object-contain"
+                className="h-10 w-10 rounded-full border border-stone-700 bg-white p-0.5 object-contain"
               />
-              <span className="font-playfair text-2xl font-bold">
+              <span className="font-playfair text-2xl font-bold text-white">
                 Nge-<span className="text-seblak-amber">Seblak</span>
               </span>
             </div>
-            <p className="text-sm text-seblak-light/75">
+            <p className="text-sm text-stone-300">
               Warung Seblak Ibu Mimin Aminah — Seblak kuah gurih pedas autentik
               dengan level kepedasan 0–5 dan 8 pilihan topping melimpah.
             </p>
-            <div className="inline-flex items-center gap-2 rounded-full border border-seblak-orange/40 bg-seblak-orange/10 px-3 py-1 text-[11px] font-medium text-seblak-warm">
+            <div className="inline-flex items-center gap-2 rounded-full border border-seblak-orange/40 bg-seblak-orange/15 px-3 py-1 text-[11px] font-medium text-seblak-warm">
               Pembayaran QRIS · Antrean Real-Time
             </div>
           </div>
 
           {/* Quick links */}
           <div className="space-y-3 text-sm">
-            <div className="font-semibold text-seblak-light">
-              Navigasi Cepat
-            </div>
+            <div className="font-semibold text-white">Navigasi Cepat</div>
             <div className="grid gap-2">
               <Link
-                className="text-seblak-light/75 transition hover:text-seblak-amber"
+                className="text-stone-300 transition hover:text-seblak-amber"
                 href="/"
               >
                 Beranda
               </Link>
               <Link
-                className="text-seblak-light/75 transition hover:text-seblak-amber"
+                className="text-stone-300 transition hover:text-seblak-amber"
                 href="/menu"
               >
                 Katalog Menu Seblak
               </Link>
               <Link
-                className="text-seblak-light/75 transition hover:text-seblak-amber"
+                className="text-stone-300 transition hover:text-seblak-amber"
                 href="/orders"
               >
                 Pesanan Saya &amp; Antrean
               </Link>
               <Link
-                className="text-seblak-light/75 transition hover:text-seblak-amber"
+                className="text-stone-300 transition hover:text-seblak-amber"
                 href="/checkout"
               >
                 Checkout QRIS
@@ -68,10 +66,10 @@ export function SiteFooter() {
 
           {/* Lokasi & Jam Operasional */}
           <div className="space-y-3 text-sm">
-            <div className="font-semibold text-seblak-light">
+            <div className="font-semibold text-white">
               Warung Seblak Ibu Mimin Aminah
             </div>
-            <div className="space-y-2.5 text-seblak-light/75">
+            <div className="space-y-2.5 text-stone-300">
               <div className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-seblak-amber" />
                 <span>
@@ -91,7 +89,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="border-t border-seblak-border/70 py-4 text-xs text-seblak-light/60">
+        <div className="border-t border-stone-800 py-4 text-xs text-stone-400">
           <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
             <div>
               © {new Date().getFullYear()} Nge-Seblak — Warung Seblak Ibu Mimin

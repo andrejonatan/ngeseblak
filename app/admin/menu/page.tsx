@@ -363,10 +363,13 @@ export default function AdminMenuPage() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-playfair text-2xl font-bold text-seblak-light sm:text-3xl">
-            Kelola <span className="text-seblak-amber">Menu &amp; Topping</span>
+          <h1 className="font-playfair text-2xl font-bold text-stone-900 dark:text-white sm:text-3xl">
+            Kelola{' '}
+            <span className="text-seblak-orange dark:text-seblak-amber">
+              Menu &amp; Topping
+            </span>
           </h1>
-          <p className="mt-1 text-sm text-seblak-light/70">
+          <p className="mt-1 text-sm text-stone-600 dark:text-zinc-300">
             Tambah, edit, hapus, atau atur status ketersediaan paket seblak dan
             topping tambahan.
           </p>
@@ -378,7 +381,7 @@ export default function AdminMenuPage() {
             variant="outline"
             onClick={loadAll}
             disabled={loading}
-            className="min-h-touch border-seblak-border bg-seblak-card/70 hover:border-seblak-orange"
+            className="min-h-touch border-stone-200 bg-white text-stone-700 shadow-sm hover:border-seblak-orange hover:text-seblak-orange dark:border-white/10 dark:bg-zinc-900 dark:text-white"
           >
             <RefreshCw
               className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`}
@@ -415,14 +418,14 @@ export default function AdminMenuPage() {
         <TabsList className="h-auto w-full flex-wrap justify-start gap-2 bg-transparent p-0">
           <TabsTrigger
             value="menus"
-            className="min-h-touch rounded-xl border border-seblak-border bg-seblak-card/60 px-4 text-xs font-medium text-seblak-light data-[state=active]:border-seblak-orange data-[state=active]:bg-seblak-orange/15 data-[state=active]:text-seblak-amber sm:text-sm"
+            className="min-h-touch rounded-xl border border-stone-200 bg-white px-4 text-xs font-medium text-stone-700 shadow-sm data-[state=active]:border-seblak-orange data-[state=active]:bg-orange-50 data-[state=active]:text-seblak-orange dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 dark:data-[state=active]:bg-seblak-orange/20 dark:data-[state=active]:text-seblak-amber sm:text-sm"
           >
             <UtensilsCrossed className="mr-2 h-4 w-4" />
             Paket Menu ({menus.length})
           </TabsTrigger>
           <TabsTrigger
             value="toppings"
-            className="min-h-touch rounded-xl border border-seblak-border bg-seblak-card/60 px-4 text-xs font-medium text-seblak-light data-[state=active]:border-seblak-orange data-[state=active]:bg-seblak-orange/15 data-[state=active]:text-seblak-amber sm:text-sm"
+            className="min-h-touch rounded-xl border border-stone-200 bg-white px-4 text-xs font-medium text-stone-700 shadow-sm data-[state=active]:border-seblak-orange data-[state=active]:bg-orange-50 data-[state=active]:text-seblak-orange dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 dark:data-[state=active]:bg-seblak-orange/20 dark:data-[state=active]:text-seblak-amber sm:text-sm"
           >
             <Sparkles className="mr-2 h-4 w-4" />
             Topping Tambahan ({toppings.length})
@@ -432,14 +435,14 @@ export default function AdminMenuPage() {
         {/* Tab 1: Paket Menu */}
         <TabsContent value="menus" className="mt-5">
           {loading ? (
-            <div className="flex flex-col items-center justify-center gap-3 py-14 text-sm text-seblak-light/70">
-              <Loader2 className="h-8 w-8 animate-spin text-seblak-amber" />
+            <div className="flex flex-col items-center justify-center gap-3 py-14 text-sm text-stone-600 dark:text-zinc-300">
+              <Loader2 className="h-8 w-8 animate-spin text-seblak-orange dark:text-seblak-amber" />
               Memuat daftar menu...
             </div>
           ) : menus.length === 0 ? (
-            <Card className="border border-seblak-border bg-seblak-card/70 p-8 text-center">
-              <UtensilsCrossed className="mx-auto h-10 w-10 text-seblak-light/35" />
-              <p className="mt-3 text-sm text-seblak-light/70">
+            <Card className="border border-stone-200 bg-white p-8 text-center shadow-sm dark:border-white/10 dark:bg-zinc-900">
+              <UtensilsCrossed className="mx-auto h-10 w-10 text-stone-300 dark:text-zinc-600" />
+              <p className="mt-3 text-sm text-stone-600 dark:text-zinc-300">
                 Belum ada menu seblak di database.
               </p>
             </Card>
@@ -450,10 +453,10 @@ export default function AdminMenuPage() {
                 return (
                   <Card
                     key={menu.id}
-                    className="flex flex-col justify-between border border-seblak-border bg-seblak-card/85 p-5"
+                    className="flex flex-col justify-between border border-stone-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-zinc-900"
                   >
                     <div className="flex gap-4">
-                      <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-seblak-border bg-seblak-dark/70">
+                      <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-stone-200 bg-orange-50/60 dark:border-white/10 dark:bg-zinc-950">
                         {menu.image_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -462,36 +465,36 @@ export default function AdminMenuPage() {
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <Soup className="h-8 w-8 text-seblak-amber/50" />
+                          <Soup className="h-8 w-8 text-seblak-orange/50 dark:text-seblak-amber/50" />
                         )}
                       </div>
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <h2 className="truncate font-playfair text-lg font-bold text-seblak-light">
+                          <h2 className="truncate font-playfair text-lg font-bold text-stone-900 dark:text-white">
                             {menu.name}
                           </h2>
                           <Badge
                             variant="outline"
                             className={
                               menu.is_available
-                                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                                : 'border-red-500/40 bg-red-500/15 text-red-300'
+                                ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300'
+                                : 'border-red-300 bg-red-50 text-red-700 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300'
                             }
                           >
                             {menu.is_available ? 'Tersedia' : 'Habis'}
                           </Badge>
                         </div>
-                        <div className="mt-1 text-base font-bold text-seblak-amber">
+                        <div className="mt-1 text-base font-bold text-seblak-orange dark:text-seblak-amber">
                           {formatRupiah(menu.price)}
                         </div>
-                        <p className="mt-1.5 line-clamp-2 text-xs text-seblak-light/70">
+                        <p className="mt-1.5 line-clamp-2 text-xs text-stone-600 dark:text-zinc-300">
                           {menu.description || 'Tidak ada deskripsi.'}
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-seblak-border pt-3.5">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-3.5 dark:border-white/10">
                       <div className="flex items-center gap-2.5">
                         <Switch
                           checked={menu.is_available}
@@ -501,7 +504,7 @@ export default function AdminMenuPage() {
                           }
                           className="data-[state=checked]:bg-seblak-orange"
                         />
-                        <span className="text-xs font-medium text-seblak-light/80">
+                        <span className="text-xs font-medium text-stone-700 dark:text-zinc-200">
                           {menu.is_available
                             ? 'Aktif / Tersedia'
                             : 'Nonaktif / Habis'}
@@ -514,7 +517,7 @@ export default function AdminMenuPage() {
                           variant="outline"
                           size="sm"
                           onClick={() => openEditMenuModal(menu)}
-                          className="h-8 border-seblak-border bg-seblak-dark/70 text-xs hover:border-seblak-orange hover:text-seblak-amber"
+                          className="h-8 border-stone-200 bg-white text-xs text-stone-700 hover:border-seblak-orange hover:text-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:hover:text-seblak-amber"
                         >
                           <Edit3 className="mr-1 h-3.5 w-3.5" />
                           Edit
@@ -530,7 +533,7 @@ export default function AdminMenuPage() {
                               name: menu.name,
                             })
                           }
-                          className="h-8 border-red-500/30 bg-red-500/10 text-xs text-red-400 hover:bg-red-500/20 hover:text-red-300"
+                          className="h-8 border-red-200 bg-red-50 text-xs text-red-600 hover:bg-red-100 hover:text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20 dark:hover:text-red-300"
                         >
                           <Trash2 className="mr-1 h-3.5 w-3.5" />
                           Hapus
@@ -547,14 +550,14 @@ export default function AdminMenuPage() {
         {/* Tab 2: Topping Tambahan */}
         <TabsContent value="toppings" className="mt-5">
           {loading ? (
-            <div className="flex flex-col items-center justify-center gap-3 py-14 text-sm text-seblak-light/70">
-              <Loader2 className="h-8 w-8 animate-spin text-seblak-amber" />
+            <div className="flex flex-col items-center justify-center gap-3 py-14 text-sm text-stone-600 dark:text-zinc-300">
+              <Loader2 className="h-8 w-8 animate-spin text-seblak-orange dark:text-seblak-amber" />
               Memuat daftar topping...
             </div>
           ) : toppings.length === 0 ? (
-            <Card className="border border-seblak-border bg-seblak-card/70 p-8 text-center">
-              <Sparkles className="mx-auto h-10 w-10 text-seblak-light/35" />
-              <p className="mt-3 text-sm text-seblak-light/70">
+            <Card className="border border-stone-200 bg-white p-8 text-center shadow-sm dark:border-white/10 dark:bg-zinc-900">
+              <Sparkles className="mx-auto h-10 w-10 text-stone-300 dark:text-zinc-600" />
+              <p className="mt-3 text-sm text-stone-600 dark:text-zinc-300">
                 Belum ada topping tambahan di database.
               </p>
             </Card>
@@ -566,36 +569,36 @@ export default function AdminMenuPage() {
                 return (
                   <Card
                     key={t.id}
-                    className="flex flex-col justify-between border border-seblak-border bg-seblak-card/85 p-5"
+                    className="flex flex-col justify-between border border-stone-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-zinc-900"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-playfair text-lg font-bold text-seblak-light">
+                        <h3 className="font-playfair text-lg font-bold text-stone-900 dark:text-white">
                           {t.name}
                         </h3>
                         <Badge
                           variant="outline"
                           className={
                             t.is_available
-                              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                              : 'border-red-500/40 bg-red-500/15 text-red-300'
+                              ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300'
+                              : 'border-red-300 bg-red-50 text-red-700 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300'
                           }
                         >
                           {t.is_available ? 'Tersedia' : 'Habis'}
                         </Badge>
                       </div>
-                      <div className="mt-1 text-base font-bold text-seblak-amber">
+                      <div className="mt-1 text-base font-bold text-seblak-orange dark:text-seblak-amber">
                         +{formatRupiah(t.price)}
                       </div>
-                      <p className="mt-2 text-xs text-seblak-light/65">
+                      <p className="mt-2 text-xs text-stone-500 dark:text-zinc-400">
                         Relasi stok:{' '}
-                        <span className="text-seblak-light/85">
+                        <span className="font-medium text-stone-700 dark:text-zinc-200">
                           {linkedIng || 'Tidak ditautkan'}
                         </span>
                       </p>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-seblak-border pt-3.5">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 pt-3.5 dark:border-white/10">
                       <div className="flex items-center gap-2">
                         <Switch
                           checked={t.is_available}
@@ -605,7 +608,7 @@ export default function AdminMenuPage() {
                           }
                           className="data-[state=checked]:bg-seblak-orange"
                         />
-                        <span className="text-xs text-seblak-light/80">
+                        <span className="text-xs text-stone-700 dark:text-zinc-200">
                           {t.is_available ? 'Tersedia' : 'Habis'}
                         </span>
                       </div>
@@ -616,7 +619,7 @@ export default function AdminMenuPage() {
                           variant="outline"
                           size="sm"
                           onClick={() => openEditToppingModal(t)}
-                          className="h-8 border-seblak-border bg-seblak-dark/70 text-xs hover:border-seblak-orange hover:text-seblak-amber"
+                          className="h-8 border-stone-200 bg-white text-xs text-stone-700 hover:border-seblak-orange hover:text-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:hover:text-seblak-amber"
                         >
                           <Edit3 className="mr-1 h-3.5 w-3.5" />
                           Edit
@@ -632,7 +635,7 @@ export default function AdminMenuPage() {
                               name: t.name,
                             })
                           }
-                          className="h-8 border-red-500/30 bg-red-500/10 text-xs text-red-400 hover:bg-red-500/20 hover:text-red-300"
+                          className="h-8 border-red-200 bg-red-50 text-xs text-red-600 hover:bg-red-100 hover:text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20 dark:hover:text-red-300"
                         >
                           <Trash2 className="mr-1 h-3.5 w-3.5" />
                           Hapus
@@ -649,14 +652,14 @@ export default function AdminMenuPage() {
 
       {/* Modal Tambah / Edit Menu */}
       <Dialog open={menuModalOpen} onOpenChange={setMenuModalOpen}>
-        <DialogContent className="border-seblak-border bg-seblak-dark text-seblak-light sm:max-w-md">
+        <DialogContent className="border-stone-200 bg-white text-stone-900 dark:border-white/10 dark:bg-zinc-900 dark:text-white sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-playfair text-xl text-seblak-light">
+            <DialogTitle className="font-playfair text-xl text-stone-900 dark:text-white">
               {editingMenu
                 ? `Edit Menu: ${editingMenu.name}`
                 : 'Tambah Menu Baru'}
             </DialogTitle>
-            <DialogDescription className="text-seblak-light/70">
+            <DialogDescription className="text-stone-600 dark:text-zinc-300">
               Lengkapi nama, deskripsi, dan harga paket seblak.
             </DialogDescription>
           </DialogHeader>
@@ -670,7 +673,7 @@ export default function AdminMenuPage() {
                 value={menuName}
                 onChange={(e) => setMenuName(e.target.value)}
                 placeholder="Contoh: Seblak Tulang Spesial"
-                className="min-h-touch border-seblak-border bg-seblak-card/60 text-seblak-light focus-visible:ring-seblak-orange"
+                className="min-h-touch border-stone-200 bg-stone-50 text-stone-900 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white"
               />
             </div>
 
@@ -684,7 +687,7 @@ export default function AdminMenuPage() {
                 value={menuPrice}
                 onChange={(e) => setMenuPrice(e.target.value)}
                 placeholder="Contoh: 15000"
-                className="min-h-touch border-seblak-border bg-seblak-card/60 text-seblak-light focus-visible:ring-seblak-orange"
+                className="min-h-touch border-stone-200 bg-stone-50 text-stone-900 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white"
               />
             </div>
 
@@ -696,14 +699,14 @@ export default function AdminMenuPage() {
                 value={menuDesc}
                 onChange={(e) => setMenuDesc(e.target.value)}
                 placeholder="Isian paket seblak..."
-                className="border-seblak-border bg-seblak-card/60 text-sm text-seblak-light focus-visible:ring-seblak-orange"
+                className="border-stone-200 bg-stone-50 text-sm text-stone-900 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white"
               />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="menu-img">
                 URL Gambar{' '}
-                <span className="text-xs font-normal text-seblak-light/50">
+                <span className="text-xs font-normal text-stone-500 dark:text-zinc-400">
                   (Opsional)
                 </span>
               </Label>
@@ -712,7 +715,7 @@ export default function AdminMenuPage() {
                 value={menuImgUrl}
                 onChange={(e) => setMenuImgUrl(e.target.value)}
                 placeholder="https://..."
-                className="min-h-touch border-seblak-border bg-seblak-card/60 text-seblak-light focus-visible:ring-seblak-orange"
+                className="min-h-touch border-stone-200 bg-stone-50 text-stone-900 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white"
               />
             </div>
 
@@ -721,7 +724,7 @@ export default function AdminMenuPage() {
                 type="button"
                 variant="outline"
                 onClick={() => setMenuModalOpen(false)}
-                className="border-seblak-border bg-seblak-card/60"
+                className="border-stone-200 bg-stone-50 text-stone-700 dark:border-white/10 dark:bg-zinc-950 dark:text-white"
               >
                 Batal
               </Button>
@@ -746,14 +749,14 @@ export default function AdminMenuPage() {
 
       {/* Modal Tambah / Edit Topping */}
       <Dialog open={toppingModalOpen} onOpenChange={setToppingModalOpen}>
-        <DialogContent className="border-seblak-border bg-seblak-dark text-seblak-light sm:max-w-md">
+        <DialogContent className="border-stone-200 bg-white text-stone-900 dark:border-white/10 dark:bg-zinc-900 dark:text-white sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-playfair text-xl text-seblak-light">
+            <DialogTitle className="font-playfair text-xl text-stone-900 dark:text-white">
               {editingTopping
                 ? `Edit Topping: ${editingTopping.name}`
                 : 'Tambah Topping Baru'}
             </DialogTitle>
-            <DialogDescription className="text-seblak-light/70">
+            <DialogDescription className="text-stone-600 dark:text-zinc-300">
               Atur nama, harga tambahan, dan relasi bahan baku (opsional untuk
               pengurangan stok otomatis).
             </DialogDescription>
@@ -768,7 +771,7 @@ export default function AdminMenuPage() {
                 value={toppingName}
                 onChange={(e) => setToppingName(e.target.value)}
                 placeholder="Contoh: Jamur Enoki"
-                className="min-h-touch border-seblak-border bg-seblak-card/60 text-seblak-light focus-visible:ring-seblak-orange"
+                className="min-h-touch border-stone-200 bg-stone-50 text-stone-900 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white"
               />
             </div>
 
@@ -782,7 +785,7 @@ export default function AdminMenuPage() {
                 value={toppingPrice}
                 onChange={(e) => setToppingPrice(e.target.value)}
                 placeholder="Contoh: 3000"
-                className="min-h-touch border-seblak-border bg-seblak-card/60 text-seblak-light focus-visible:ring-seblak-orange"
+                className="min-h-touch border-stone-200 bg-stone-50 text-stone-900 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white"
               />
             </div>
 
@@ -792,10 +795,10 @@ export default function AdminMenuPage() {
                 value={toppingIngredientId}
                 onValueChange={setToppingIngredientId}
               >
-                <SelectTrigger className="min-h-touch border-seblak-border bg-seblak-card/60 text-seblak-light">
+                <SelectTrigger className="min-h-touch border-stone-200 bg-stone-50 text-stone-900 dark:border-white/10 dark:bg-zinc-950 dark:text-white">
                   <SelectValue placeholder="Pilih bahan baku" />
                 </SelectTrigger>
-                <SelectContent className="border-seblak-border bg-seblak-dark text-seblak-light">
+                <SelectContent className="border-stone-200 bg-white text-stone-900 dark:border-white/10 dark:bg-zinc-900 dark:text-white">
                   <SelectItem value="none">Tidak ditautkan</SelectItem>
                   {ingredients.map((ing) => (
                     <SelectItem key={ing.id} value={ing.id}>
@@ -811,7 +814,7 @@ export default function AdminMenuPage() {
                 type="button"
                 variant="outline"
                 onClick={() => setToppingModalOpen(false)}
-                className="border-seblak-border bg-seblak-card/60"
+                className="border-stone-200 bg-stone-50 text-stone-700 dark:border-white/10 dark:bg-zinc-950 dark:text-white"
               >
                 Batal
               </Button>
@@ -839,12 +842,12 @@ export default function AdminMenuPage() {
         open={Boolean(deleteTarget)}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
       >
-        <DialogContent className="border-seblak-border bg-seblak-dark text-seblak-light sm:max-w-sm">
+        <DialogContent className="border-stone-200 bg-white text-stone-900 dark:border-white/10 dark:bg-zinc-900 dark:text-white sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="font-playfair text-lg text-red-400">
+            <DialogTitle className="font-playfair text-lg text-red-600 dark:text-red-400">
               Hapus {deleteTarget?.kind === 'menu' ? 'Menu' : 'Topping'}?
             </DialogTitle>
-            <DialogDescription className="text-seblak-light/75">
+            <DialogDescription className="text-stone-600 dark:text-zinc-300">
               <strong>{deleteTarget?.name}</strong> akan dihapus permanen dari
               database.
             </DialogDescription>
@@ -854,7 +857,7 @@ export default function AdminMenuPage() {
               type="button"
               variant="outline"
               onClick={() => setDeleteTarget(null)}
-              className="border-seblak-border bg-seblak-card/60"
+              className="border-stone-200 bg-stone-50 text-stone-700 dark:border-white/10 dark:bg-zinc-950 dark:text-white"
             >
               Batal
             </Button>

@@ -1,27 +1,36 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import {
   AlertCircle,
+  BookmarkPlus,
   CheckCircle2,
   Clock,
   Flame,
   Loader2,
+  Phone,
   RefreshCw,
-  ShoppingBag,
+  Search,
   Soup,
+  User,
   Users,
+  X,
   XCircle,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
-import { formatRupiah } from '@/lib/format';
-import { getTodayWIB } from '@/lib/format';
+import { formatRupiah, getTodayWIB } from '@/lib/format';
+import {
+  buildPhoneSearchVariants,
+  getGuestOrderIds,
+  saveGuestOrderId,
+} from '@/lib/guest-orders';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 
 type OrderItemTopping = {
@@ -37,15 +46,14 @@ type OrderItemRow = {
   selected_toppings: OrderItemTopping[] | null;
   notes: string | null;
   subtotal: number;
-  menus:
-    | { name: string }
-    | { name: string }[]
-    | null;
+  menus: { name: string } | { name: string }[] | null;
 };
 
 type OrderRow = {
   id: string;
   queue_number: string | null;
+  customer_name: string | null;
+  customer_phone: string | null;
   total_price: number;
   status: string;
   created_at: string;
@@ -80,27 +88,33 @@ function normalizeStatus(status: string): string {
 const STATUS_META: Record<string, { label: string; className: string }> = {
   menunggu_verifikasi: {
     label: 'Menunggu Verifikasi',
-    className: 'border-amber-500/40 bg-amber-500/15 text-amber-300',
+    className:
+      'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300',
   },
   diterima: {
     label: 'Diterima',
-    className: 'border-sky-500/40 bg-sky-500/15 text-sky-300',
+    className:
+      'border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-300',
   },
   diproses: {
     label: 'Diproses',
-    className: 'border-orange-500/40 bg-orange-500/15 text-orange-300',
+    className:
+      'border-orange-300 bg-orange-50 text-orange-800 dark:border-orange-500/40 dark:bg-orange-500/15 dark:text-orange-300',
   },
   siap: {
     label: 'Siap Diambil',
-    className: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300',
+    className:
+      'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300',
   },
   selesai: {
     label: 'Selesai',
-    className: 'border-emerald-600/40 bg-emerald-600/15 text-emerald-200',
+    className:
+      'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-600/40 dark:bg-emerald-600/15 dark:text-emerald-200',
   },
   ditolak: {
     label: 'Ditolak',
-    className: 'border-red-500/40 bg-red-500/15 text-red-300',
+    className:
+      'border-red-300 bg-red-50 text-red-800 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300',
   },
 };
 
@@ -110,90 +124,151 @@ function getMenuName(menus: OrderItemRow['menus']): string {
   return menus.name || 'Paket Seblak';
 }
 
+const ORDER_SELECT_QUERY = `
+  id,
+  queue_number,
+  customer_name,
+  customer_phone,
+  total_price,
+  status,
+  created_at,
+  order_items (
+    id,
+    quantity,
+    spicy_level,
+    selected_toppings,
+    notes,
+    subtotal,
+    menus (
+      name
+    )
+  )
+`;
+
 export default function OrdersPage() {
   const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
   const [activeQueue, setActiveQueue] = useState<ActiveQueueRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [userId, setUserId] = useState<string | null>(null);
 
-  const fetchOrders = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    setErrorMsg(null);
-    try {
-      const {
-        data: { user },
-        error: userErr,
-      } = await supabase.auth.getUser();
+  const [searchInput, setSearchInput] = useState('');
+  const [activeSearchQuery, setActiveSearchQuery] = useState('');
+  const [searching, setSearching] = useState(false);
 
-      if (userErr) throw userErr;
-      if (!user) {
-        setUserId(null);
-        setOrders([]);
-        setActiveQueue([]);
+  const trackedIdsRef = useRef<Set<string>>(new Set());
+
+  const fetchActiveQueue = useCallback(async () => {
+    const todayWib = getTodayWIB();
+    const { data } = await supabase
+      .from('orders')
+      .select('id, created_at, status')
+      .eq('order_date', todayWib)
+      .in('status', ['diterima', 'diproses', 'accepted', 'processing']);
+    return (data as ActiveQueueRow[]) ?? [];
+  }, []);
+
+  const fetchLocalOrders = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      setErrorMsg(null);
+      try {
+        const ids = getGuestOrderIds();
+        setSavedIds(ids);
+
+        if (ids.length === 0) {
+          const queueData = await fetchActiveQueue();
+          setOrders([]);
+          setActiveQueue(queueData);
+          trackedIdsRef.current = new Set();
+          return;
+        }
+
+        const [myOrdersRes, queueData] = await Promise.all([
+          supabase
+            .from('orders')
+            .select(ORDER_SELECT_QUERY)
+            .in('id', ids)
+            .order('created_at', { ascending: false }),
+          fetchActiveQueue(),
+        ]);
+
+        if (myOrdersRes.error) throw myOrdersRes.error;
+        const rows = (myOrdersRes.data as unknown as OrderRow[]) ?? [];
+        setOrders(rows);
+        setActiveQueue(queueData);
+        trackedIdsRef.current = new Set(rows.map((r) => r.id));
+      } catch (err: unknown) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : 'Gagal memuat riwayat pesanan dari Supabase.';
+        setErrorMsg(msg);
+        if (!silent) toast.error(msg);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [fetchActiveQueue]
+  );
+
+  const performSearch = useCallback(
+    async (rawQuery: string, silent = false) => {
+      const cleaned = rawQuery.replace(/[^a-zA-Z0-9\s\-+]/g, '').trim();
+      if (!cleaned) {
+        setActiveSearchQuery('');
+        await fetchLocalOrders(silent);
         return;
       }
 
-      setUserId(user.id);
-      const todayWib = getTodayWIB();
+      if (!silent) setSearching(true);
+      setErrorMsg(null);
+      try {
+        const variants = buildPhoneSearchVariants(cleaned);
+        const orFilters: string[] = [`queue_number.ilike.%${cleaned}%`];
+        for (const v of variants) {
+          orFilters.push(`customer_phone.ilike.%${v}%`);
+        }
 
-      const [myOrdersRes, queueRes] = await Promise.all([
-        supabase
-          .from('orders')
-          .select(
-            `
-            id,
-            queue_number,
-            total_price,
-            status,
-            created_at,
-            order_items (
-              id,
-              quantity,
-              spicy_level,
-              selected_toppings,
-              notes,
-              subtotal,
-              menus (
-                name
-              )
-            )
-          `
-          )
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false }),
-        supabase
-          .from('orders')
-          .select('id, created_at, status')
-          .eq('order_date', todayWib)
-          .in('status', ['diterima', 'diproses', 'accepted', 'processing']),
-      ]);
+        const [searchRes, queueData] = await Promise.all([
+          supabase
+            .from('orders')
+            .select(ORDER_SELECT_QUERY)
+            .or(orFilters.join(','))
+            .order('created_at', { ascending: false })
+            .limit(20),
+          fetchActiveQueue(),
+        ]);
 
-      if (myOrdersRes.error) throw myOrdersRes.error;
-      setOrders((myOrdersRes.data as unknown as OrderRow[]) ?? []);
-      setActiveQueue((queueRes.data as ActiveQueueRow[]) ?? []);
-    } catch (err: unknown) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : 'Gagal memuat riwayat pesanan dari Supabase.';
-      setErrorMsg(msg);
-      toast.error(msg);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+        if (searchRes.error) throw searchRes.error;
+        const rows = (searchRes.data as unknown as OrderRow[]) ?? [];
+        setActiveSearchQuery(cleaned);
+        setOrders(rows);
+        setActiveQueue(queueData);
+        trackedIdsRef.current = new Set(rows.map((r) => r.id));
+      } catch (err: unknown) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : 'Gagal mencari pesanan di Supabase.';
+        setErrorMsg(msg);
+        if (!silent) toast.error(msg);
+      } finally {
+        setSearching(false);
+        setLoading(false);
+      }
+    },
+    [fetchActiveQueue, fetchLocalOrders]
+  );
 
   useEffect(() => {
-    fetchOrders();
-  }, [fetchOrders]);
+    fetchLocalOrders();
+  }, [fetchLocalOrders]);
 
-  // Realtime listener untuk perubahan UPDATE / INSERT pada tabel orders
+  // Realtime listener untuk perubahan status pada tabel orders
   useEffect(() => {
-    if (!userId) return;
-
     const channel = supabase
-      .channel(`realtime-orders-${userId}`)
+      .channel('guest-realtime-orders')
       .on(
         'postgres_changes',
         {
@@ -203,12 +278,13 @@ export default function OrdersPage() {
         },
         (payload) => {
           const updated = payload.new as
-            | { user_id?: string; queue_number?: string; status?: string }
+            | { id?: string; queue_number?: string; status?: string }
             | undefined;
 
           if (
             payload.eventType === 'UPDATE' &&
-            updated?.user_id === userId &&
+            updated?.id &&
+            trackedIdsRef.current.has(updated.id) &&
             updated.status
           ) {
             const norm = normalizeStatus(updated.status);
@@ -218,7 +294,11 @@ export default function OrdersPage() {
             );
           }
 
-          fetchOrders(true);
+          if (activeSearchQuery) {
+            performSearch(activeSearchQuery, true);
+          } else {
+            fetchLocalOrders(true);
+          }
         }
       )
       .subscribe();
@@ -226,61 +306,172 @@ export default function OrdersPage() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [userId, fetchOrders]);
+  }, [activeSearchQuery, fetchLocalOrders, performSearch]);
+
+  function handleSearchSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!searchInput.trim()) {
+      handleClearSearch();
+      return;
+    }
+    performSearch(searchInput);
+  }
+
+  function handleClearSearch() {
+    setSearchInput('');
+    setActiveSearchQuery('');
+    fetchLocalOrders();
+  }
+
+  function handleSaveToBrowser(order: OrderRow) {
+    const updated = saveGuestOrderId(order.id);
+    setSavedIds(updated);
+    toast.success(
+      `Antrean ${order.queue_number || ''} disimpan ke browser ini.`
+    );
+  }
+
+  function handleRefresh() {
+    if (activeSearchQuery) {
+      performSearch(activeSearchQuery);
+    } else {
+      fetchLocalOrders();
+    }
+  }
 
   return (
     <div className="px-6 pb-14">
       <div className="mx-auto w-full max-w-5xl pt-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75 dark:bg-emerald-400" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400" />
               </span>
               Antrean Real-Time Aktif
             </div>
-            <h1 className="mt-2 font-playfair text-3xl font-bold text-seblak-light sm:text-4xl">
-              Pesanan &amp; <span className="text-seblak-amber">Antrean Saya</span>
+            <h1 className="mt-2 font-playfair text-3xl font-bold text-stone-900 dark:text-white sm:text-4xl">
+              Pesanan &amp;{' '}
+              <span className="text-seblak-orange dark:text-seblak-amber">
+                Antrean Saya
+              </span>
             </h1>
-            <p className="mt-1.5 text-sm text-seblak-light/70">
-              Status pesanan otomatis terbarui begitu kasir &amp; dapur memproses
-              pesananmu.
+            <p className="mt-1.5 text-sm text-stone-600 dark:text-zinc-300">
+              Pesanan di perangkat ini tersimpan otomatis. Status diperbarui
+              real-time begitu kasir &amp; dapur memproses pesananmu.
             </p>
           </div>
           <Button
             type="button"
             variant="outline"
-            onClick={() => fetchOrders()}
-            disabled={loading}
-            className="min-h-touch border-seblak-border bg-seblak-card/70 hover:border-seblak-orange"
+            onClick={handleRefresh}
+            disabled={loading || searching}
+            className="min-h-touch border-stone-200 bg-white text-stone-700 shadow-sm hover:border-seblak-orange hover:text-seblak-orange dark:border-white/10 dark:bg-zinc-900 dark:text-white"
           >
             <RefreshCw
-              className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`}
+              className={`mr-2 h-4 w-4 ${loading || searching ? 'animate-spin' : ''}`}
             />
             Refresh
           </Button>
         </div>
 
+        {/* Cari Pesanan Card (Nomor HP atau Nomor Antrean) */}
+        <Card className="mt-6 border border-stone-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-zinc-900 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="font-playfair text-base font-bold text-stone-900 dark:text-white">
+                Cari Pesanan (Ganti HP / Browser?)
+              </h2>
+              <p className="text-xs text-stone-600 dark:text-zinc-300">
+                Lacak pesanan dengan memasukkan Nomor HP / WhatsApp atau Nomor
+                Antrean (misal: <span className="font-semibold">A-001</span>).
+              </p>
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleSearchSubmit}
+            className="mt-3 flex flex-col gap-2 sm:flex-row"
+          >
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400 dark:text-zinc-500" />
+              <Input
+                type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Masukkan No. HP (08xx) atau No. Antrean (A-001)"
+                className="min-h-touch border-stone-200 bg-stone-50 pl-10 text-stone-900 placeholder:text-stone-400 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500"
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button
+                type="submit"
+                disabled={searching}
+                className="min-h-touch flex-1 bg-gradient-to-r from-seblak-red to-seblak-orange px-5 font-semibold text-white hover:opacity-90 sm:flex-none"
+              >
+                {searching ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Search className="mr-2 h-4 w-4" />
+                )}
+                Cari Pesanan
+              </Button>
+              {activeSearchQuery && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleClearSearch}
+                  className="min-h-touch border-stone-200 bg-stone-50 text-stone-700 hover:border-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white"
+                >
+                  <X className="mr-1.5 h-4 w-4" />
+                  Reset
+                </Button>
+              )}
+            </div>
+          </form>
+
+          {activeSearchQuery && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-orange-200 bg-orange-50/70 px-3 py-2 text-xs text-stone-700 dark:border-seblak-orange/30 dark:bg-seblak-orange/15 dark:text-zinc-200">
+              <span>
+                Menampilkan hasil pencarian untuk:{' '}
+                <strong className="text-seblak-orange dark:text-seblak-amber">
+                  {activeSearchQuery}
+                </strong>{' '}
+                ({orders.length} pesanan ditemukan)
+              </span>
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="font-semibold text-seblak-orange hover:underline dark:text-seblak-amber"
+              >
+                Lihat Pesanan Browser Ini
+              </button>
+            </div>
+          )}
+        </Card>
+
         {/* Loading */}
-        {loading && (
-          <div className="mt-12 flex flex-col items-center justify-center gap-3 text-sm text-seblak-light/70">
-            <Loader2 className="h-8 w-8 animate-spin text-seblak-amber" />
-            Memuat data antrean...
+        {(loading || searching) && (
+          <div className="mt-12 flex flex-col items-center justify-center gap-3 text-sm text-stone-600 dark:text-zinc-300">
+            <Loader2 className="h-8 w-8 animate-spin text-seblak-orange dark:text-seblak-amber" />
+            {searching ? 'Mencari pesanan...' : 'Memuat data antrean...'}
           </div>
         )}
 
         {/* Error */}
-        {!loading && errorMsg && (
-          <Card className="mt-8 border border-red-500/40 bg-red-500/10 p-6 text-center">
-            <AlertCircle className="mx-auto h-10 w-10 text-red-400" />
-            <h2 className="mt-3 text-base font-semibold text-red-300">
+        {!loading && !searching && errorMsg && (
+          <Card className="mt-8 border border-red-200 bg-red-50 p-6 text-center dark:border-red-500/40 dark:bg-red-500/10">
+            <AlertCircle className="mx-auto h-10 w-10 text-red-500 dark:text-red-400" />
+            <h2 className="mt-3 text-base font-semibold text-red-800 dark:text-red-300">
               Gagal Memuat Pesanan
             </h2>
-            <p className="mt-1 text-sm text-red-200/80">{errorMsg}</p>
+            <p className="mt-1 text-sm text-red-700 dark:text-red-200/80">
+              {errorMsg}
+            </p>
             <Button
               type="button"
-              onClick={() => fetchOrders()}
+              onClick={handleRefresh}
               className="mt-4 min-h-touch bg-gradient-to-r from-seblak-red to-seblak-orange text-white"
             >
               <RefreshCw className="mr-2 h-4 w-4" />
@@ -289,52 +480,49 @@ export default function OrdersPage() {
           </Card>
         )}
 
-        {/* Not Logged In */}
-        {!loading && !errorMsg && !userId && (
-          <Card className="mt-8 border border-seblak-border bg-seblak-card/70 p-8 text-center">
-            <ShoppingBag className="mx-auto h-10 w-10 text-seblak-amber/70" />
-            <h2 className="mt-3 font-playfair text-xl font-semibold text-seblak-light">
-              Silakan Login Terlebih Dahulu
-            </h2>
-            <p className="mt-1 text-sm text-seblak-light/65">
-              Masuk ke akunmu untuk memantau nomor antrean dan riwayat pesanan.
-            </p>
-            <Link href="/login?redirect=/orders" className="mt-5 inline-block">
-              <Button className="min-h-touch bg-gradient-to-r from-seblak-red to-seblak-orange px-6 font-semibold text-white">
-                Login Sekarang
-              </Button>
-            </Link>
-          </Card>
-        )}
-
         {/* Empty */}
-        {!loading && !errorMsg && userId && orders.length === 0 && (
-          <Card className="mt-8 border border-seblak-border bg-seblak-card/70 p-8 text-center">
-            <Soup className="mx-auto h-10 w-10 text-seblak-amber/70" />
-            <h2 className="mt-3 font-playfair text-xl font-semibold text-seblak-light">
-              Belum Ada Pesanan
+        {!loading && !searching && !errorMsg && orders.length === 0 && (
+          <Card className="mt-8 border border-stone-200 bg-white p-8 text-center shadow-sm dark:border-white/10 dark:bg-zinc-900">
+            <Soup className="mx-auto h-10 w-10 text-seblak-orange/75 dark:text-seblak-amber/70" />
+            <h2 className="mt-3 font-playfair text-xl font-semibold text-stone-900 dark:text-white">
+              {activeSearchQuery
+                ? 'Pesanan Tidak Ditemukan'
+                : 'Belum Ada Pesanan di Browser Ini'}
             </h2>
-            <p className="mt-1 text-sm text-seblak-light/65">
-              Pesan paket seblak favoritmu untuk mendapatkan nomor antrean hari
-              ini.
+            <p className="mx-auto mt-1 max-w-md text-sm text-stone-600 dark:text-zinc-300">
+              {activeSearchQuery
+                ? `Tidak ada pesanan yang cocok dengan "${activeSearchQuery}". Periksa kembali Nomor HP atau Nomor Antrean Anda.`
+                : 'Pesan seblak sekarang untuk mendapatkan nomor antrean otomatis, atau gunakan kolom Cari Pesanan di atas jika memesan dari perangkat lain.'}
             </p>
-            <Link href="/menu" className="mt-5 inline-block">
-              <Button className="min-h-touch bg-gradient-to-r from-seblak-red to-seblak-orange px-6 font-semibold text-white">
-                Pesan Seblak Sekarang
-              </Button>
-            </Link>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {activeSearchQuery && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleClearSearch}
+                  className="min-h-touch border-stone-200 bg-stone-50 text-stone-800 dark:border-white/10 dark:bg-zinc-950 dark:text-white"
+                >
+                  Reset Pencarian
+                </Button>
+              )}
+              <Link href="/menu">
+                <Button className="min-h-touch bg-gradient-to-r from-seblak-red to-seblak-orange px-6 font-semibold text-white">
+                  Pesan Seblak Sekarang
+                </Button>
+              </Link>
+            </div>
           </Card>
         )}
 
         {/* Orders List */}
-        {!loading && !errorMsg && orders.length > 0 && (
+        {!loading && !searching && !errorMsg && orders.length > 0 && (
           <div className="mt-6 space-y-6">
             {orders.map((order) => {
               const normStatus = normalizeStatus(order.status);
               const badge = STATUS_META[normStatus] ?? {
                 label: order.status,
                 className:
-                  'border-seblak-border bg-seblak-card text-seblak-light',
+                  'border-stone-200 bg-stone-100 text-stone-800 dark:border-white/10 dark:bg-zinc-800 dark:text-white',
               };
               const isUnfinished = [
                 'menunggu_verifikasi',
@@ -354,25 +542,26 @@ export default function OrdersPage() {
                 : 0;
 
               const items = order.order_items ?? [];
+              const isSavedLocally = savedIds.includes(order.id);
 
               return (
                 <Card
                   key={order.id}
                   className={cn(
-                    'overflow-hidden border bg-seblak-card/85 p-5 transition',
+                    'overflow-hidden border bg-white p-5 shadow-sm transition dark:bg-zinc-900',
                     isUnfinished
-                      ? 'border-seblak-orange/60 shadow-lg shadow-seblak-orange/10'
-                      : 'border-seblak-border'
+                      ? 'border-orange-300 shadow-lg shadow-orange-500/10 dark:border-seblak-orange/60 dark:shadow-seblak-orange/10'
+                      : 'border-stone-200 dark:border-white/10'
                   )}
                 >
                   {/* Top: Big Queue Number & Status */}
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div className="flex items-center gap-4">
-                      <div className="flex h-20 min-w-[88px] flex-col items-center justify-center rounded-2xl border border-seblak-orange/40 bg-gradient-to-br from-seblak-red/25 to-seblak-orange/20 px-3">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-seblak-light/70">
+                      <div className="flex h-20 min-w-[88px] flex-col items-center justify-center rounded-2xl border border-orange-200 bg-gradient-to-br from-red-50 to-orange-50 px-3 dark:border-seblak-orange/40 dark:from-seblak-red/25 dark:to-seblak-orange/20">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-600 dark:text-zinc-300">
                           Antrean
                         </span>
-                        <span className="font-playfair text-2xl font-extrabold text-seblak-amber">
+                        <span className="font-playfair text-2xl font-extrabold text-seblak-orange dark:text-seblak-amber">
                           {order.queue_number || '—'}
                         </span>
                       </div>
@@ -382,8 +571,38 @@ export default function OrdersPage() {
                           <Badge variant="outline" className={badge.className}>
                             {badge.label}
                           </Badge>
+                          {activeSearchQuery && !isSavedLocally && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleSaveToBrowser(order)}
+                              className="h-6 border-stone-200 bg-stone-50 px-2 text-[11px] text-stone-700 hover:border-seblak-orange hover:text-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-200"
+                            >
+                              <BookmarkPlus className="mr-1 h-3 w-3" />
+                              Simpan di Browser
+                            </Button>
+                          )}
                         </div>
-                        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-seblak-light/60">
+
+                        {(order.customer_name || order.customer_phone) && (
+                          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-stone-800 dark:text-white">
+                            {order.customer_name && (
+                              <span className="inline-flex items-center gap-1">
+                                <User className="h-3.5 w-3.5 text-seblak-orange dark:text-seblak-amber" />
+                                {order.customer_name}
+                              </span>
+                            )}
+                            {order.customer_phone && (
+                              <span className="inline-flex items-center gap-1 text-stone-600 dark:text-zinc-300">
+                                <Phone className="h-3.5 w-3.5 text-stone-400 dark:text-zinc-400" />
+                                {order.customer_phone}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        <div className="mt-1 flex items-center gap-1.5 text-xs text-stone-500 dark:text-zinc-400">
                           <Clock className="h-3.5 w-3.5" />
                           {new Date(order.created_at).toLocaleString('id-ID', {
                             dateStyle: 'medium',
@@ -394,11 +613,11 @@ export default function OrdersPage() {
                     </div>
 
                     {isUnfinished && (
-                      <div className="flex items-center gap-2 rounded-xl border border-seblak-orange/35 bg-seblak-dark/70 px-3.5 py-2.5 text-xs">
-                        <Users className="h-4 w-4 shrink-0 text-seblak-amber" />
+                      <div className="flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 text-xs text-stone-800 dark:border-seblak-orange/40 dark:bg-white/5 dark:text-zinc-100">
+                        <Users className="h-4 w-4 shrink-0 text-seblak-orange dark:text-seblak-amber" />
                         <span>
                           Ada{' '}
-                          <strong className="text-sm text-seblak-amber">
+                          <strong className="text-sm text-seblak-orange dark:text-seblak-amber">
                             {aheadCount}
                           </strong>{' '}
                           pesanan di depanmu
@@ -409,7 +628,7 @@ export default function OrdersPage() {
 
                   {/* Visual Progress Stepper */}
                   {isRejected ? (
-                    <div className="mt-4 flex items-center gap-2 rounded-xl border border-red-500/35 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
+                    <div className="mt-4 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300">
                       <XCircle className="h-4 w-4 shrink-0" />
                       Pembayaran atau pesanan ditolak oleh admin. Silakan
                       hubungi kasir atau buat pesanan baru.
@@ -426,21 +645,21 @@ export default function OrdersPage() {
                                 'h-2 w-full rounded-full transition-colors',
                                 completed
                                   ? 'bg-gradient-to-r from-seblak-red to-seblak-orange'
-                                  : 'bg-seblak-border'
+                                  : 'bg-stone-200 dark:bg-zinc-800'
                               )}
                             />
                             <div
                               className={cn(
                                 'flex items-center justify-center gap-1 text-[10px] sm:text-xs',
                                 current
-                                  ? 'font-bold text-seblak-amber'
+                                  ? 'font-bold text-seblak-orange dark:text-seblak-amber'
                                   : completed
-                                  ? 'text-seblak-light/85'
-                                  : 'text-seblak-light/40'
+                                  ? 'text-stone-700 dark:text-zinc-200'
+                                  : 'text-stone-400 dark:text-zinc-500'
                               )}
                             >
                               {completed && normStatus === 'selesai' && idx === 4 && (
-                                <CheckCircle2 className="hidden h-3 w-3 text-emerald-400 sm:inline" />
+                                <CheckCircle2 className="hidden h-3 w-3 text-emerald-600 dark:text-emerald-400 sm:inline" />
                               )}
                               <span className="truncate">{step.label}</span>
                             </div>
@@ -450,12 +669,12 @@ export default function OrdersPage() {
                     </div>
                   )}
 
-                  <Separator className="my-4 bg-seblak-border" />
+                  <Separator className="my-4 bg-stone-200 dark:bg-white/10" />
 
                   {/* Rincian Menu */}
                   <div className="space-y-2.5">
                     {items.length === 0 ? (
-                      <p className="text-xs text-seblak-light/55">
+                      <p className="text-xs text-stone-500 dark:text-zinc-400">
                         Detail menu tidak tersedia.
                       </p>
                     ) : (
@@ -466,31 +685,31 @@ export default function OrdersPage() {
                         return (
                           <div
                             key={item.id}
-                            className="flex flex-col justify-between gap-2 rounded-xl border border-seblak-border/70 bg-seblak-dark/50 p-3 sm:flex-row sm:items-center"
+                            className="flex flex-col justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 p-3 dark:border-white/10 dark:bg-white/5 sm:flex-row sm:items-center"
                           >
                             <div className="space-y-1">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-sm font-semibold text-seblak-light">
+                                <span className="text-sm font-semibold text-stone-900 dark:text-white">
                                   {item.quantity}x {getMenuName(item.menus)}
                                 </span>
-                                <span className="inline-flex items-center gap-1 rounded-full bg-seblak-red/15 px-2 py-0.5 text-[11px] font-medium text-seblak-warm">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-seblak-red dark:bg-seblak-red/20 dark:text-seblak-warm">
                                   <Flame className="h-3 w-3" />
                                   Level {item.spicy_level}
                                 </span>
                               </div>
                               {toppings.length > 0 && (
-                                <p className="text-xs text-seblak-light/70">
+                                <p className="text-xs text-stone-600 dark:text-zinc-300">
                                   Topping:{' '}
                                   {toppings.map((t) => t.name).join(', ')}
                                 </p>
                               )}
                               {item.notes && (
-                                <p className="text-xs italic text-seblak-light/60">
+                                <p className="text-xs italic text-stone-500 dark:text-zinc-400">
                                   Catatan: &ldquo;{item.notes}&rdquo;
                                 </p>
                               )}
                             </div>
-                            <div className="shrink-0 text-sm font-semibold text-seblak-amber">
+                            <div className="shrink-0 text-sm font-semibold text-seblak-orange dark:text-seblak-amber">
                               {formatRupiah(item.subtotal)}
                             </div>
                           </div>
@@ -499,14 +718,14 @@ export default function OrdersPage() {
                     )}
                   </div>
 
-                  <Separator className="my-4 bg-seblak-border" />
+                  <Separator className="my-4 bg-stone-200 dark:bg-white/10" />
 
                   {/* Total Harga */}
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-seblak-light/75">
+                    <span className="text-sm text-stone-600 dark:text-zinc-300">
                       Total Pembayaran (QRIS)
                     </span>
-                    <span className="text-lg font-bold text-seblak-amber">
+                    <span className="text-lg font-bold text-seblak-orange dark:text-seblak-amber">
                       {formatRupiah(order.total_price)}
                     </span>
                   </div>

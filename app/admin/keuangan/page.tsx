@@ -169,10 +169,10 @@ export default function AdminKeuanganPage() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-playfair text-2xl font-bold text-seblak-light sm:text-3xl">
-            Laporan <span className="text-seblak-amber">Keuangan</span>
+          <h1 className="font-playfair text-2xl font-bold text-stone-900 dark:text-white sm:text-3xl">
+            Laporan <span className="text-seblak-orange dark:text-seblak-amber">Keuangan</span>
           </h1>
-          <p className="mt-1 text-sm text-seblak-light/70">
+          <p className="mt-1 text-sm text-stone-600 dark:text-zinc-300">
             Rekap pemasukan otomatis dari pesanan ACC &amp; catatan pengeluaran
             operasional warung.
           </p>
@@ -184,7 +184,7 @@ export default function AdminKeuanganPage() {
             variant="outline"
             onClick={loadRecords}
             disabled={loading}
-            className="min-h-touch border-seblak-border bg-seblak-card/70 hover:border-seblak-orange"
+            className="min-h-touch border-stone-200 bg-white text-stone-700 shadow-sm hover:border-seblak-orange hover:text-seblak-orange dark:border-white/10 dark:bg-zinc-900 dark:text-white"
           >
             <RefreshCw
               className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`}
@@ -214,7 +214,7 @@ export default function AdminKeuanganPage() {
             <TabsTrigger
               key={tab.value}
               value={tab.value}
-              className="min-h-touch rounded-xl border border-seblak-border bg-seblak-card/60 px-4 text-xs font-medium text-seblak-light data-[state=active]:border-seblak-orange data-[state=active]:bg-seblak-orange/15 data-[state=active]:text-seblak-amber sm:text-sm"
+              className="min-h-touch rounded-xl border border-stone-200 bg-white px-4 text-xs font-medium text-stone-700 shadow-sm data-[state=active]:border-seblak-orange data-[state=active]:bg-orange-50 data-[state=active]:text-seblak-orange dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 dark:data-[state=active]:bg-seblak-orange/20 dark:data-[state=active]:text-seblak-amber sm:text-sm"
             >
               {tab.label}
             </TabsTrigger>
@@ -224,35 +224,37 @@ export default function AdminKeuanganPage() {
 
       {/* 3 Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="border border-emerald-500/30 bg-emerald-500/10 p-5">
-          <div className="flex items-center gap-2 text-xs font-medium text-emerald-300">
+        <Card className="border border-emerald-200 bg-emerald-50 p-5 shadow-sm dark:border-emerald-500/30 dark:bg-emerald-500/10">
+          <div className="flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-300">
             <ArrowUpCircle className="h-4 w-4" />
             Total Pemasukan
           </div>
-          <div className="mt-2 font-playfair text-2xl font-bold text-emerald-200">
+          <div className="mt-2 font-playfair text-2xl font-bold text-emerald-800 dark:text-emerald-200">
             {formatRupiah(summary.income)}
           </div>
         </Card>
 
-        <Card className="border border-red-500/30 bg-red-500/10 p-5">
-          <div className="flex items-center gap-2 text-xs font-medium text-red-300">
+        <Card className="border border-red-200 bg-red-50 p-5 shadow-sm dark:border-red-500/30 dark:bg-red-500/10">
+          <div className="flex items-center gap-2 text-xs font-medium text-red-700 dark:text-red-300">
             <ArrowDownCircle className="h-4 w-4" />
             Total Pengeluaran
           </div>
-          <div className="mt-2 font-playfair text-2xl font-bold text-red-200">
+          <div className="mt-2 font-playfair text-2xl font-bold text-red-800 dark:text-red-200">
             {formatRupiah(summary.expense)}
           </div>
         </Card>
 
-        <Card className="border border-seblak-orange/40 bg-seblak-card/85 p-5">
-          <div className="flex items-center gap-2 text-xs font-medium text-seblak-amber">
+        <Card className="border border-orange-200 bg-white p-5 shadow-sm dark:border-seblak-orange/40 dark:bg-zinc-900">
+          <div className="flex items-center gap-2 text-xs font-medium text-seblak-orange dark:text-seblak-amber">
             <TrendingUp className="h-4 w-4" />
             Laba Bersih
           </div>
           <div
             className={cn(
               'mt-2 font-playfair text-2xl font-bold',
-              summary.net >= 0 ? 'text-seblak-amber' : 'text-red-400'
+              summary.net >= 0
+                ? 'text-seblak-orange dark:text-seblak-amber'
+                : 'text-red-600 dark:text-red-400'
             )}
           >
             {formatRupiah(summary.net)}
@@ -262,23 +264,23 @@ export default function AdminKeuanganPage() {
 
       {/* Transactions Table */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center gap-3 py-14 text-sm text-seblak-light/70">
-          <Loader2 className="h-8 w-8 animate-spin text-seblak-amber" />
+        <div className="flex flex-col items-center justify-center gap-3 py-14 text-sm text-stone-600 dark:text-zinc-300">
+          <Loader2 className="h-8 w-8 animate-spin text-seblak-orange dark:text-seblak-amber" />
           Memuat transaksi keuangan...
         </div>
       ) : filteredRecords.length === 0 ? (
-        <Card className="border border-seblak-border bg-seblak-card/70 p-8 text-center">
-          <Wallet className="mx-auto h-10 w-10 text-seblak-light/35" />
-          <p className="mt-3 text-sm text-seblak-light/70">
+        <Card className="border border-stone-200 bg-white p-8 text-center shadow-sm dark:border-white/10 dark:bg-zinc-900">
+          <Wallet className="mx-auto h-10 w-10 text-stone-300 dark:text-zinc-600" />
+          <p className="mt-3 text-sm text-stone-600 dark:text-zinc-300">
             Belum ada transaksi keuangan pada periode ini.
           </p>
         </Card>
       ) : (
-        <Card className="overflow-hidden border border-seblak-border bg-seblak-card/85">
+        <Card className="overflow-hidden border border-stone-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-900">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-seblak-border bg-seblak-dark/60 text-xs uppercase tracking-wider text-seblak-light/60">
+                <tr className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-500 dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-400">
                   <th className="px-4 py-3.5 font-semibold">Tanggal</th>
                   <th className="px-4 py-3.5 font-semibold">Keterangan</th>
                   <th className="px-4 py-3.5 font-semibold">Tipe</th>
@@ -287,15 +289,15 @@ export default function AdminKeuanganPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-seblak-border/70">
+              <tbody className="divide-y divide-stone-200 dark:divide-white/10">
                 {filteredRecords.map((rec) => {
                   const income = isIncomeType(rec.type);
                   return (
                     <tr
                       key={rec.id}
-                      className="transition hover:bg-seblak-dark/35"
+                      className="transition hover:bg-stone-50 dark:hover:bg-white/5"
                     >
-                      <td className="whitespace-nowrap px-4 py-3.5 text-xs text-seblak-light/75 sm:text-sm">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-xs text-stone-600 dark:text-zinc-300 sm:text-sm">
                         {new Date(rec.recorded_at).toLocaleString('id-ID', {
                           day: '2-digit',
                           month: 'short',
@@ -304,21 +306,21 @@ export default function AdminKeuanganPage() {
                           minute: '2-digit',
                         })}
                       </td>
-                      <td className="px-4 py-3.5 font-medium text-seblak-light">
+                      <td className="px-4 py-3.5 font-medium text-stone-900 dark:text-white">
                         {rec.description || (income ? 'Pemasukan' : 'Pengeluaran')}
                       </td>
                       <td className="px-4 py-3.5">
                         {income ? (
                           <Badge
                             variant="outline"
-                            className="border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                            className="border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300"
                           >
                             Pemasukan
                           </Badge>
                         ) : (
                           <Badge
                             variant="outline"
-                            className="border-red-500/40 bg-red-500/15 text-red-300"
+                            className="border-red-300 bg-red-50 text-red-700 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300"
                           >
                             Pengeluaran
                           </Badge>
@@ -327,7 +329,9 @@ export default function AdminKeuanganPage() {
                       <td
                         className={cn(
                           'whitespace-nowrap px-4 py-3.5 text-right font-bold',
-                          income ? 'text-emerald-300' : 'text-red-300'
+                          income
+                            ? 'text-emerald-700 dark:text-emerald-300'
+                            : 'text-red-600 dark:text-red-300'
                         )}
                       >
                         {income ? '+' : '-'} {formatRupiah(rec.amount)}
@@ -343,12 +347,12 @@ export default function AdminKeuanganPage() {
 
       {/* Modal Catat Pengeluaran */}
       <Dialog open={expenseOpen} onOpenChange={setExpenseOpen}>
-        <DialogContent className="border-seblak-border bg-seblak-dark text-seblak-light sm:max-w-md">
+        <DialogContent className="border-stone-200 bg-white text-stone-900 dark:border-white/10 dark:bg-zinc-900 dark:text-white sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-playfair text-xl text-seblak-light">
+            <DialogTitle className="font-playfair text-xl text-stone-900 dark:text-white">
               Catat Pengeluaran Baru
             </DialogTitle>
-            <DialogDescription className="text-seblak-light/70">
+            <DialogDescription className="text-stone-600 dark:text-zinc-300">
               Masukkan belanja bahan baku atau biaya operasional warung.
             </DialogDescription>
           </DialogHeader>
@@ -362,7 +366,7 @@ export default function AdminKeuanganPage() {
                 value={expDesc}
                 onChange={(e) => setExpDesc(e.target.value)}
                 placeholder="Contoh: Belanja cabai rawit & ceker 2 kg"
-                className="min-h-touch border-seblak-border bg-seblak-card/60 text-seblak-light focus-visible:ring-seblak-orange"
+                className="min-h-touch border-stone-200 bg-stone-50 text-stone-900 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white"
               />
             </div>
 
@@ -376,7 +380,7 @@ export default function AdminKeuanganPage() {
                 value={expAmount}
                 onChange={(e) => setExpAmount(e.target.value)}
                 placeholder="Contoh: 50000"
-                className="min-h-touch border-seblak-border bg-seblak-card/60 text-seblak-light focus-visible:ring-seblak-orange"
+                className="min-h-touch border-stone-200 bg-stone-50 text-stone-900 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white"
               />
             </div>
 
@@ -385,7 +389,7 @@ export default function AdminKeuanganPage() {
                 type="button"
                 variant="outline"
                 onClick={() => setExpenseOpen(false)}
-                className="border-seblak-border bg-seblak-card/60"
+                className="border-stone-200 bg-stone-50 text-stone-700 dark:border-white/10 dark:bg-zinc-950 dark:text-white"
               >
                 Batal
               </Button>

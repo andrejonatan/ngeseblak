@@ -122,7 +122,9 @@ export default function AdminStokPage() {
           row.id === item.id ? { ...row, stock: nextStock } : row
         )
       );
-      toast.success(`Stok ${item.name} diperbarui menjadi ${nextStock} ${item.unit}.`);
+      toast.success(
+        `Stok ${item.name} diperbarui menjadi ${nextStock} ${item.unit}.`
+      );
     } catch (err: unknown) {
       toast.error(getErrMsg(err, 'Gagal memperbarui stok bahan.'));
     } finally {
@@ -189,10 +191,10 @@ export default function AdminStokPage() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-playfair text-2xl font-bold text-seblak-light sm:text-3xl">
-            Stok <span className="text-seblak-amber">Bahan Baku</span>
+          <h1 className="font-playfair text-2xl font-bold text-stone-900 dark:text-white sm:text-3xl">
+            Stok <span className="text-seblak-orange dark:text-seblak-amber">Bahan Baku</span>
           </h1>
-          <p className="mt-1 text-sm text-seblak-light/70">
+          <p className="mt-1 text-sm text-stone-600 dark:text-zinc-300">
             Kelola stok bahan seblak dan pantau peringatan bahan yang menipis.
           </p>
         </div>
@@ -203,7 +205,7 @@ export default function AdminStokPage() {
             variant="outline"
             onClick={loadIngredients}
             disabled={loading}
-            className="min-h-touch border-seblak-border bg-seblak-card/70 hover:border-seblak-orange"
+            className="min-h-touch border-stone-200 bg-white text-stone-700 shadow-sm hover:border-seblak-orange hover:text-seblak-orange dark:border-white/10 dark:bg-zinc-900 dark:text-white"
           >
             <RefreshCw
               className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`}
@@ -223,29 +225,31 @@ export default function AdminStokPage() {
 
       {/* Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card className="border border-seblak-border bg-seblak-card/80 p-5">
-          <div className="flex items-center gap-2 text-xs text-seblak-light/65">
-            <Package className="h-4 w-4 text-seblak-amber" />
+        <Card className="border border-stone-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-zinc-900">
+          <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-zinc-400">
+            <Package className="h-4 w-4 text-seblak-orange dark:text-seblak-amber" />
             Total Jenis Bahan
           </div>
-          <div className="mt-2 font-playfair text-2xl font-bold text-seblak-light">
+          <div className="mt-2 font-playfair text-2xl font-bold text-stone-900 dark:text-white">
             {items.length} Bahan
           </div>
         </Card>
 
         <Card
           className={cn(
-            'border p-5',
+            'border p-5 shadow-sm',
             lowStockCount > 0
-              ? 'border-red-500/40 bg-red-500/10'
-              : 'border-seblak-border bg-seblak-card/80'
+              ? 'border-red-200 bg-red-50 dark:border-red-500/40 dark:bg-red-500/10'
+              : 'border-stone-200 bg-white dark:border-white/10 dark:bg-zinc-900'
           )}
         >
-          <div className="flex items-center gap-2 text-xs text-seblak-light/75">
+          <div className="flex items-center gap-2 text-xs text-stone-600 dark:text-zinc-300">
             <AlertTriangle
               className={cn(
                 'h-4 w-4',
-                lowStockCount > 0 ? 'text-red-400' : 'text-emerald-400'
+                lowStockCount > 0
+                  ? 'text-red-600 dark:text-red-400'
+                  : 'text-emerald-600 dark:text-emerald-400'
               )}
             />
             Peringatan Stok Menipis
@@ -253,7 +257,9 @@ export default function AdminStokPage() {
           <div
             className={cn(
               'mt-2 font-playfair text-2xl font-bold',
-              lowStockCount > 0 ? 'text-red-300' : 'text-emerald-300'
+              lowStockCount > 0
+                ? 'text-red-700 dark:text-red-300'
+                : 'text-emerald-700 dark:text-emerald-300'
             )}
           >
             {lowStockCount} Bahan
@@ -263,23 +269,23 @@ export default function AdminStokPage() {
 
       {/* Table */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center gap-3 py-14 text-sm text-seblak-light/70">
-          <Loader2 className="h-8 w-8 animate-spin text-seblak-amber" />
+        <div className="flex flex-col items-center justify-center gap-3 py-14 text-sm text-stone-600 dark:text-zinc-300">
+          <Loader2 className="h-8 w-8 animate-spin text-seblak-orange dark:text-seblak-amber" />
           Memuat data stok bahan...
         </div>
       ) : items.length === 0 ? (
-        <Card className="border border-seblak-border bg-seblak-card/70 p-8 text-center">
-          <Package className="mx-auto h-10 w-10 text-seblak-light/35" />
-          <p className="mt-3 text-sm text-seblak-light/70">
+        <Card className="border border-stone-200 bg-white p-8 text-center shadow-sm dark:border-white/10 dark:bg-zinc-900">
+          <Package className="mx-auto h-10 w-10 text-stone-300 dark:text-zinc-600" />
+          <p className="mt-3 text-sm text-stone-600 dark:text-zinc-300">
             Belum ada data bahan baku di tabel ingredients.
           </p>
         </Card>
       ) : (
-        <Card className="overflow-hidden border border-seblak-border bg-seblak-card/85">
+        <Card className="overflow-hidden border border-stone-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-900">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-seblak-border bg-seblak-dark/60 text-xs uppercase tracking-wider text-seblak-light/60">
+                <tr className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-500 dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-400">
                   <th className="px-4 py-3.5 font-semibold">Nama Bahan</th>
                   <th className="px-4 py-3.5 font-semibold">Sisa Stok</th>
                   <th className="px-4 py-3.5 font-semibold">Batas Minimum</th>
@@ -290,32 +296,32 @@ export default function AdminStokPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-seblak-border/70">
+              <tbody className="divide-y divide-stone-200 dark:divide-white/10">
                 {items.map((item) => {
                   const isLow = item.stock <= item.min_stock;
                   const isBusy = busyId === item.id;
                   return (
                     <tr
                       key={item.id}
-                      className="transition hover:bg-seblak-dark/35"
+                      className="transition hover:bg-stone-50 dark:hover:bg-white/5"
                     >
-                      <td className="px-4 py-3.5 font-semibold text-seblak-light">
+                      <td className="px-4 py-3.5 font-semibold text-stone-900 dark:text-white">
                         {item.name}
                       </td>
-                      <td className="px-4 py-3.5 font-bold text-seblak-amber">
+                      <td className="px-4 py-3.5 font-bold text-seblak-orange dark:text-seblak-amber">
                         {item.stock}
                       </td>
-                      <td className="px-4 py-3.5 text-seblak-light/75">
+                      <td className="px-4 py-3.5 text-stone-600 dark:text-zinc-300">
                         {item.min_stock}
                       </td>
-                      <td className="px-4 py-3.5 text-seblak-light/75">
+                      <td className="px-4 py-3.5 text-stone-600 dark:text-zinc-300">
                         {item.unit}
                       </td>
                       <td className="px-4 py-3.5">
                         {isLow ? (
                           <Badge
                             variant="outline"
-                            className="border-red-500/50 bg-red-500/15 text-red-300"
+                            className="border-red-300 bg-red-50 text-red-700 dark:border-red-500/50 dark:bg-red-500/15 dark:text-red-300"
                           >
                             <AlertTriangle className="mr-1 h-3 w-3" />
                             Stok Menipis
@@ -323,7 +329,7 @@ export default function AdminStokPage() {
                         ) : (
                           <Badge
                             variant="outline"
-                            className="border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                            className="border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300"
                           >
                             <CheckCircle2 className="mr-1 h-3 w-3" />
                             Aman
@@ -338,7 +344,7 @@ export default function AdminStokPage() {
                             size="icon"
                             disabled={isBusy || item.stock <= 0}
                             onClick={() => adjustStock(item, -1)}
-                            className="h-8 w-8 border-seblak-border bg-seblak-dark/70 hover:border-red-500/60"
+                            className="h-8 w-8 border-stone-200 bg-white text-stone-700 hover:border-red-400 hover:text-red-600 dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:hover:border-red-500/60"
                             aria-label={`Kurangi stok ${item.name}`}
                           >
                             <Minus className="h-3.5 w-3.5" />
@@ -349,7 +355,7 @@ export default function AdminStokPage() {
                             size="icon"
                             disabled={isBusy}
                             onClick={() => adjustStock(item, 1)}
-                            className="h-8 w-8 border-seblak-border bg-seblak-dark/70 hover:border-seblak-orange"
+                            className="h-8 w-8 border-stone-200 bg-white text-stone-700 hover:border-seblak-orange hover:text-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white"
                             aria-label={`Tambah stok ${item.name}`}
                           >
                             <Plus className="h-3.5 w-3.5" />
@@ -360,7 +366,7 @@ export default function AdminStokPage() {
                             size="sm"
                             disabled={isBusy}
                             onClick={() => openEditModal(item)}
-                            className="h-8 border-seblak-border bg-seblak-dark/70 text-xs hover:border-seblak-orange hover:text-seblak-amber"
+                            className="h-8 border-stone-200 bg-white text-xs text-stone-700 hover:border-seblak-orange hover:text-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:hover:text-seblak-amber"
                           >
                             <Edit3 className="mr-1 h-3.5 w-3.5" />
                             Edit
@@ -378,12 +384,12 @@ export default function AdminStokPage() {
 
       {/* Modal Tambah / Edit Bahan */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="border-seblak-border bg-seblak-dark text-seblak-light sm:max-w-md">
+        <DialogContent className="border-stone-200 bg-white text-stone-900 dark:border-white/10 dark:bg-zinc-900 dark:text-white sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-playfair text-xl text-seblak-light">
+            <DialogTitle className="font-playfair text-xl text-stone-900 dark:text-white">
               {editing ? `Edit / Restock: ${editing.name}` : 'Tambah Bahan Baru'}
             </DialogTitle>
-            <DialogDescription className="text-seblak-light/70">
+            <DialogDescription className="text-stone-600 dark:text-zinc-300">
               Isi detail stok bahan baku yang digunakan untuk racikan seblak.
             </DialogDescription>
           </DialogHeader>
@@ -397,7 +403,7 @@ export default function AdminStokPage() {
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
                 placeholder="Contoh: Kerupuk Seblak"
-                className="min-h-touch border-seblak-border bg-seblak-card/60 text-seblak-light focus-visible:ring-seblak-orange"
+                className="min-h-touch border-stone-200 bg-stone-50 text-stone-900 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white"
               />
             </div>
 
@@ -411,7 +417,7 @@ export default function AdminStokPage() {
                   required
                   value={formStock}
                   onChange={(e) => setFormStock(e.target.value)}
-                  className="min-h-touch border-seblak-border bg-seblak-card/60 text-seblak-light focus-visible:ring-seblak-orange"
+                  className="min-h-touch border-stone-200 bg-stone-50 text-stone-900 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white"
                 />
               </div>
 
@@ -424,7 +430,7 @@ export default function AdminStokPage() {
                   required
                   value={formMinStock}
                   onChange={(e) => setFormMinStock(e.target.value)}
-                  className="min-h-touch border-seblak-border bg-seblak-card/60 text-seblak-light focus-visible:ring-seblak-orange"
+                  className="min-h-touch border-stone-200 bg-stone-50 text-stone-900 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white"
                 />
               </div>
             </div>
@@ -437,7 +443,7 @@ export default function AdminStokPage() {
                 value={formUnit}
                 onChange={(e) => setFormUnit(e.target.value)}
                 placeholder="Contoh: porsi, pcs, butir"
-                className="min-h-touch border-seblak-border bg-seblak-card/60 text-seblak-light focus-visible:ring-seblak-orange"
+                className="min-h-touch border-stone-200 bg-stone-50 text-stone-900 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white"
               />
             </div>
 
@@ -446,7 +452,7 @@ export default function AdminStokPage() {
                 type="button"
                 variant="outline"
                 onClick={() => setModalOpen(false)}
-                className="border-seblak-border bg-seblak-card/60"
+                className="border-stone-200 bg-stone-50 text-stone-700 dark:border-white/10 dark:bg-zinc-950 dark:text-white"
               >
                 Batal
               </Button>

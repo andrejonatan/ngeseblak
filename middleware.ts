@@ -36,16 +36,12 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
-  const isAuthPage = pathname === '/login' || pathname === '/register';
+  const isLoginPage = pathname === '/login';
   const isAdminRoute = pathname.startsWith('/admin');
-  const isProtectedCustomerRoute =
-    pathname.startsWith('/checkout') ||
-    pathname.startsWith('/orders') ||
-    pathname.startsWith('/profil');
 
-  // Belum login: larang akses ke /admin, /checkout, dan /orders
+  // Hanya route /admin/* yang memerlukan login Admin
   if (!user) {
-    if (isAdminRoute || isProtectedCustomerRoute) {
+    if (isAdminRoute) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = '/login';
       loginUrl.searchParams.set('redirect', pathname);
@@ -61,18 +57,18 @@ export async function middleware(request: NextRequest) {
     .eq('id', user.id)
     .single();
 
-  const role = profile?.role === 'admin' ? 'admin' : 'customer';
+  const isAdmin = profile?.role === 'admin';
 
-  // Jika user membuka /login atau /register saat sudah login, arahkan sesuai role
-  if (isAuthPage) {
+  // Jika Admin membuka /login saat sudah login, langsung arahkan ke /admin
+  if (isLoginPage && isAdmin) {
     const destUrl = request.nextUrl.clone();
-    destUrl.pathname = role === 'admin' ? '/admin' : '/menu';
+    destUrl.pathname = '/admin';
     destUrl.search = '';
     return NextResponse.redirect(destUrl);
   }
 
-  // Pelanggan tidak boleh mengakses /admin
-  if (isAdminRoute && role !== 'admin') {
+  // Pengguna non-admin tidak boleh mengakses /admin/*
+  if (isAdminRoute && !isAdmin) {
     const menuUrl = request.nextUrl.clone();
     menuUrl.pathname = '/menu';
     menuUrl.search = '';

@@ -4,7 +4,15 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
+import {
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  ShieldCheck,
+} from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -25,10 +33,11 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
+      const { data, error: signInError } =
+        await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
 
       if (signInError) throw signInError;
       if (!data.user) throw new Error('Gagal mendapatkan data pengguna.');
@@ -39,20 +48,24 @@ export default function LoginPage() {
         .eq('id', data.user.id)
         .single();
 
+      if (profile?.role !== 'admin') {
+        await supabase.auth.signOut();
+        setError('Akses ditolak. Akun ini bukan akun Admin Warung.');
+        return;
+      }
+
       const redirectParam =
         typeof window !== 'undefined'
           ? new URLSearchParams(window.location.search).get('redirect')
           : null;
-      const safeRedirect =
+      const safeAdminRedirect =
         redirectParam &&
-        redirectParam.startsWith('/') &&
+        redirectParam.startsWith('/admin') &&
         !redirectParam.startsWith('//')
           ? redirectParam
-          : null;
+          : '/admin';
 
-      const destination =
-        profile?.role === 'admin' ? '/admin' : safeRedirect || '/menu';
-      router.push(destination);
+      router.push(safeAdminRedirect);
       router.refresh();
     } catch (err: unknown) {
       const message =
@@ -76,22 +89,28 @@ export default function LoginPage() {
           <img
             src="/logo.png"
             alt="Logo Nge-Seblak"
-            className="mx-auto mb-3 h-16 w-16 rounded-full bg-white p-0.5 object-contain shadow-lg shadow-seblak-orange/25"
+            className="mx-auto mb-3 h-16 w-16 rounded-full border border-stone-200 bg-white p-0.5 object-contain shadow-lg shadow-seblak-orange/20 dark:border-white/10"
           />
-          <h1 className="font-playfair text-3xl font-bold text-seblak-light">
-            Masuk ke <span className="text-seblak-amber">Nge-Seblak</span>
+          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-medium text-seblak-orange dark:border-seblak-orange/40 dark:bg-seblak-orange/15 dark:text-seblak-warm">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Portal Pengelola Warung
+          </div>
+          <h1 className="font-playfair text-3xl font-bold text-stone-900 dark:text-white">
+            Login Admin <span className="text-seblak-orange dark:text-seblak-amber">Warung</span>
           </h1>
-          <p className="mt-1.5 text-sm text-seblak-light/70">
+          <p className="mt-1.5 text-sm text-stone-600 dark:text-zinc-300">
             Warung Seblak Ibu Mimin Aminah
           </p>
         </div>
 
-        <Card className="border border-seblak-border bg-seblak-card/80 p-6 backdrop-blur">
+        <Card className="border border-stone-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-zinc-900 dark:backdrop-blur">
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="text-stone-700 dark:text-zinc-200">
+                Email Admin
+              </Label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-seblak-light/45" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400 dark:text-zinc-500" />
                 <Input
                   id="email"
                   type="email"
@@ -99,16 +118,18 @@ export default function LoginPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nama@email.com"
-                  className="min-h-touch border-seblak-border bg-seblak-dark/60 pl-10 text-seblak-light placeholder:text-seblak-light/35 focus-visible:ring-seblak-orange"
+                  placeholder="admin@ngeseblak.com"
+                  className="min-h-touch border-stone-200 bg-stone-50 pl-10 text-stone-900 placeholder:text-stone-400 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password" className="text-stone-700 dark:text-zinc-200">
+                Password
+              </Label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-seblak-light/45" />
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400 dark:text-zinc-500" />
                 <Input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
@@ -116,13 +137,13 @@ export default function LoginPage() {
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Masukkan password"
-                  className="min-h-touch border-seblak-border bg-seblak-dark/60 pl-10 pr-10 text-seblak-light placeholder:text-seblak-light/35 focus-visible:ring-seblak-orange"
+                  placeholder="Masukkan password admin"
+                  className="min-h-touch border-stone-200 bg-stone-50 pl-10 pr-10 text-stone-900 placeholder:text-stone-400 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-seblak-light/50 hover:text-seblak-light"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 dark:text-zinc-400 dark:hover:text-white"
                   aria-label="Tampilkan atau sembunyikan password"
                 >
                   {showPassword ? (
@@ -135,7 +156,7 @@ export default function LoginPage() {
             </div>
 
             {error && (
-              <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-sm text-red-400">
+              <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">
                 {error}
               </div>
             )}
@@ -148,21 +169,24 @@ export default function LoginPage() {
               {busy ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Memproses...
+                  Memverifikasi...
                 </>
               ) : (
-                'Masuk'
+                'Masuk ke Dashboard Admin'
               )}
             </Button>
           </form>
 
-          <div className="mt-5 border-t border-seblak-border pt-4 text-center text-sm text-seblak-light/70">
-            Belum punya akun?{' '}
+          <div className="mt-5 border-t border-stone-200 pt-4 text-center dark:border-white/10">
+            <p className="text-xs text-stone-500 dark:text-zinc-400">
+              Pelanggan dapat langsung memesan tanpa login.
+            </p>
             <Link
-              href="/register"
-              className="font-semibold text-seblak-amber hover:underline"
+              href="/menu"
+              className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-seblak-orange hover:underline dark:text-seblak-amber"
             >
-              Daftar sekarang
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Kembali ke Menu Pelanggan
             </Link>
           </div>
         </Card>

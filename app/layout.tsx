@@ -2,6 +2,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { Inter, Playfair_Display } from 'next/font/google';
 import { AppShell } from '@/components/app/app-shell';
+import { ThemeProvider } from '@/components/theme-provider';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -60,7 +61,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className={`${inter.variable} ${playfair.variable} scroll-smooth`}>
+    <html
+      lang="id"
+      suppressHydrationWarning
+      className={`${inter.variable} ${playfair.variable} scroll-smooth`}
+    >
       <head>
         <meta name="theme-color" content="#EA580C" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -69,9 +74,16 @@ export default function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className={`${inter.className} bg-seblak-dark text-seblak-light antialiased`}
+        className={`${inter.className} bg-[#FAF6F0] text-stone-900 dark:bg-[#0D0A09] dark:text-zinc-100 antialiased`}
       >
-        <AppShell>{children}</AppShell>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem={false}
+          disableTransitionOnChange
+        >
+          <AppShell>{children}</AppShell>
+        </ThemeProvider>
       </body>
     </html>
   );

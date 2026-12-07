@@ -1,14 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { useTheme } from 'next-themes';
 import {
   ClipboardList,
   LogOut,
   Menu,
+  Moon,
   Package,
   Store,
+  Sun,
   UtensilsCrossed,
   Wallet,
 } from 'lucide-react';
@@ -40,8 +43,14 @@ export function AdminShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -65,25 +74,31 @@ export function AdminShell({
     return pathname === href || pathname?.startsWith(href + '/');
   }
 
+  function toggleTheme() {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  }
+
+  const isDark = mounted && theme === 'dark';
+
   const SidebarContent = (
-    <div className="flex h-full flex-col justify-between">
+    <div className="flex h-full flex-col justify-between bg-white dark:bg-zinc-950">
       <div>
         <Link
           href="/admin"
           onClick={() => setSheetOpen(false)}
-          className="flex items-center gap-3 border-b border-seblak-border px-4 py-5"
+          className="flex items-center gap-3 border-b border-stone-200 px-4 py-5 dark:border-white/10"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo.png"
             alt="Logo Nge-Seblak"
-            className="h-10 w-10 rounded-full bg-white p-0.5 object-contain shadow-sm"
+            className="h-10 w-10 rounded-full border border-stone-200 bg-white p-0.5 object-contain shadow-sm dark:border-white/10"
           />
           <div className="leading-tight">
-            <div className="font-playfair text-base font-bold text-seblak-light">
-              Nge-<span className="text-seblak-amber">Seblak</span>
+            <div className="font-playfair text-base font-bold text-stone-900 dark:text-white">
+              Nge-<span className="text-seblak-orange dark:text-seblak-amber">Seblak</span>
             </div>
-            <div className="text-[11px] text-seblak-light/60">
+            <div className="text-[11px] text-stone-500 dark:text-zinc-400">
               Panel Admin Warung
             </div>
           </div>
@@ -101,8 +116,8 @@ export function AdminShell({
                 className={cn(
                   'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition',
                   active
-                    ? 'bg-gradient-to-r from-seblak-red/20 to-seblak-orange/20 text-seblak-amber border border-seblak-orange/40'
-                    : 'text-seblak-light/80 hover:bg-seblak-card hover:text-seblak-amber'
+                    ? 'border border-orange-200 bg-orange-50 text-seblak-orange dark:border-seblak-orange/40 dark:bg-orange-500/20 dark:text-seblak-amber'
+                    : 'text-stone-600 hover:bg-stone-100 hover:text-seblak-orange dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-seblak-amber'
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -113,18 +128,41 @@ export function AdminShell({
         </nav>
       </div>
 
-      <div className="space-y-2 border-t border-seblak-border p-3">
-        <div className="rounded-xl border border-seblak-border bg-seblak-card/60 px-3 py-2.5">
-          <div className="text-[11px] text-seblak-light/55">Login sebagai</div>
-          <div className="truncate text-xs font-semibold text-seblak-light">
+      <div className="space-y-2 border-t border-stone-200 p-3 dark:border-white/10">
+        <div className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 dark:border-white/10 dark:bg-zinc-900">
+          <div className="text-[11px] text-stone-500 dark:text-zinc-400">
+            Login sebagai
+          </div>
+          <div className="truncate text-xs font-semibold text-stone-900 dark:text-white">
             {adminName}
           </div>
         </div>
 
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="flex w-full items-center justify-between rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-medium text-stone-700 transition hover:border-seblak-orange hover:text-seblak-orange dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:text-seblak-amber"
+        >
+          <span>Tema Tampilan</span>
+          <span className="inline-flex items-center gap-1 font-semibold">
+            {isDark ? (
+              <>
+                <Sun className="h-3.5 w-3.5 text-seblak-amber" />
+                Dark
+              </>
+            ) : (
+              <>
+                <Moon className="h-3.5 w-3.5 text-stone-700" />
+                Light
+              </>
+            )}
+          </span>
+        </button>
+
         <Link
           href="/menu"
           onClick={() => setSheetOpen(false)}
-          className="flex items-center gap-2 rounded-xl border border-seblak-border bg-seblak-card/50 px-3 py-2 text-xs font-medium text-seblak-light/80 transition hover:border-seblak-orange hover:text-seblak-amber"
+          className="flex items-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-medium text-stone-700 transition hover:border-seblak-orange hover:text-seblak-orange dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:text-seblak-amber"
         >
           <Store className="h-4 w-4" />
           Lihat Halaman Pelanggan
@@ -135,7 +173,7 @@ export function AdminShell({
           variant="outline"
           disabled={loggingOut}
           onClick={handleLogout}
-          className="w-full justify-start border-red-500/30 bg-red-500/10 text-red-400 hover:border-red-500/60 hover:bg-red-500/20 hover:text-red-300"
+          className="w-full justify-start border-red-200 bg-red-50 text-red-600 hover:border-red-300 hover:bg-red-100 hover:text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:border-red-500/60 dark:hover:bg-red-500/20 dark:hover:text-red-300"
         >
           <LogOut className="mr-2 h-4 w-4" />
           {loggingOut ? 'Keluar...' : 'Logout'}
@@ -145,9 +183,9 @@ export function AdminShell({
   );
 
   return (
-    <div className="flex min-h-dvh bg-seblak-dark text-seblak-light">
+    <div className="flex min-h-dvh bg-[#FAF6F0] text-stone-900 dark:bg-[#0D0A09] dark:text-zinc-100">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-seblak-border bg-seblak-dark lg:block">
+      <aside className="hidden w-64 shrink-0 border-r border-stone-200 bg-white dark:border-white/10 dark:bg-zinc-950 lg:block">
         <div className="sticky top-0 h-dvh overflow-y-auto">
           {SidebarContent}
         </div>
@@ -156,27 +194,42 @@ export function AdminShell({
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile Header */}
-        <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-seblak-border bg-seblak-dark/95 px-4 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-stone-200 bg-white/95 px-4 backdrop-blur dark:border-white/10 dark:bg-zinc-950/95 lg:hidden">
           <Link href="/admin" className="flex items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.png"
               alt="Logo Nge-Seblak"
-              className="h-9 w-9 rounded-full bg-white p-0.5 object-contain"
+              className="h-9 w-9 rounded-full border border-stone-200 bg-white p-0.5 object-contain dark:border-white/10"
             />
-            <span className="font-playfair text-base font-bold text-seblak-light">
-              Nge-<span className="text-seblak-amber">Seblak</span> Admin
+            <span className="font-playfair text-base font-bold text-stone-900 dark:text-white">
+              Nge-<span className="text-seblak-orange dark:text-seblak-amber">Seblak</span> Admin
             </span>
           </Link>
 
           <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={toggleTheme}
+              className="h-10 w-10 border-stone-200 bg-white text-stone-700 hover:border-seblak-orange dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100"
+              aria-label={isDark ? 'Aktifkan Light Mode' : 'Aktifkan Dark Mode'}
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4 text-seblak-amber" />
+              ) : (
+                <Moon className="h-4 w-4 text-stone-700" />
+              )}
+            </Button>
+
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
               <SheetTrigger asChild>
                 <Button
                   type="button"
                   variant="outline"
                   size="icon"
-                  className="h-10 w-10 border-seblak-border bg-seblak-card/80 text-seblak-light hover:border-seblak-orange"
+                  className="h-10 w-10 border-stone-200 bg-white text-stone-800 hover:border-seblak-orange dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100"
                   aria-label="Buka menu admin"
                 >
                   <Menu className="h-5 w-5" />
@@ -184,7 +237,7 @@ export function AdminShell({
               </SheetTrigger>
               <SheetContent
                 side="left"
-                className="w-72 border-seblak-border bg-seblak-dark p-0 text-seblak-light"
+                className="w-72 border-stone-200 bg-white p-0 text-stone-900 dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-100"
               >
                 <SheetHeader className="sr-only">
                   <SheetTitle>Navigasi Admin</SheetTitle>

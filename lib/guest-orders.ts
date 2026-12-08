@@ -81,19 +81,42 @@ export function saveGuestContact(
   }
 }
 
-export function formatWhatsAppUrl(
+export function formatWhatsAppPhone(
   phone: string | null | undefined
 ): string | null {
   if (!phone) return null;
   const digits = phone.replace(/\D/g, '');
   if (digits.length < 8) return null;
-  let normalized = digits;
   if (digits.startsWith('0')) {
-    normalized = `62${digits.slice(1)}`;
-  } else if (digits.startsWith('8')) {
-    normalized = `62${digits}`;
+    return `62${digits.slice(1)}`;
   }
-  return `https://wa.me/${normalized}`;
+  if (digits.startsWith('8')) {
+    return `62${digits}`;
+  }
+  return digits;
+}
+
+export function formatWhatsAppUrl(
+  phone: string | null | undefined,
+  options?: {
+    customerName?: string | null;
+    queueNumber?: string | null;
+  }
+): string | null {
+  const formattedPhone = formatWhatsAppPhone(phone);
+  if (!formattedPhone) return null;
+
+  if (!options) {
+    return `https://wa.me/${formattedPhone}`;
+  }
+
+  const safeName = options.customerName?.trim() || 'Pelanggan';
+  const safeQueue = options.queueNumber?.trim();
+  const message = safeQueue
+    ? `Halo ${safeName}, pesanan seblak Anda (Antrean ${safeQueue}) sudah selesai. Silakan diambil ya! - Admin Nge-Seblak`
+    : `Halo ${safeName}, pesanan seblak Anda sudah selesai - Admin Nge-Seblak`;
+
+  return `https://wa.me/${formattedPhone}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildPhoneSearchVariants(rawInput: string): string[] {

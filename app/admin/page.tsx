@@ -471,7 +471,10 @@ export default function AdminOrdersQueuePage() {
             };
             const customerName = getOrderCustomerName(order);
             const customerPhone = getOrderCustomerPhone(order);
-            const waUrl = formatWhatsAppUrl(customerPhone);
+            const waUrl = formatWhatsAppUrl(customerPhone, {
+              customerName,
+              queueNumber: order.queue_number,
+            });
             const items = order.order_items ?? [];
             const isBusy = updatingId === order.id;
 
@@ -518,7 +521,7 @@ export default function AdminOrdersQueuePage() {
                             <a
                               href={waUrl}
                               target="_blank"
-                              rel="noreferrer"
+                              rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
                             >
                               <MessageCircle className="h-3 w-3" />

@@ -13,6 +13,7 @@ import {
   ShoppingCart,
   Sun,
 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -24,6 +25,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useCartStore } from '@/lib/cart/store';
 import { supabase } from '@/lib/supabase/client';
+import { getStaffRoleLabel, normalizeStaffRole } from '@/lib/auth/roles';
 import { CartDrawer } from '@/components/app/cart-drawer';
 
 const navItems = [
@@ -100,7 +102,9 @@ export function Navbar() {
   }
 
   const isDark = mounted && theme === 'dark';
-  const isAdmin = authLoaded && userRole === 'admin';
+  const staffRole = authLoaded ? normalizeStaffRole(userRole) : null;
+  const isStaff = staffRole !== null;
+  const roleLabel = getStaffRoleLabel(staffRole);
 
   return (
     <>
@@ -187,16 +191,26 @@ export function Navbar() {
               )}
             </Button>
 
-            {/* Admin Actions or Subtle Login Admin Link */}
-            {isAdmin ? (
+            {/* Staff Actions or Subtle Login Staf Link */}
+            {isStaff ? (
               <div className="hidden items-center gap-1.5 md:flex">
+                <Badge
+                  variant="outline"
+                  className={
+                    staffRole === 'pemilik'
+                      ? 'h-7 whitespace-nowrap border-amber-400/40 bg-amber-500/20 px-2.5 text-[11px] font-semibold text-amber-300'
+                      : 'h-7 whitespace-nowrap border-sky-400/40 bg-sky-500/20 px-2.5 text-[11px] font-semibold text-sky-300'
+                  }
+                >
+                  {roleLabel}
+                </Badge>
                 <Link href="/admin">
                   <Button
                     size="sm"
                     className="h-9 whitespace-nowrap bg-gradient-to-r from-seblak-red to-seblak-orange px-3 text-xs font-semibold text-white hover:opacity-90"
                   >
                     <LayoutDashboard className="mr-1.5 h-3.5 w-3.5" />
-                    Dashboard Admin
+                    Dashboard
                   </Button>
                 </Link>
                 <Button
@@ -217,7 +231,7 @@ export function Navbar() {
                   className="h-9 whitespace-nowrap px-2.5 text-xs font-medium text-stone-300 hover:bg-white/10 hover:text-white"
                 >
                   <LogIn className="mr-1.5 h-3.5 w-3.5" />
-                  Login Admin
+                  Login Staf
                 </Button>
               </Link>
             )}
@@ -291,15 +305,28 @@ export function Navbar() {
 
                     <div className="my-2 h-px bg-white/10" />
 
-                    {isAdmin ? (
+                    {isStaff ? (
                       <>
+                        <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs text-stone-300">
+                          <span>Role Aktif</span>
+                          <Badge
+                            variant="outline"
+                            className={
+                              staffRole === 'pemilik'
+                                ? 'border-amber-400/40 bg-amber-500/20 text-amber-300'
+                                : 'border-sky-400/40 bg-sky-500/20 text-sky-300'
+                            }
+                          >
+                            {roleLabel}
+                          </Badge>
+                        </div>
                         <Link
                           href="/admin"
                           onClick={() => setSheetOpen(false)}
                           className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-seblak-red to-seblak-orange px-4 py-3 text-sm font-semibold text-white"
                         >
                           <LayoutDashboard className="h-4 w-4" />
-                          Dashboard Admin
+                          Dashboard {roleLabel}
                         </Link>
                         <button
                           type="button"
@@ -317,7 +344,7 @@ export function Navbar() {
                         className="flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-xs font-medium text-stone-200 hover:bg-white/20"
                       >
                         <LogIn className="h-4 w-4" />
-                        Login Admin
+                        Login Staf
                       </Link>
                     )}
                   </div>

@@ -14,6 +14,11 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
+import {
+  isOwnerOnlyPath,
+  isOwnerRole,
+  isStaffRole,
+} from '@/lib/auth/roles';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -48,9 +53,11 @@ export default function LoginPage() {
         .eq('id', data.user.id)
         .single();
 
-      if (profile?.role !== 'admin') {
+      if (!isStaffRole(profile?.role)) {
         await supabase.auth.signOut();
-        setError('Akses ditolak. Akun ini bukan akun Admin Warung.');
+        setError(
+          'Akses ditolak. Akun ini bukan akun Pemilik atau Karyawan Warung.'
+        );
         return;
       }
 
@@ -58,14 +65,18 @@ export default function LoginPage() {
         typeof window !== 'undefined'
           ? new URLSearchParams(window.location.search).get('redirect')
           : null;
-      const safeAdminRedirect =
+      const isValidAdminRedirect =
         redirectParam &&
         redirectParam.startsWith('/admin') &&
-        !redirectParam.startsWith('//')
+        !redirectParam.startsWith('//');
+
+      const destination =
+        isValidAdminRedirect &&
+        (isOwnerRole(profile?.role) || !isOwnerOnlyPath(redirectParam))
           ? redirectParam
           : '/admin';
 
-      router.push(safeAdminRedirect);
+      router.push(destination);
       router.refresh();
     } catch (err: unknown) {
       const message =
@@ -93,10 +104,13 @@ export default function LoginPage() {
           />
           <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-medium text-seblak-orange dark:border-seblak-orange/40 dark:bg-seblak-orange/15 dark:text-seblak-warm">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Portal Pengelola Warung
+            Portal Internal Warung
           </div>
           <h1 className="font-playfair text-3xl font-bold text-stone-900 dark:text-white">
-            Login Admin <span className="text-seblak-orange dark:text-seblak-amber">Warung</span>
+            Login{' '}
+            <span className="text-seblak-orange dark:text-seblak-amber">
+              Pemilik &amp; Karyawan
+            </span>
           </h1>
           <p className="mt-1.5 text-sm text-stone-600 dark:text-zinc-300">
             Warung Seblak Ibu Mimin Aminah
@@ -107,7 +121,7 @@ export default function LoginPage() {
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email" className="text-stone-700 dark:text-zinc-200">
-                Email Admin
+                Email Staf
               </Label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400 dark:text-zinc-500" />
@@ -118,7 +132,7 @@ export default function LoginPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@ngeseblak.com"
+                  placeholder="staf@ngeseblak.com"
                   className="min-h-touch border-stone-200 bg-stone-50 pl-10 text-stone-900 placeholder:text-stone-400 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500"
                 />
               </div>
@@ -137,7 +151,7 @@ export default function LoginPage() {
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Masukkan password admin"
+                  placeholder="Masukkan password"
                   className="min-h-touch border-stone-200 bg-stone-50 pl-10 pr-10 text-stone-900 placeholder:text-stone-400 focus-visible:ring-seblak-orange dark:border-white/10 dark:bg-zinc-950 dark:text-white dark:placeholder:text-zinc-500"
                 />
                 <button
@@ -172,7 +186,7 @@ export default function LoginPage() {
                   Memverifikasi...
                 </>
               ) : (
-                'Masuk ke Dashboard Admin'
+                'Masuk ke Dashboard'
               )}
             </Button>
           </form>

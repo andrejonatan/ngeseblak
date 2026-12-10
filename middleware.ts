@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { isOwnerOnlyPath, isOwnerRole, isStaffRole } from '@/lib/auth/roles';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseKey =
@@ -39,7 +40,7 @@ export async function middleware(request: NextRequest) {
   const isLoginPage = pathname === '/login';
   const isAdminRoute = pathname.startsWith('/admin');
 
-  // Hanya route /admin/* yang memerlukan login Admin
+  // Hanya route /admin/* yang memerlukan login Staf (Pemilik / Karyawan)
   if (!user) {
     if (isAdminRoute) {
       const loginUrl = request.nextUrl.clone();
@@ -57,22 +58,31 @@ export async function middleware(request: NextRequest) {
     .eq('id', user.id)
     .single();
 
-  const isAdmin = profile?.role === 'admin';
+  const isStaff = isStaffRole(profile?.role);
+  const isOwner = isOwnerRole(profile?.role);
 
-  // Jika Admin membuka /login saat sudah login, langsung arahkan ke /admin
-  if (isLoginPage && isAdmin) {
+  // Jika staf membuka /login saat sudah login, langsung arahkan ke /admin
+  if (isLoginPage && isStaff) {
     const destUrl = request.nextUrl.clone();
     destUrl.pathname = '/admin';
     destUrl.search = '';
     return NextResponse.redirect(destUrl);
   }
 
-  // Pengguna non-admin tidak boleh mengakses /admin/*
-  if (isAdminRoute && !isAdmin) {
+  // Pengguna non-staf tidak boleh mengakses /admin/*
+  if (isAdminRoute && !isStaff) {
     const menuUrl = request.nextUrl.clone();
     menuUrl.pathname = '/menu';
     menuUrl.search = '';
     return NextResponse.redirect(menuUrl);
+  }
+
+  // Karyawan tidak boleh mengakses halaman khusus Pemilik
+  if (isAdminRoute && !isOwner && isOwnerOnlyPath(pathname)) {
+    const adminUrl = request.nextUrl.clone();
+    adminUrl.pathname = '/admin';
+    adminUrl.search = '?denied=owner_only';
+    return NextResponse.redirect(adminUrl);
   }
 
   return supabaseResponse;

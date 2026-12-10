@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { normalizeStaffRole } from '@/lib/auth/roles';
 import { AdminShell } from '@/components/admin/AdminShell';
 
 export default async function AdminLayout({
@@ -22,11 +23,16 @@ export default async function AdminLayout({
     .eq('id', user.id)
     .single();
 
-  if (profile?.role !== 'admin') {
+  const staffRole = normalizeStaffRole(profile?.role);
+  if (!staffRole) {
     redirect('/menu');
   }
 
-  const adminName = profile?.full_name || user.email || 'Admin';
+  const adminName = profile?.full_name || user.email || 'Staf Warung';
 
-  return <AdminShell adminName={adminName}>{children}</AdminShell>;
+  return (
+    <AdminShell adminName={adminName} userRole={staffRole}>
+      {children}
+    </AdminShell>
+  );
 }

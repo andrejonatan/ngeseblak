@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
@@ -12,12 +12,19 @@ import {
   Package,
   Store,
   Sun,
+  Users,
   UtensilsCrossed,
   Wallet,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase/client';
+import {
+  getStaffRoleLabel,
+  isOwnerOnlyPath,
+  type StaffRole,
+} from '@/lib/auth/roles';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -28,17 +35,45 @@ import {
 } from '@/components/ui/sheet';
 
 const adminNavItems = [
-  { href: '/admin', label: 'Antrean & Pesanan', icon: ClipboardList },
-  { href: '/admin/stok', label: 'Stok Bahan', icon: Package },
-  { href: '/admin/keuangan', label: 'Keuangan', icon: Wallet },
-  { href: '/admin/menu', label: 'Kelola Menu', icon: UtensilsCrossed },
+  {
+    href: '/admin',
+    label: 'Antrean Dapur',
+    icon: ClipboardList,
+    ownerOnly: false,
+  },
+  {
+    href: '/admin/menu',
+    label: 'Menu & Harga',
+    icon: UtensilsCrossed,
+    ownerOnly: true,
+  },
+  {
+    href: '/admin/stok',
+    label: 'Stok Bahan',
+    icon: Package,
+    ownerOnly: true,
+  },
+  {
+    href: '/admin/keuangan',
+    label: 'Keuangan',
+    icon: Wallet,
+    ownerOnly: true,
+  },
+  {
+    href: '/admin/karyawan',
+    label: 'Akun Karyawan',
+    icon: Users,
+    ownerOnly: true,
+  },
 ];
 
 export function AdminShell({
   adminName,
+  userRole,
   children,
 }: {
   adminName: string;
+  userRole: StaffRole;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -48,15 +83,42 @@ export function AdminShell({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
+  const isOwner = userRole === 'pemilik';
+  const roleLabel = getStaffRoleLabel(userRole);
+  const isBlockedRoute = !isOwner && isOwnerOnlyPath(pathname);
+
+  const visibleNavItems = useMemo(
+    () => adminNavItems.filter((item) => !item.ownerOnly || isOwner),
+    [isOwner]
+  );
+
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Tampilkan toast saat middleware mengalihkan karyawan dari halaman khusus Pemilik
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('denied') === 'owner_only') {
+      toast.error('Akses ditolak: halaman ini khusus Pemilik Warung');
+      router.replace('/admin');
+    }
+  }, [pathname, router]);
+
+  // Proteksi sisi klien saat karyawan navigasi ke halaman khusus Pemilik
+  useEffect(() => {
+    if (isBlockedRoute) {
+      toast.error('Akses ditolak: halaman ini khusus Pemilik Warung');
+      router.replace('/admin');
+    }
+  }, [isBlockedRoute, router]);
 
   async function handleLogout() {
     setLoggingOut(true);
     try {
       await supabase.auth.signOut();
-      toast.success('Berhasil keluar dari Dashboard Admin.');
+      toast.success('Berhasil keluar dari Dashboard.');
       router.push('/login');
       router.refresh();
     } catch (err: unknown) {
@@ -96,16 +158,19 @@ export function AdminShell({
           />
           <div className="leading-tight">
             <div className="font-playfair text-base font-bold text-stone-900 dark:text-white">
-              Nge-<span className="text-seblak-orange dark:text-seblak-amber">Seblak</span>
+              Nge-
+              <span className="text-seblak-orange dark:text-seblak-amber">
+                Seblak
+              </span>
             </div>
             <div className="text-[11px] text-stone-500 dark:text-zinc-400">
-              Panel Admin Warung
+              {isOwner ? 'Panel Pemilik Warung' : 'Panel Karyawan Dapur'}
             </div>
           </div>
         </Link>
 
         <nav className="space-y-1.5 p-3">
-          {adminNavItems.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
             return (
@@ -130,10 +195,22 @@ export function AdminShell({
 
       <div className="space-y-2 border-t border-stone-200 p-3 dark:border-white/10">
         <div className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 dark:border-white/10 dark:bg-zinc-900">
-          <div className="text-[11px] text-stone-500 dark:text-zinc-400">
-            Login sebagai
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] text-stone-500 dark:text-zinc-400">
+              Login sebagai
+            </span>
+            <Badge
+              variant="outline"
+              className={
+                isOwner
+                  ? 'border-orange-300 bg-orange-50 px-1.5 py-0 text-[10px] font-semibold text-seblak-orange dark:border-seblak-orange/40 dark:bg-seblak-orange/15 dark:text-seblak-amber'
+                  : 'border-sky-300 bg-sky-50 px-1.5 py-0 text-[10px] font-semibold text-sky-700 dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-300'
+              }
+            >
+              {roleLabel}
+            </Badge>
           </div>
-          <div className="truncate text-xs font-semibold text-stone-900 dark:text-white">
+          <div className="mt-1 truncate text-xs font-semibold text-stone-900 dark:text-white">
             {adminName}
           </div>
         </div>
@@ -165,7 +242,7 @@ export function AdminShell({
           className="flex items-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-medium text-stone-700 transition hover:border-seblak-orange hover:text-seblak-orange dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:text-seblak-amber"
         >
           <Store className="h-4 w-4" />
-          Lihat Halaman Pelanggan
+          Bantu Pesan (Menu Walk-In)
         </Link>
 
         <Button
@@ -203,7 +280,11 @@ export function AdminShell({
               className="h-9 w-9 rounded-full border border-stone-200 bg-white p-0.5 object-contain dark:border-white/10"
             />
             <span className="font-playfair text-base font-bold text-stone-900 dark:text-white">
-              Nge-<span className="text-seblak-orange dark:text-seblak-amber">Seblak</span> Admin
+              Nge-
+              <span className="text-seblak-orange dark:text-seblak-amber">
+                Seblak
+              </span>{' '}
+              {roleLabel}
             </span>
           </Link>
 
@@ -230,7 +311,7 @@ export function AdminShell({
                   variant="outline"
                   size="icon"
                   className="h-10 w-10 border-stone-200 bg-white text-stone-800 hover:border-seblak-orange dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-100"
-                  aria-label="Buka menu admin"
+                  aria-label="Buka menu dashboard"
                 >
                   <Menu className="h-5 w-5" />
                 </Button>
@@ -240,7 +321,7 @@ export function AdminShell({
                 className="w-72 border-stone-200 bg-white p-0 text-stone-900 dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-100"
               >
                 <SheetHeader className="sr-only">
-                  <SheetTitle>Navigasi Admin</SheetTitle>
+                  <SheetTitle>Navigasi Dashboard</SheetTitle>
                 </SheetHeader>
                 {SidebarContent}
               </SheetContent>
@@ -248,7 +329,9 @@ export function AdminShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          {isBlockedRoute ? null : children}
+        </main>
       </div>
     </div>
   );
